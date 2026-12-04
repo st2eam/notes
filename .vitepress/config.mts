@@ -13,7 +13,7 @@ export default defineConfig({
     server: { watch: { usePolling: true, interval: 200 } },
     plugins: [vaultDevRefresh(() => { vault = readVault(process.cwd()); })],
   },
-  title: "Steam's Notes",
+  title: "stream's Notes",
   outDir: "docs",
   // Share the route map and site config instead of inlining them in every page.
   metaChunk: true,

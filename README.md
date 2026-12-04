@@ -1,4 +1,4 @@
-# Steam's Notes
+# stream's Notes
 
 基于 VitePress、Markdown 和 GitHub Pages 的网页知识库。全站采用 Obsidian 默认主题风格的阅读工作台，提供文件树、分类浏览、多标签页、全文搜索、双向链接、力导向图谱与右键菜单。内容在本地修改后发布，不提供在线编辑或账号同步。
 

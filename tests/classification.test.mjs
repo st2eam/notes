@@ -40,7 +40,10 @@ test("retained original notes preserve headings, demos and code after requested 
       encoding: "utf8",
     });
     const retainedPath = fs.existsSync(r.newPath) ? r.newPath : ".vitepress/archive/history-events/" + r.newPath;
-    const old = parseNote(r.oldPath, raw),
+    const expectedMarkdown = r.oldPath === "index.md"
+      ? raw.replace("# Steam's Notes", "# stream's Notes")
+      : raw;
+    const old = parseNote(r.oldPath, expectedMarkdown),
       next = parseNote(r.newPath, fs.readFileSync(retainedPath, "utf8"));
     assert.equal(next.note.originalPath, r.oldPath);
     assert.equal(next.note.title, old.note.title);

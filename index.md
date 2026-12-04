@@ -26,7 +26,7 @@ classificationStatus: confirmed
 relations: []
 tags: []
 ---
-# Steam's Notes
+# stream's Notes
 
 这是我的网页知识库。选择左侧笔记开始阅读，或打开[全局图谱](?view=graph)探索笔记之间的链接。
 
