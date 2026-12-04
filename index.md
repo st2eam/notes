@@ -22,6 +22,8 @@ categories:
     reason: 本站首页提供该领域的阅读与图谱入口。
   - path: 生物学
     reason: 本站首页提供该领域的阅读与图谱入口。
+  - path: 读书笔记
+    reason: 本站首页提供读书导读和跨主题阅读的入口。
 classificationStatus: confirmed
 relations: []
 tags: []
@@ -42,6 +44,7 @@ tags: []
 - [[心理学/index|心理学]]
 - [[音乐/index|音乐]]
 - [[生物学/index|生物学]]
+- [[读书笔记/index|读书笔记]]
 
 ## 使用方式
 

@@ -11,6 +11,8 @@ relations: []
 tags:
   - 实体/React
 ---
+本文记录 Create React App（CRA）项目的初始化和本地代理配置，供维护旧项目时查阅。React 团队已弃用 CRA 作为新应用的创建方式。新项目可从官方指引选择框架，或按需使用 Vite 等构建工具。见 [React 官方公告](https://react.dev/blog/2025/02/14/sunsetting-create-react-app)和[创建 React 应用](https://react.dev/learn/creating-a-react-app)。
+
 ## 使用create-react-app创建react应用
 
 ### react脚手架

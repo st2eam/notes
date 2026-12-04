@@ -16,6 +16,11 @@ relations: []
 
 - 上级：[[计算机/前端/index|计算机/前端]]
 
+## 阅读路线
+
+- **第一次学**。从[[计算机/前端/React/基础/React基础|React 基础]]入手，再读 [[计算机/前端/React/基础/state和props有什么区别|state 和 props]]、[[计算机/前端/React/Hooks/useState|useState]] 和 [[计算机/前端/React/Hooks/Hook 规则|Hook 规则]]。
+- **遇到问题查**。查外部系统同步用 [[计算机/前端/React/Hooks/useEffect|useEffect]]，查 DOM 引用用 [[计算机/前端/React/Hooks/useRef|useRef]]，查列表项身份用 [[计算机/前端/React/高级/React中Key的作用|Key 的作用]]。
+- **维护旧项目**。先看项目依赖版本，再查 [[计算机/前端/React/react-router/V5/路由|React Router V5]] 或 [[计算机/前端/React/react-router/V6/react-router-dom|React Router V6]]。使用 Create React App 的项目可查 [[计算机/前端/React/基础/React脚手架|React 脚手架旧项目记录]]。
 
 ## 分类成员
 
