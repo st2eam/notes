@@ -1,18 +1,19 @@
 import path from "node:path";
 import { redirectTarget } from "../redirects.mjs";
 import { watchGitTimes } from "./note-times.mjs";
+import { invalidateVaultSnapshot, isVaultNotePath, vaultSnapshot } from "./build.mjs";
 
-export function vaultDevRefresh(refresh) {
+export function vaultDevRefresh(root) {
   return {
     name: "vault-dev-refresh",
     configureServer(server) {
       let timer;
-      const root = server.config.root;
       const scheduleRefresh = () => {
+        invalidateVaultSnapshot(root);
         clearTimeout(timer);
         timer = setTimeout(() => {
           try {
-            refresh();
+            vaultSnapshot(root);
             // Data loader exports and layout snapshots must be loaded together.
             server.moduleGraph.invalidateAll();
             server.ws.send({ type: "full-reload" });
@@ -23,10 +24,7 @@ export function vaultDevRefresh(refresh) {
       };
       const changed = (file) => {
         const relative = path.relative(root, file).replaceAll("\\", "/");
-        if (!relative.endsWith(".md") || relative.startsWith("../") ||
-          relative.split("/").some((part) => part.startsWith(".") ||
-            ["node_modules", "docs", "public", "tests", "cache", "temp"].includes(part))) return;
-        scheduleRefresh();
+        if (isVaultNotePath(relative)) scheduleRefresh();
       };
       const stopGitWatch = watchGitTimes(root, scheduleRefresh);
       server.watcher.on("add", changed).on("unlink", changed).on("change", changed);

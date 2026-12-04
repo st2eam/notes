@@ -3,7 +3,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef
 import { withBase } from "vitepress";
 import type { VaultNote } from "../../../vault/types";
 import { mapPlaces, noteGeoTime, timeLabel, yearLabel } from "../../../vault/geo.mjs";
-import { historyMapContext, historyMapNeighbors, historyMapPlace } from "../../../vault/history-map.mjs";
+import { historyMapContext, historyMapNeighbors, historyMapPlace, preserveHistoryMapView } from "../../../vault/history-map.mjs";
 import { defaultMapPlace, initialJiangshanYear, jiangshanYears, jiangshanSource, settlementsAt, visibleAt } from "../../../vault/jiangshan-map.mjs";
 import Icon from "./Icon.vue";
 import "leaflet/dist/leaflet.css";
@@ -35,8 +35,7 @@ const showRegions = ref(true);
 const showSettlements = ref(true);
 const places = computed(() => rawPlaces.value.map((item: any) =>
   historyMapPlace(item, selectedYear.value, areaFeatures.value, selectedVariants.value[item.key], props.explorer)));
-const chinaScope = computed(() => props.note.id.startsWith("历史/中国史/") || props.note.geo?.scope === "china");
-const mapContext = computed(() => historyMapContext(props.note, selectedYear.value, props.explorer));
+const mapContext = computed(() => historyMapContext(props.note, selectedYear.value, props.explorer, rawPlaces.value.length > 0));
 const historical = computed(() => mapContext.value.historical);
 const referenceMap = computed(() => mapContext.value.reference);
 const visiblePlaces = computed(() => places.value.filter((p: any) => p.variant || p.candidates.length));
@@ -328,14 +327,8 @@ async function render() {
   // Share in-flight resources across years; generation checks discard stale renders.
   request ||= new AbortController();
   const signal = request.signal;
-  const historicalMap = historical.value;
+  const { historical: historicalMap, reference, landPath, geometryPath, paths, china } = mapContext.value;
   const year = selectedYear.value;
-  const reference = referenceMap.value;
-  const landPath = mapContext.value.landPath;
-  const geometryPath = historicalMap?.geometry || reference?.geometry;
-  const paths = props.explorer ? [landPath, ...(geometryPath ? [geometryPath] : []), ...(historicalMap ? [jiangshanSource.hydro] : [])]
-    : historicalMap ? [jiangshanSource.neighbors, jiangshanSource.hydro, historicalMap.geometry]
-      : Number.isInteger(year) && year !== 0 && rawPlaces.value.length ? [jiangshanSource.neighbors] : [];
   busy.value = true;
   const resources = new Map<string, any>();
   const failed: string[] = [];
@@ -363,7 +356,7 @@ async function render() {
   const rawBackground = geometryPath && resources.get(geometryPath);
   const background = reference && rawBackground ? { ...rawBackground, features: rawBackground.features.map((feature: any) => ({ ...feature,
     properties: { ...feature.properties, title: feature.properties.displayName || feature.properties.NAME_ZH || feature.properties.NAME || feature.properties.shapeName,
-      layer: chinaScope.value ? "region" : "polity" } })) } : rawBackground;
+      layer: china ? "region" : "polity" } })) } : rawBackground;
   const territoryKey = JSON.stringify([background ? geometryPath : null, showRegions.value, colors.border]);
   const territoryChanged = territoryKey !== renderedTerritory;
   if (territoryChanged) {
@@ -465,8 +458,9 @@ async function render() {
   if (serial !== generation || !alive) return;
   const selected = defaultMapPlace(places.value, props.note, selectedPlace.value);
   // Year changes update content only. Explicit event selection may reposition the map.
-  const preserveView = Boolean(props.explorer && hasRendered &&
-    (focusRequest === renderedFocusRequest || (props.focusYear !== undefined && props.focusYear !== year)));
+  const preserveView = preserveHistoryMapView({
+    explorer: props.explorer, hasRendered, year, focusYear: props.focusYear, focusRequest, renderedFocusRequest,
+  });
   if (selected) {
     if (eventsChanged || territoryChanged || !preserveView) focusPlace(selected, preserveView);
   } else { selectedPlace.value = ""; if (!preserveView) fit(); }

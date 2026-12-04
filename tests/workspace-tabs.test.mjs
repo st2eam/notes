@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { closeWorkspaceTabs, createGraphTab, restoreWorkspace } from "../.vitepress/vault/workspace.mjs";
+import { closeWorkspaceTabs, createGraphTab, putWorkspaceTab, restoreWorkspace, workspaceTabFromUrl } from "../.vitepress/vault/workspace.mjs";
 
 const note = { id: "笔记.md", title: "笔记", route: "/笔记.html" };
 const global = createGraphTab(note);
@@ -8,6 +8,22 @@ const first = { key: note.id, noteId: note.id, title: note.title, href: note.rou
 const second = { key: "其他.md", noteId: "其他.md", title: "其他", href: "/其他.html" };
 const filtered = createGraphTab(note, "path:历史/");
 const related = createGraphTab(note, "", true);
+
+test("opening a related graph URL and restoring its tab agree on target and filter", () => {
+  const url = new URL("https://example.test/notes/%E7%AC%94%E8%AE%B0.html?view=graph&scope=related&filter=a%2Bb");
+  const tab = workspaceTabFromUrl(url, note);
+  assert.deepEqual(tab, createGraphTab(note, "a+b", true));
+  const tabs = putWorkspaceTab([global, first], tab);
+  assert.deepEqual(putWorkspaceTab(tabs, tab), tabs);
+  assert.deepEqual(restoreWorkspace(JSON.stringify({ tabs, active: tab.key }), [note]).tabs, tabs);
+});
+
+test("switching to an existing tab preserves the current tab and replaces it only for a new note", () => {
+  const tabs = [global, first];
+  assert.deepEqual(putWorkspaceTab(tabs, global, first.key), tabs);
+  assert.deepEqual(putWorkspaceTab(tabs, second, first.key), [global, second]);
+  assert.deepEqual(putWorkspaceTab(tabs, second), [global, first, second]);
+});
 
 test("global graph survives single close and repeated close-all requests", () => {
   let state = { tabs: [global], active: global.key };

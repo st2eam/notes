@@ -49,6 +49,13 @@ const excluded = new Set([
   "AGENTS.md",
   "README.md",
 ]);
+const excludedEntry = (name) => name.startsWith(".") || excluded.has(name);
+
+export function isVaultNotePath(relativePath) {
+  return relativePath.endsWith(".md") &&
+    !relativePath.split("/").some(excludedEntry);
+}
+
 export function scanFiles(root) {
   const files = [];
   const walk = (dir) => {
@@ -56,8 +63,7 @@ export function scanFiles(root) {
       .readdirSync(dir, { withFileTypes: true })
       .sort((a, b) => a.name.localeCompare(b.name, "en"))) {
       if (
-        entry.name.startsWith(".") ||
-        excluded.has(entry.name) ||
+        excludedEntry(entry.name) ||
         entry.isSymbolicLink()
       )
         continue;
@@ -394,3 +400,15 @@ export const readVault = (root) => {
     root,
   );
 };
+
+// Vite bundles its config and each data loader separately in the same process.
+const snapshots = globalThis[Symbol.for("stream-notes.vault-snapshots")] ??= new Map();
+
+export function vaultSnapshot(root) {
+  if (!snapshots.has(root)) snapshots.set(root, readVault(root));
+  return snapshots.get(root);
+}
+
+export function invalidateVaultSnapshot(root) {
+  snapshots.delete(root);
+}

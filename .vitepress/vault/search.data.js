@@ -1,7 +1,6 @@
-import { readVault } from "./build.mjs";
+import { vaultSnapshot } from "./build.mjs";
 export default {
-  watch: ["../../**/*.md"],
   load() {
-    return readVault(process.cwd()).search;
+    return vaultSnapshot(process.cwd()).search;
   },
 };

@@ -35,11 +35,11 @@ export const noteRoute = (id) =>
       : id.replace(/\.md$/, ".html"));
 export function resolveLink(notes, source, reference, wiki = false) {
   if (!reference || /^(?:[a-z][\w+.-]*:|\/\/)/i.test(reference)) return null;
-  const [raw, anchor = ""] = decode(reference).split("#");
-  const path = raw.split("?")[0];
-  const query = raw.includes("?")
-    ? "?" + raw.split("?").slice(1).join("?")
-    : "";
+  const [raw, fragment = ""] = reference.split("#", 2);
+  const queryStart = raw.indexOf("?");
+  const path = decode(queryStart < 0 ? raw : raw.slice(0, queryStart));
+  const query = queryStart < 0 ? "" : raw.slice(queryStart);
+  const anchor = decode(fragment);
   let found;
   if (!path) found = notes.find((n) => n.id === source);
   else {

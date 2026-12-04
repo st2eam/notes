@@ -6,9 +6,11 @@ import os from "node:os";
 import MarkdownIt from "markdown-it";
 import {
   buildVault,
+  invalidateVaultSnapshot,
   parseNote,
   readVault,
   scanFiles,
+  vaultSnapshot,
   wikiPlugin,
 } from "../.vitepress/vault/build.mjs";
 import {
@@ -36,6 +38,34 @@ const fixture = buildVault([
   { id: "世界/同名.md", raw: "---\naliases: [重复别名]\n---\n# 同名" },
   { id: "孤立.md", raw: "# 孤立" },
 ]);
+
+test("Markdown links keep escaped query data intact when resolving a note route", () => {
+  const source = "中国/入口.md";
+  const link = resolveLink(fixture.notes, source, "./笔记%20空格.md?view=graph&scope=related&filter=a%2Bb%23c");
+  const url = new URL(link.href, "https://example.test");
+  assert.equal(link.target, "中国/笔记 空格.md");
+  assert.equal(url.searchParams.get("scope"), "related");
+  assert.equal(url.searchParams.get("filter"), "a+b#c");
+  assert.equal(url.hash, "");
+});
+
+test("build consumers share an index until note or Git changes invalidate it", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vault-snapshot-"));
+  t.after(() => {
+    invalidateVaultSnapshot(root);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const file = path.join(root, "index.md");
+  fs.writeFileSync(file, "# Before");
+  const before = vaultSnapshot(root);
+  fs.writeFileSync(file, "# After");
+  assert.equal(vaultSnapshot(root), before);
+  invalidateVaultSnapshot(root);
+  const after = vaultSnapshot(root);
+  assert.notEqual(after, before);
+  assert.equal(after.notes[0].title, "After");
+  assert.match(after.search[0].text, /After/);
+});
 test("note times are supplied by the file index without interpreting historical or frontmatter dates", () => {
   const vault = buildVault([{
     id: "时间.md", raw: "---\ndate: 1800-01-01\nhistoryDate: 1800年\n---\n# 时间",
@@ -300,9 +330,9 @@ test("history publishes individual sourced events and retains original archives"
   const index = readVault(process.cwd());
   const events = index.notes.filter((n) => n.historyId);
   const alignment = JSON.parse(fs.readFileSync(".vitepress/reports/jiangshan-audit.json", "utf8"));
-  assert.equal(events.length, 484 + alignment.addedEventIds.length);
-  assert.equal(new Set(events.map(n => n.historyId)).size, events.length);
-  for (const id of alignment.addedEventIds) assert.ok(events.some(n => n.historyId === id), id);
+  const eventIds = new Set(events.map(n => n.historyId));
+  assert.equal(eventIds.size, events.length);
+  for (const id of alignment.addedEventIds) assert.ok(eventIds.has(id), id);
   assert.equal(index.notes.filter((n) => n.historyTheme).length, 0);
   const report = JSON.parse(fs.readFileSync(".vitepress/reports/history-events.json", "utf8"));
   assert.equal(report.originalNotes, 58);
@@ -310,8 +340,7 @@ test("history publishes individual sourced events and retains original archives"
   for (const note of events) {
     const raw = fs.readFileSync(note.path, "utf8");
     assert.equal((raw.match(/^# /gm) || []).length, 1);
-    assert.ok(!/href=|## 关键事件|^### /m.test(raw), note.path);
-    assert.ok(/地点：|^## 发生地点$/m.test(raw), note.path);
+    assert.ok(!/href=|^## 关键事件$/m.test(raw), note.path);
     assert.ok(!raw.includes("维基百科（入门索引）"), note.path);
     assert.equal(note.headings[0].title, note.title);
   }

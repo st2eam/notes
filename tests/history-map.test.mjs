@@ -1,11 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { historyMapContext, historyMapNeighbors, historyMapPlace } from "../.vitepress/vault/history-map.mjs";
+import { historyMapContext, historyMapNeighbors, historyMapPlace, preserveHistoryMapView } from "../.vitepress/vault/history-map.mjs";
 import { jiangshanPeriods } from "../.vitepress/vault/jiangshan-catalog.mjs";
 import { jiangshanSource } from "../.vitepress/vault/jiangshan-map.mjs";
 
 const china = { id: "历史/中国史/index.md" };
 const world = { id: "历史/世界史/index.md" };
+
+test("the map only requests assets applicable to its mode, date, and places", () => {
+  const historic = historyMapContext(china, 755);
+  assert.deepEqual(historic.paths, [historic.landPath, historic.historical.geometry, jiangshanSource.hydro]);
+  const reference = historyMapContext(world, 2026, true);
+  assert.deepEqual(reference.paths, [reference.landPath, reference.reference.geometry]);
+  assert.deepEqual(historyMapContext(china, -5000).paths, []);
+  assert.deepEqual(historyMapContext(china, -5000, false, true).paths, [jiangshanSource.neighbors]);
+});
+
+test("only an explorer with a rendered view can retain its viewport during year changes", () => {
+  const state = { explorer: true, hasRendered: true, year: 755, focusRequest: 2, renderedFocusRequest: 1 };
+  assert.equal(preserveHistoryMapView({ ...state, focusYear: 755 }), false);
+  assert.equal(preserveHistoryMapView({ ...state, focusYear: 750 }), true);
+  assert.equal(preserveHistoryMapView({ ...state, renderedFocusRequest: 2 }), true);
+  assert.equal(preserveHistoryMapView({ ...state, renderedFocusRequest: 2, explorer: false }), false);
+});
 test("dragging years selects their historical phases and leaves uncovered years explicit", () => {
   assert.equal(historyMapContext(china, -400, true).historical.period, "战国");
   assert.equal(historyMapContext(china, -221, true).historical.period, "秦");

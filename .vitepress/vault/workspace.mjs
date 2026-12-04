@@ -11,6 +11,10 @@ const clamp = (value, min, max, fallback) =>
   Number.isFinite(Number(value))
     ? Math.max(min, Math.min(max, Number(value)))
     : fallback;
+export function createNoteTab(note) {
+  return { key: note.id, title: note.title, href: note.route, noteId: note.id };
+}
+
 export function createGraphTab(note, filter = "", related = false) {
   filter = migrateQuery(filter);
   related = !!(related && note);
@@ -48,6 +52,25 @@ export function createMapTab(note, view) {
     href: note.route + "?view=map" + (state ? "&map=" + encodeURIComponent(JSON.stringify(state)) : ""),
     ...(state ? { view: state } : {}) };
 }
+
+export function workspaceTabFromUrl(url, note, fallbackHref = url.pathname, fallbackTitle = "笔记") {
+  const query = url.searchParams;
+  if (query.get("view") === "graph") {
+    return createGraphTab(note, query.get("filter") || "", query.get("scope") === "related");
+  }
+  if (query.get("view") === "map" && note) {
+    return createMapTab(note, parseMapView(query.get("map")));
+  }
+  return note ? createNoteTab(note) : { key: url.pathname, title: fallbackTitle, href: fallbackHref };
+}
+
+export function putWorkspaceTab(tabs, tab, replaceKey) {
+  const existing = tabs.findIndex(item => item.key === tab.key);
+  const index = existing >= 0 ? existing : tabs.findIndex(item => item.key === replaceKey);
+  if (index < 0) return [...tabs, tab];
+  return tabs.map((item, at) => at === index ? tab : item);
+}
+
 export function closeWorkspaceTabs(tabs, active, keys) {
   const closing = new Set(keys);
   const remaining = tabs.filter((tab) => tab.key === "graph:" || !closing.has(tab.key));
@@ -84,9 +107,7 @@ export function restoreWorkspace(raw, notes) {
       return [tab];
     }
     if (n) keyMap.set(t.key, n.id);
-    return n
-      ? [{ key: n.id, title: n.title, href: n.route, noteId: n.id }]
-      : [];
+    return n ? [createNoteTab(n)] : [];
   });
   return {
     active:

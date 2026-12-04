@@ -1,9 +1,12 @@
 import { defineConfig } from "vitepress";
 import sidebar from "./sidebar";
-import { readVault, wikiPlugin } from "./vault/build.mjs";
+import { invalidateVaultSnapshot, vaultSnapshot, wikiPlugin } from "./vault/build.mjs";
 import { resolveLink, slugify } from "./vault/model.mjs";
 import { vaultDevRefresh } from "./vault/dev-refresh.mjs";
-let vault = readVault(process.cwd());
+import { writeVaultAssets } from "./write-vault-assets.mjs";
+
+const root = process.cwd();
+invalidateVaultSnapshot(root);
 
 const base = "/notes/";
 
@@ -11,10 +14,13 @@ export default defineConfig({
   base,
   vite: {
     server: { watch: { usePolling: true, interval: 200 } },
-    plugins: [vaultDevRefresh(() => { vault = readVault(process.cwd()); })],
+    plugins: [vaultDevRefresh(root)],
   },
   title: "stream's Notes",
   outDir: "docs",
+  buildEnd({ outDir }) {
+    writeVaultAssets(root, outDir, vaultSnapshot(root).attachments);
+  },
   // Share the route map and site config instead of inlining them in every page.
   metaChunk: true,
   srcExclude: [
@@ -32,7 +38,7 @@ export default defineConfig({
     anchor: { slugify },
     config(md) {
       md.use(wikiPlugin, (source, reference) =>
-        resolveLink(vault.notes, source, reference, true),
+        resolveLink(vaultSnapshot(root).notes, source, reference, true),
       );
       md.core.ruler.push("vault-links", (state) => {
         for (const token of state.tokens)
@@ -41,7 +47,7 @@ export default defineConfig({
             const href = child.attrGet("href");
             if (!href || href.startsWith("?") || href.startsWith("#")) continue;
             const resolved = resolveLink(
-              vault.notes,
+              vaultSnapshot(root).notes,
               state.env.relativePath || "",
               href,
               false,

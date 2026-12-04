@@ -22,9 +22,11 @@ import {
   restoreWorkspace,
   readStorage,
   migrateGraphStorage,
+  createNoteTab,
   createGraphTab,
   createMapTab,
-  parseMapView,
+  workspaceTabFromUrl,
+  putWorkspaceTab,
   closeWorkspaceTabs,
 } from "../../../vault/workspace.mjs";
 import { embedHref } from "../../../vault/embed.mjs";
@@ -444,27 +446,12 @@ function routeTab(): Tab {
     typeof window === "undefined"
       ? new URL("https://local" + router.route.path)
       : new URL(window.location.href);
-  const graph = url.searchParams.get("view") === "graph";
-  if (graph) return createGraphTab(
-    current.value,
-    url.searchParams.get("filter") || "",
-    url.searchParams.get("scope") === "related",
-  );
-  const n = current.value;
-  if (url.searchParams.get("view") === "map" && n) return createMapTab(n, parseMapView(url.searchParams.get("map")));
-  return {
-    key: n?.id || url.pathname,
-    title: n?.title || page.value.title || "笔记",
-    href: n?.route || url.pathname.replace(/^\/notes/, ""),
-    noteId: n?.id,
-  };
+  return workspaceTabFromUrl(url, current.value, url.pathname.replace(/^\/notes/, ""), page.value.title || "笔记");
 }
 function syncRoute() {
   if (contextMenu.value && contextMenu.value.route !== window.location.href) closeContextMenu();
   const t = routeTab();
-  const existing = tabs.value.find((x) => x.key === t.key);
-  if (!existing) tabs.value.push(t);
-  else Object.assign(existing, t);
+  tabs.value = putWorkspaceTab(tabs.value, t);
   active.value = t.key;
   preview.value = null;
   if (current.value?.id === "index.md") {
@@ -504,53 +491,31 @@ async function openNote(
 ) {
   const isNew = options.newTab ?? !!(e?.ctrlKey || e?.metaKey || e?.shiftKey);
   rememberScroll();
-  const tab: Tab = {
-    key: note.id,
-    title: note.title,
-    href: note.route,
-    noteId: note.id,
-  };
-  const existing = tabs.value.find((t) => t.key === tab.key);
-  if (!existing) {
-    const at = tabs.value.findIndex((t) => t.key === active.value);
-    if (!isNew && at >= 0 && !canvasActive.value) tabs.value.splice(at, 1, tab);
-    else tabs.value.push(tab);
-  }
+  const tab: Tab = createNoteTab(note);
+  tabs.value = putWorkspaceTab(tabs.value, tab, !isNew && !canvasActive.value ? active.value : undefined);
   await navigate({
     ...tab,
     href: options.href || (anchor ? tab.href + "#" + encodeURIComponent(anchor) : tab.href),
   });
   if (anchor) document.getElementById(decode(anchor))?.scrollIntoView();
-  if (
-    typeof window !== "undefined" &&
-    drawerViewport()
-  ) {
-    leftOpen.value = false;
-    rightOpen.value = embedDesktop.value;
-  }
+  dismissDrawers();
 }
-async function openGraph(filter = "", relatedNote?: VaultNote) {
-  const tab = createGraphTab(relatedNote || current.value, filter, !!relatedNote);
-  if (!tabs.value.some((t) => t.key === tab.key)) tabs.value.push(tab);
-  await navigate(tab);
-  if (
-    typeof window !== "undefined" &&
-    drawerViewport()
-  ) {
-    leftOpen.value = false;
-    rightOpen.value = embedDesktop.value;
-  }
-}
-async function openMap(note: VaultNote, view?: MapViewState) {
-  const tab = createMapTab(note, view);
-  const existing = tabs.value.find(t => t.key === tab.key);
-  if (existing) Object.assign(existing, tab);
-  else tabs.value.push(tab);
-  await navigate(tab);
+function dismissDrawers() {
   if (drawerViewport()) {
     leftOpen.value = false;
     rightOpen.value = embedDesktop.value;
   }
+}
+async function openView(tab: Tab) {
+  tabs.value = putWorkspaceTab(tabs.value, tab);
+  await navigate(tab);
+  dismissDrawers();
+}
+function openGraph(filter = "", relatedNote?: VaultNote) {
+  return openView(createGraphTab(relatedNote || current.value, filter, !!relatedNote));
+}
+function openMap(note: VaultNote, view?: MapViewState) {
+  return openView(createMapTab(note, view));
 }
 provide(mapWorkspaceKey, (note, view) => { void openMap(note, view); });
 function updateMapView(view: MapViewState) {
@@ -762,19 +727,14 @@ function anchorNote(target: EventTarget | null) {
 function contentClick(e: MouseEvent) {
   const hit = anchorNote(e.target);
   if (!hit) return;
-  if (hit.url.searchParams.get("view") === "graph") {
+  const view = hit.url.searchParams.get("view");
+  if (view === "graph" || (view === "map" && hit.note)) {
     e.preventDefault();
     e.stopPropagation();
-    openGraph(hit.url.searchParams.get("filter") || "");
+    void openView(workspaceTabFromUrl(hit.url, hit.note));
     return;
   }
   if (!hit.note) return;
-  if (hit.url.searchParams.get("view") === "map") {
-    e.preventDefault();
-    e.stopPropagation();
-    void openMap(hit.note, parseMapView(hit.url.searchParams.get("map")));
-    return;
-  }
   if (hit.url.searchParams.get("embed") === "true") {
     e.preventDefault();
     e.stopPropagation();
@@ -962,14 +922,7 @@ watch([() => current.value?.id, rightTab], () => {
 // SSR always includes the current note. Browser state is restored after hydration.
 const initialNote = current.value;
 if (initialNote) {
-  tabs.value = [
-    {
-      key: initialNote.id,
-      title: initialNote.title,
-      href: initialNote.route,
-      noteId: initialNote.id,
-    },
-  ];
+  tabs.value = [createNoteTab(initialNote)];
   active.value = initialNote.id;
 }
 onMounted(() => {
