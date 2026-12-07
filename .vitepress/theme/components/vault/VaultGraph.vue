@@ -19,16 +19,19 @@ import {
   restoreGraphSettings,
   readStorage,
 } from "../../../vault/workspace.mjs";
-import { matchesQuery } from "../../../vault/model.mjs";
+import { withBase } from "vitepress";
+import { data as catalog } from "../../../vault/vault.data";
+import { vaultJson } from "../../../vault/browser-fetch.mjs";
+import { matchesQuery, parseQuery } from "../../../vault/model.mjs";
 import type {
-  VaultIndex,
+  VaultGraphIndex,
   VaultNote,
   GraphSettings,
 } from "../../../vault/types";
 import Icon from "./Icon.vue";
 const props = withDefaults(
   defineProps<{
-    index: VaultIndex;
+    index: VaultGraphIndex;
     current?: string;
     activeNote?: string;
     depth?: number;
@@ -65,18 +68,15 @@ async function loadFilterText() {
   if (
     documents.value.length ||
     !queries.some((q) =>
-      (q.match(/-?(?:path:|tag:|category:|origin:)?"[^"]+"|\S+/g) || []).some(
-        (w) => !/^(-?path:|-?tag:|-?category:|-?origin:)/.test(w),
-      ),
+      parseQuery(q).some(({ field }) => field === "text"),
     )
   )
     return;
   if (!searchPromise) {
     textLoading.value = true;
-    searchPromise = import("../../../vault/search.data")
-      .then((m) => {
-        documents.value = m.data;
-      })
+    searchPromise = vaultJson(withBase("/" + catalog.searchPath))
+      .then((items) => { documents.value = items; })
+      .catch(() => { searchPromise = null; })
       .finally(() => (textLoading.value = false));
   }
   await searchPromise;

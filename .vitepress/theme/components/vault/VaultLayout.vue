@@ -7,6 +7,7 @@ import {
   onMounted,
   provide,
   ref,
+  shallowRef,
   watch,
 } from "vue";
 import { useData, useRouter, withBase } from "vitepress";
@@ -28,25 +29,31 @@ import {
   workspaceTabFromUrl,
   putWorkspaceTab,
   closeWorkspaceTabs,
+  persistWorkspace,
+  recordReading,
+  resumeWorkspaceNote,
+  syncWorkspaceRoute,
 } from "../../../vault/workspace.mjs";
 import { embedHref } from "../../../vault/embed.mjs";
-import { searchNotes, searchTerms } from "../../../vault/search.mjs";
+import { queryNotes, searchLimit, searchNotes, searchTerms } from "../../../vault/search.mjs";
 import { sortHistoryTree } from "../../../vault/history.mjs";
 import { sortTimeNotes, formatNoteTime, noteTimeISO } from "../../../vault/time-browser.mjs";
-import { noteGeoTime } from "../../../vault/geo.mjs";
-import type { VaultNote, VaultLink } from "../../../vault/types";
+import { detailBucket } from "../../../vault/detail-path.mjs";
+import { vaultJson } from "../../../vault/browser-fetch.mjs";
+import type { VaultGraphIndex, VaultHeading, VaultNote, VaultLink } from "../../../vault/types";
 import { useEmbedMode } from "../../composables/useEmbedMode";
 import { mapWorkspaceKey, type MapViewState } from "../../composables/useMapWorkspace";
 import Icon from "./Icon.vue";
 import FileTree from "./FileTree.vue";
 import ContextMenu from "./ContextMenu.vue";
-import HistoryReferences from "../history/HistoryReferences.vue";
 import { publicNoteUrl } from "../../../vault/context-menu.mjs";
+const HistoryReferences = defineAsyncComponent(() => import("../history/HistoryReferences.vue"));
 const VaultGraph = defineAsyncComponent(() => import("./VaultGraph.vue"));
 const VaultNoteMap = defineAsyncComponent(() => import("./VaultNoteMap.vue"));
 const router = useRouter();
 const { page, isDark: vpIsDark, site } = useData();
 const isDark = ref(false);
+const offline = ref(false);
 const { isEmbedded } = useEmbedMode();
 const drawerViewport = () => typeof window !== "undefined" && window.matchMedia(
   "(max-width: 760px), (max-width: 1023px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)",
@@ -74,8 +81,39 @@ function toggleEmbedOutline() {
   rightTab.value = "outline";
   rightOpen.value = !rightOpen.value;
 }
-const notes = index.notes as VaultNote[],
-  links = index.links as VaultLink[];
+type NoteSummary = VaultNote & { hasMap: boolean; backlinkCount: number };
+type NoteDetail = { excerpt: string; incoming: VaultLink[]; outgoing: VaultLink[]; categories: VaultNote["categories"] };
+const notes = index.notes as NoteSummary[];
+const notesById = new Map(notes.map((note) => [note.id, note]));
+const notesByRoute = new Map(notes.map((note) => [note.route, note]));
+const home = notesById.get("index.md")!;
+const recent = ref<{ id: string; top: number }[]>([]);
+const graphIndex = shallowRef<VaultGraphIndex>();
+const graphFailed = ref(false);
+const mapNotes = shallowRef<VaultNote[]>();
+const mapFailed = ref(false);
+const mapPreviewOpen = ref(false);
+const detail = shallowRef<NoteDetail>();
+const detailFailed = ref(false);
+function loadNoteDetail(noteId: string): Promise<NoteDetail> {
+  return vaultJson(withBase("/" + index.detailPaths[detailBucket(noteId)])).then((bucket) => bucket[noteId]);
+}
+async function loadGraph() {
+  if (graphIndex.value) return;
+  graphFailed.value = false;
+  try {
+    const { data } = await import("../../../vault/graph.data");
+    graphIndex.value = { ...data, notes, categories: index.categories };
+  } catch { graphFailed.value = true; }
+}
+async function loadMap() {
+  if (mapNotes.value) return;
+  mapFailed.value = false;
+  try {
+    const { data } = await import("../../../vault/history.data");
+    mapNotes.value = data;
+  } catch { mapFailed.value = true; }
+}
 const tree = sortHistoryTree(buildTree(notes));
 const categoryFilter = ref("");
 const categoryTree = computed(() =>
@@ -126,15 +164,16 @@ watch([timeField, timeDirection], () => {
   if (timeResults.value) timeResults.value.scrollTop = 0;
 }, { flush: "post" });
 const query = ref("");
-const documents = ref<{ id: string; text: string }[]>([]);
+const documents = shallowRef<{ id: string; text: string }[]>([]);
 const searchReady = ref(false);
-const current = computed(
-  () =>
-    notes.find((n) => n.id === page.value.relativePath) ||
-    notes.find(
-      (n) =>
-        n.route === router.route.path.replace(/^\/notes/, "").split(/[?#]/)[0],
-    ),
+const searchFailed = ref(false);
+const searchInput = ref<HTMLInputElement>();
+const searchList = ref<HTMLElement>();
+const searchIndex = ref(-1);
+let searchScroll = 0;
+const current = computed(() =>
+  notesById.get(page.value.relativePath) ||
+  notesByRoute.get(decode(router.route.path.replace(/^\/notes/, "").split(/[?#]/)[0])),
 );
 const activeTab = computed(() =>
   tabs.value.find((t) => t.key === active.value),
@@ -142,10 +181,20 @@ const activeTab = computed(() =>
 const graphActive = computed(() => activeTab.value?.key.startsWith("graph:"));
 const mapActive = computed(() => activeTab.value?.key.startsWith("map:"));
 const canvasActive = computed(() => graphActive.value || mapActive.value);
-const mapNote = computed(() => notes.find(note => note.id === activeTab.value?.noteId));
+const mapNote = computed(() => mapNotes.value?.find(note => note.id === activeTab.value?.noteId));
+const currentMapNote = computed(() => mapNotes.value?.find(note => note.id === current.value?.id));
 const graphFilter = computed(() => activeTab.value?.filter || "");
 const rightTab = ref("outline");
-const outlineHeadings = computed(() => current.value?.headings.filter((h) => h.level > 1) || []);
+const outlineHeadings = computed(() => (page.value as typeof page.value & { vaultHeadings?: VaultHeading[] }).vaultHeadings || []);
+const openOutlineSections = ref(new Set<string>());
+const outlineSections = computed(() => {
+  const sections: { heading: VaultHeading; children: VaultHeading[] }[] = [];
+  for (const heading of outlineHeadings.value) {
+    if (heading.level === 2 || !sections.length) sections.push({ heading, children: [] });
+    else sections.at(-1)!.children.push(heading);
+  }
+  return sections;
+});
 const activeHeading = ref("");
 let outlineFrame = 0;
 const localDepth = ref(1);
@@ -158,8 +207,10 @@ const modalIndex = ref(0);
 const modalInput = ref<HTMLInputElement>();
 const article = ref<HTMLElement>();
 const scrolls = new Map<string, number>();
-const preview = ref<{ note: VaultNote; x: number; y: number } | null>(null);
+const preview = ref<{ note: VaultNote; excerpt?: string; x: number; y: number } | null>(null);
 let previewTimer: ReturnType<typeof setTimeout>;
+let scrollTimer: ReturnType<typeof setTimeout>;
+let routeRevision = 0;
 let restoring = true,
   loadSearchPromise: Promise<void> | null = null;
 let cleanupResize: (() => void) | null = null;
@@ -206,9 +257,16 @@ const contextItems = computed(() => {
   }
   return items;
 });
-const results = computed(() =>
-  searchNotes(notes, documents.value, query.value),
-);
+const searchQuery = computed(() => query.value.trim());
+const searchMatches = computed(() => searchQuery.value && searchReady.value
+  ? queryNotes(notes, documents.value, searchQuery.value)
+  : { items: [], total: 0 });
+const searchRows = computed(() => searchQuery.value ? searchMatches.value.items : recent.value.flatMap(({ id }) => {
+  const note = notesById.get(id);
+  return note ? [{ note, score: 0, context: "", bodyMatch: undefined }] : [];
+}));
+const searchActiveId = computed(() => searchRows.value[searchIndex.value] ? searchOptionId(searchIndex.value) : undefined);
+const searchOptionId = (position: number) => "vault-search-result-" + position;
 const quickResults = computed(() =>
   searchNotes(notes, [], modalQuery.value, true),
 );
@@ -238,27 +296,13 @@ function highlightSegments(text: string) {
 const localNeighbors = computed(() => {
   const ids = neighborhood(
     current.value?.id,
-    index.links.filter((l) => l.kind === "note"),
+    graphIndex.value?.links.filter((l) => l.kind === "note") || [],
     localDepth.value,
   );
   return notes.filter((n) => ids.has(n.id));
 });
-const backlinks = computed(() =>
-  dedupe(
-    links.filter(
-      (l) => l.target === current.value?.id && l.source !== l.target,
-    ),
-    "source",
-  ),
-);
-const outlinks = computed(() =>
-  dedupe(
-    links.filter(
-      (l) => l.source === current.value?.id && l.target !== l.source,
-    ),
-    "target",
-  ),
-);
+const backlinks = computed(() => dedupe(detail.value?.incoming || [], "source"));
+const outlinks = computed(() => dedupe(detail.value?.outgoing || [], "target"));
 const relationGroups = computed(() => [
   { title: "反向链接", incoming: true, items: backlinks.value, empty: "没有笔记链接到此处" },
   { title: "出链", incoming: false, items: outlinks.value, empty: "当前笔记没有出链" },
@@ -409,37 +453,35 @@ function goForward() {
   window.history.forward();
 }
 function save() {
+  if (restoring) return;
   if (isEmbedded.value) {
-    if (restoring) return;
-    try {
-      localStorage.setItem("steam-vault-embed-panels-v1", JSON.stringify({
-        leftOpen: leftOpen.value,
-        rightOpen: rightOpen.value,
-      }));
-    } catch {}
+    persistWorkspace("steam-vault-embed-panels-v1", { leftOpen: leftOpen.value, rightOpen: rightOpen.value });
     return;
   }
-  if (restoring) return;
-  try {
-    localStorage.setItem(
-      storage,
-      JSON.stringify({
-        tabs: tabs.value,
-        active: active.value,
-        leftOpen: leftOpen.value,
-        rightOpen: rightOpen.value,
-        leftWidth: leftWidth.value,
-        rightWidth: rightWidth.value,
-        expanded: expanded.value,
-        theme: isDark.value ? "dark" : "light",
-        localDepth: localDepth.value,
-        rightTab: rightTab.value,
-      }),
-    );
-  } catch {}
+  persistWorkspace(storage, {
+    tabs: tabs.value, active: active.value, reading: recent.value,
+    leftOpen: leftOpen.value, rightOpen: rightOpen.value,
+    leftWidth: leftWidth.value, rightWidth: rightWidth.value, expanded: expanded.value,
+    theme: isDark.value ? "dark" : "light", localDepth: localDepth.value, rightTab: rightTab.value,
+  });
 }
 function rememberScroll() {
-  if (article.value) scrolls.set(active.value, article.value.scrollTop);
+  if (!article.value || canvasActive.value || restoring || page.value.isNotFound) return;
+  const id = active.value;
+  const top = article.value.scrollTop;
+  if (!notesById.has(id)) return;
+  scrolls.set(id, top);
+  if (!isEmbedded.value) recent.value = recordReading(recent.value, id, top);
+}
+function onReadingScroll() {
+  trackOutline();
+  rememberScroll();
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(save, 180);
+}
+function saveReading() {
+  rememberScroll();
+  save();
 }
 function routeTab(): Tab {
   const url =
@@ -451,8 +493,13 @@ function routeTab(): Tab {
 function syncRoute() {
   if (contextMenu.value && contextMenu.value.route !== window.location.href) closeContextMenu();
   const t = routeTab();
-  tabs.value = putWorkspaceTab(tabs.value, t);
-  active.value = t.key;
+  const revision = ++routeRevision;
+  const state = syncWorkspaceRoute(tabs.value, t);
+  tabs.value = state.tabs;
+  active.value = state.active;
+  if (!isEmbedded.value && current.value?.id === t.key && !page.value.isNotFound) {
+    recent.value = recordReading(recent.value, t.key, scrolls.get(t.key) || 0);
+  }
   preview.value = null;
   if (current.value?.id === "index.md") {
     expanded.value = [];
@@ -465,8 +512,8 @@ function syncRoute() {
     }
   }
   nextTick(() => {
-    const anchor =
-      typeof window !== "undefined" && decode(window.location.hash.slice(1));
+    if (revision !== routeRevision || canvasActive.value) return;
+    const anchor = decode(window.location.hash.slice(1));
     if (anchor) document.getElementById(anchor)?.scrollIntoView();
     else if (article.value) article.value.scrollTop = scrolls.get(t.key) || 0;
   });
@@ -475,13 +522,11 @@ function syncRoute() {
 async function navigate(tab: Tab) {
   closeContextMenu();
   rememberScroll();
-  active.value = tab.key;
   await router.go(
     withBase(
       isEmbedded.value ? embedHref(tab.href, window.location.search) : tab.href,
     ),
   );
-  syncRoute();
 }
 async function openNote(
   note: VaultNote,
@@ -490,7 +535,6 @@ async function openNote(
   options: { newTab?: boolean; href?: string } = {},
 ) {
   const isNew = options.newTab ?? !!(e?.ctrlKey || e?.metaKey || e?.shiftKey);
-  rememberScroll();
   const tab: Tab = createNoteTab(note);
   tabs.value = putWorkspaceTab(tabs.value, tab, !isNew && !canvasActive.value ? active.value : undefined);
   await navigate({
@@ -532,12 +576,12 @@ function closeTab(key: string) {
   return closeTabs([key]);
 }
 async function closeTabs(keys: string[], nextActive = active.value) {
-  const state: { tabs: Tab[]; active: string } = closeWorkspaceTabs(tabs.value, nextActive, keys);
+  const state: { tabs: Tab[]; active: string } = closeWorkspaceTabs(tabs.value, nextActive, keys, createNoteTab(home));
   for (const tab of tabs.value) {
     if (!state.tabs.some((remaining) => remaining.key === tab.key)) scrolls.delete(tab.key);
   }
   tabs.value = state.tabs;
-  if (state.active !== active.value) {
+  if (state.active !== active.value || !state.tabs.some((tab) => tab.key === active.value && !keys.includes(tab.key))) {
     await navigate(state.tabs.find((tab) => tab.key === state.active)!);
   }
   save();
@@ -564,12 +608,47 @@ function reveal() {
 }
 async function loadSearch() {
   if (searchReady.value) return;
-  if (!loadSearchPromise)
-    loadSearchPromise = import("../../../vault/search.data").then((module) => {
-      documents.value = module.data;
+  if (!loadSearchPromise) {
+    searchFailed.value = false;
+    loadSearchPromise = vaultJson(withBase("/" + index.searchPath)).then((items) => {
+      documents.value = items;
       searchReady.value = true;
-    });
+    }).catch(() => {
+      searchFailed.value = true;
+    }).finally(() => { loadSearchPromise = null; });
+  }
   await loadSearchPromise;
+}
+function searchKey(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229 || !searchRows.value.length) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const last = searchRows.value.length - 1;
+    searchIndex.value = event.key === "ArrowDown"
+      ? (searchIndex.value < last ? searchIndex.value + 1 : 0)
+      : (searchIndex.value <= 0 ? last : searchIndex.value - 1);
+    nextTick(() => document.getElementById(searchOptionId(searchIndex.value))?.scrollIntoView({ block: "nearest" }));
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    void openSearchResult(searchRows.value[Math.max(0, searchIndex.value)], event);
+  }
+}
+async function openSearchResult(result: typeof searchRows.value[number], event: MouseEvent | KeyboardEvent) {
+  const queryAtOpen = query.value;
+  searchScroll = searchList.value?.scrollTop || 0;
+  const bodyTerm = result.bodyMatch;
+  await openNote(result.note, undefined, "", { newTab: event.ctrlKey || event.metaKey || event.shiftKey });
+  if (bodyTerm && current.value?.id === result.note.id && query.value === queryAtOpen) {
+    await nextTick();
+    applyBodyHighlight();
+    const hit = [...(article.value?.querySelectorAll<HTMLElement>("mark.search-hit") || [])]
+      .find((mark) => mark.textContent?.toLowerCase() === bodyTerm && mark.getClientRects().length > 0);
+    if (hit) hit.scrollIntoView({ block: "center" });
+    else if (article.value) article.value.scrollTop = 0;
+  }
+  if ((event instanceof KeyboardEvent || drawerViewport()) && current.value?.id === result.note.id) {
+    article.value?.focus({ preventScroll: true });
+  }
 }
 function showTimeBrowser() {
   pane.value = "time";
@@ -580,10 +659,10 @@ async function showSearch() {
   pane.value = "search";
   leftOpen.value = true;
   if (drawerViewport()) rightOpen.value = false;
-  await loadSearch();
-  nextTick(() =>
-    document.querySelector<HTMLInputElement>(".vault-search-input")?.focus(),
-  );
+  await nextTick();
+  searchInput.value?.focus();
+  if (searchList.value) searchList.value.scrollTop = searchScroll;
+  if (searchQuery.value && !searchFailed.value) void loadSearch();
 }
 function showModal(kind: "quick" | "commands", newTab = false) {
   modalNewTab.value = newTab;
@@ -606,6 +685,7 @@ function toggleTheme() {
   save();
 }
 function modalKey(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
   const items = modal.value === "quick" ? quickResults.value : commands.value;
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault();
@@ -637,6 +717,7 @@ function modalKey(e: KeyboardEvent) {
   }
 }
 function shortcut(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
   if (contextMenu.value && e.key === "Escape") {
     e.preventDefault();
     closeContextMenu(true);
@@ -777,23 +858,27 @@ function hover(e: MouseEvent | FocusEvent) {
   if (!hit?.note || hit.note.id === current.value?.id) return;
   const rect = hit.anchor.getBoundingClientRect();
   previewTimer = setTimeout(() => {
-    preview.value = {
+    const pending = {
       note: hit.note!,
-      x: Math.min(window.innerWidth - 340, Math.max(12, rect.left)),
-      y: Math.min(window.innerHeight - 210, rect.bottom + 8),
+      x: Math.max(12, Math.min(window.innerWidth - 340, rect.left)),
+      y: Math.max(12, Math.min(window.innerHeight - 210, rect.bottom + 8)),
     };
+    preview.value = pending;
+    void loadNoteDetail(pending.note.id).then((data) => {
+      if (preview.value?.note.id === pending.note.id) preview.value = { ...pending, excerpt: data?.excerpt };
+    }).catch(() => {});
   }, 350);
 }
 function leave() {
   clearTimeout(previewTimer);
   preview.value = null;
 }
-function openRelation(link: VaultLink, incoming = false, e?: MouseEvent) {
+async function openRelation(link: VaultLink, incoming = false, e?: MouseEvent) {
   const n = notes.find((n) => n.id === (incoming ? link.source : link.target));
   if (n) openNote(n, e, incoming ? "" : link.anchor);
   else if (link.kind === "attachment") {
-    const a = index.attachments.find((a) => a.id === link.target);
-    if (a) window.open(withBase(a.route), "_blank", "noopener");
+    const id = link.target;
+    if (id) window.open(withBase(id.startsWith("public/") ? "/" + id.slice(7) : "/vault-assets/" + id), "_blank", "noopener");
   }
 }
 function relationTitle(link: VaultLink, incoming = false) {
@@ -818,15 +903,30 @@ function trackOutline() {
 }
 async function jumpHeading(id: string) {
   activeHeading.value = id;
-  if (canvasActive.value && current.value) {
-    await openNote(current.value, undefined, id);
-  } else {
-    document.getElementById(id)?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
-  }
-  if (!embedDesktop.value && (isEmbedded.value || drawerViewport()))
-    rightOpen.value = false;
+  if (!embedDesktop.value && (isEmbedded.value || drawerViewport())) rightOpen.value = false;
+  await nextTick();
+  const heading = document.getElementById(id);
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+}
+function toggleOutlineSection(id: string) {
+  const sections = new Set(openOutlineSections.value);
+  if (sections.has(id)) sections.delete(id);
+  else sections.add(id);
+  openOutlineSections.value = sections;
+}
+function openOutline() {
+  rightTab.value = "outline";
+  toggleSidebar("right");
+  nextTick(() => document.querySelector<HTMLElement>(".vault-outline button")?.focus());
+}
+function switchTab(tab: Tab, offset: number) {
+  const target = tabs.value[(tabs.value.indexOf(tab) + offset + tabs.value.length) % tabs.value.length];
+  void navigate(target).then(() => document.querySelector<HTMLElement>('.vault-tab [aria-selected="true"]')?.focus());
 }
 watch(
   [
@@ -849,7 +949,42 @@ watch(vpIsDark, (value) => {
 });
 watch(modalQuery, () => (modalIndex.value = 0));
 watch([pane, leftOpen, rightOpen, categoryFilter, isEmbedded, modal], () => closeContextMenu());
-watch(query, loadSearch);
+watch(query, () => {
+  searchIndex.value = -1;
+  searchScroll = 0;
+  if (searchList.value) searchList.value.scrollTop = 0;
+  if (searchQuery.value && !searchFailed.value) void loadSearch();
+});
+watch([graphActive, localOpen, rightOpen, rightTab], () => {
+  if (graphActive.value || (localOpen.value && rightOpen.value && rightTab.value === "links")) void loadGraph();
+});
+watch([mapActive, mapPreviewOpen], () => {
+  if (mapActive.value || mapPreviewOpen.value) void loadMap();
+});
+async function loadCurrentDetail() {
+  const id = current.value?.id;
+  detail.value = undefined;
+  detailFailed.value = false;
+  if (!id || !rightOpen.value || rightTab.value !== "links" || canvasActive.value) return;
+  try {
+    const data = await loadNoteDetail(id);
+    if (current.value?.id === id) detail.value = data;
+  } catch {
+    if (current.value?.id === id) detailFailed.value = true;
+  }
+}
+watch([current, rightOpen, rightTab, canvasActive], () => void loadCurrentDetail());
+watch(current, () => {
+  mapPreviewOpen.value = false;
+  openOutlineSections.value = new Set();
+});
+watch(activeHeading, (id) => {
+  const section = outlineSections.value.find(({ heading, children }) =>
+    heading.id === id || children.some((child) => child.id === id));
+  if (section?.children.length && !openOutlineSections.value.has(section.heading.id)) {
+    openOutlineSections.value = new Set([...openOutlineSections.value, section.heading.id]);
+  }
+});
 function clearBodyHighlight(root: HTMLElement) {
   for (const mark of Array.from(root.querySelectorAll("mark.search-hit")))
     mark.replaceWith(document.createTextNode(mark.textContent || ""));
@@ -925,7 +1060,19 @@ if (initialNote) {
   tabs.value = [createNoteTab(initialNote)];
   active.value = initialNote.id;
 }
-onMounted(() => {
+function updateOnline() { offline.value = !navigator.onLine; }
+onMounted(async () => {
+  updateOnline();
+  window.addEventListener("online", updateOnline);
+  window.addEventListener("offline", updateOnline);
+  oldAfter = router.onAfterRouteChanged;
+  router.onAfterRouteChanged = async (to) => {
+    await oldAfter?.(to);
+    syncRoute();
+  };
+  window.addEventListener("keydown", shortcut);
+  window.addEventListener("pagehide", saveReading);
+  window.addEventListener("hashchange", trackOutline);
   if (isEmbedded.value) {
     embedMedia = window.matchMedia("(min-width: 761px)");
     updateEmbedLayout();
@@ -940,18 +1087,14 @@ onMounted(() => {
     restoring = false;
     embedMedia.addEventListener("change", updateEmbedLayout);
     isDark.value = vpIsDark.value;
-    oldAfter = router.onAfterRouteChanged;
-    router.onAfterRouteChanged = async (to) => {
-      await oldAfter?.(to);
-      syncRoute();
-    };
-    window.addEventListener("keydown", shortcut);
-    window.addEventListener("popstate", syncRoute);
+    syncRoute();
     return;
   }
   migrateGraphStorage();
   const state = restoreWorkspace(readStorage(storage), notes);
   tabs.value = state.tabs;
+  recent.value = state.reading;
+  for (const { id, top } of state.reading) scrolls.set(id, top);
   leftWidth.value = state.leftWidth;
   rightWidth.value = state.rightWidth;
   leftOpen.value = state.leftOpen;
@@ -967,33 +1110,26 @@ onMounted(() => {
     rightOpen.value = false;
   }
   restoring = false;
-  const resumed =
-    state.active && tabs.value.find((t) => t.key === state.active);
-  if (/^\/notes\/?$/.test(window.location.pathname) && !window.location.search) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("view", "graph");
-    history.replaceState(null, "", url.pathname + url.search + url.hash);
-  }
-  if (
-    resumed &&
-    /^\/notes\/?$/.test(window.location.pathname) &&
-    !window.location.search &&
-    !window.location.hash
-  )
-    navigate(resumed);
-  else syncRoute();
-  oldAfter = router.onAfterRouteChanged;
-  router.onAfterRouteChanged = async (to) => {
-    await oldAfter?.(to);
+  const resumed = resumeWorkspaceNote(new URL(window.location.href), site.value.base, state.reading, notes);
+  if (resumed) {
+    const tab = createNoteTab(resumed);
+    const homeUrl = new URL(withBase("/"), window.location.href);
+    await router.go(withBase(tab.href));
+    if (page.value.isNotFound) {
+      await router.go(homeUrl.pathname);
+    }
+  } else {
     syncRoute();
-  };
-  window.addEventListener("keydown", shortcut);
-  window.addEventListener("popstate", syncRoute);
+  }
 });
 onBeforeUnmount(() => {
   embedMedia?.removeEventListener("change", updateEmbedLayout);
   window.removeEventListener("keydown", shortcut);
-  window.removeEventListener("popstate", syncRoute);
+  window.removeEventListener("pagehide", saveReading);
+  window.removeEventListener("hashchange", trackOutline);
+  window.removeEventListener("online", updateOnline);
+  window.removeEventListener("offline", updateOnline);
+  clearTimeout(scrollTimer);
   router.onAfterRouteChanged = oldAfter;
   cleanupResize?.();
   clearTimeout(previewTimer);
@@ -1218,19 +1354,32 @@ onBeforeUnmount(() => {
       </div>
       <div v-else class="vault-search">
         <input
+          ref="searchInput"
           v-model="query"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="vault-search-results"
+          :aria-expanded="searchRows.length > 0"
+          :aria-activedescendant="searchActiveId"
+          @keydown="searchKey"
           class="vault-search-input"
           placeholder="搜索全部笔记…"
           aria-label="搜索全部笔记"
         />
-        <p class="search-count">
-          {{ searchReady ? results.length + " 个结果" : "正在加载搜索…" }}
+        <p v-if="!searchFailed" class="search-count" role="status">
+          {{ !searchQuery ? (searchRows.length ? "最近打开" : "") : !searchReady ? "正在加载搜索…" : searchMatches.total > searchLimit ? "显示前 " + searchLimit + " 条" : searchMatches.total + " 个结果" }}
         </p>
-        <div class="search-results">
+        <button v-if="searchFailed && searchQuery" class="search-count" @click="loadSearch">搜索暂不可用，重试</button>
+        <div id="vault-search-results" ref="searchList" class="search-results" role="listbox" aria-label="笔记结果">
           <button
-            v-for="result in results"
+            v-for="(result, position) in searchRows"
+            :id="searchOptionId(position)"
             :key="result.note.id"
-            @click="openNote(result.note, $event)"
+            type="button"
+            role="option"
+            tabindex="-1"
+            :aria-selected="searchIndex === position"
+            @click="openSearchResult(result, $event)"
           >
             <strong>
               <template
@@ -1251,7 +1400,7 @@ onBeforeUnmount(() => {
                 ><template v-else>{{ seg.text }}</template></template
               ></small
             >
-            <p>
+            <p v-if="result.context">
               <template
                 v-for="(seg, i) in highlightSegments(result.context)"
                 :key="'c' + i"
@@ -1262,10 +1411,8 @@ onBeforeUnmount(() => {
               >
             </p>
           </button>
-          <p v-if="searchReady && !results.length" class="empty-hint">
-            没有找到匹配的笔记
-          </p>
         </div>
+        <p v-if="searchQuery && searchReady && !searchRows.length" class="empty-hint">没有找到匹配的笔记</p>
       </div>
       <div v-if="!isEmbedded" class="vault-mobile-tools" role="group" aria-label="阅读工具">
         <button
@@ -1314,12 +1461,10 @@ onBeforeUnmount(() => {
               :tabindex="tab.key === active ? 0 : -1"
               @click="navigate(tab)"
               @keydown.right.prevent="
-                navigate(tabs[(tabs.indexOf(tab) + 1) % tabs.length])
+                switchTab(tab, 1)
               "
               @keydown.left.prevent="
-                navigate(
-                  tabs[(tabs.indexOf(tab) - 1 + tabs.length) % tabs.length],
-                )
+                switchTab(tab, -1)
               "
             >
               <Icon
@@ -1345,15 +1490,15 @@ onBeforeUnmount(() => {
           <Icon name="plus" />
         </button>
         <button
-          v-if="!rightOpen"
+          v-if="!rightOpen && !canvasActive"
           class="icon-button detail-toggle"
-          aria-label="打开笔记辅助栏"
+          aria-label="打开笔记目录"
           :aria-expanded="rightOpen"
           aria-controls="vault-note-details"
-          @click="toggleSidebar('right')"
+          @click="openOutline"
         >
-          <Icon name="right-open" />
-          <span class="sidebar-tooltip" aria-hidden="true">打开笔记辅助栏</span>
+          <Icon name="list" />
+          <span class="sidebar-tooltip" aria-hidden="true">打开笔记目录</span>
         </button>
       </div>
       <div class="vault-document-toolbar">
@@ -1389,17 +1534,22 @@ onBeforeUnmount(() => {
         <ClientOnly
           ><VaultGraph
             :key="active"
-            :index="index"
+            v-if="graphIndex"
+            :index="graphIndex"
             :current="activeTab?.related ? activeTab.noteId : undefined"
             :active-note="current?.id"
             :filter="graphFilter"
             @relations="viewGraphRelations"
             @context="graphContextMenu"
         /></ClientOnly>
+        <button v-if="graphFailed" @click="loadGraph">图谱暂不可用，重试</button>
+        <p v-else-if="!graphIndex" class="empty-hint" role="status">正在加载图谱…</p>
       </div>
-      <div v-if="mapActive && mapNote" class="vault-graph-workspace vault-map-workspace" role="tabpanel" aria-label="地图工作区">
-        <ClientOnly><VaultNoteMap :key="active" :note="mapNote" :notes="notes" :enabled="true" :expanded="true"
+      <div v-if="mapActive" class="vault-graph-workspace vault-map-workspace" role="tabpanel" aria-label="地图工作区">
+        <ClientOnly><VaultNoteMap v-if="mapNote && mapNotes" :key="active" :note="mapNote" :notes="mapNotes" :enabled="true" :expanded="true"
           :view="activeTab?.view" @view-change="updateMapView" @open="openNote" /></ClientOnly>
+        <button v-if="mapFailed" @click="loadMap">地图暂不可用，重试</button>
+        <p v-else-if="!mapNote" class="empty-hint" role="status">正在加载地图…</p>
       </div>
       <article
         v-show="!canvasActive"
@@ -1415,11 +1565,11 @@ onBeforeUnmount(() => {
         @mouseout="leave"
         @focusin="hover"
         @focusout="leave"
-        @scroll.passive="trackOutline"
+        @scroll.passive="onReadingScroll"
       >
         <div v-if="page.isNotFound" class="vault-note-content vp-doc">
           <h1>找不到这篇笔记</h1>
-          <p>请从文件树或搜索中选择笔记。</p>
+          <p>{{ offline ? "这篇笔记尚未缓存，联网后可打开。" : "请从文件树或搜索中选择笔记。" }}</p>
           <a :href="withBase('/')">返回知识库</a>
         </div>
         <div v-else class="vault-note-content vp-doc"><Content /></div>
@@ -1432,14 +1582,14 @@ onBeforeUnmount(() => {
           >{{
             graphActive
               ? notes.length + " 篇笔记"
-              : mapActive ? "历史地理探索" : backlinks.length + " 个反向链接"
+              : mapActive ? "历史地理探索" : (current?.backlinkCount || 0) + " 个反向链接"
           }}
           <span class="status-dot">·</span> 本地发布</span
         >
       </div>
     </section>
     <div
-      v-show="rightOpen"
+      v-show="rightOpen && !canvasActive"
       class="vault-resizer"
       role="separator"
       aria-label="调整辅助侧栏宽度"
@@ -1453,7 +1603,7 @@ onBeforeUnmount(() => {
     />
     <aside
       id="vault-note-details"
-      v-show="rightOpen"
+      v-show="rightOpen && !canvasActive"
       class="vault-right"
       aria-label="笔记辅助面板"
     >
@@ -1487,15 +1637,15 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <div class="vault-right-scroll">
-        <ClientOnly>
-          <VaultNoteMap
-            v-if="current && rightOpen && !mapActive && (current.geo?.place || current.geo?.locationNote || current.tags.includes('地点') || current.geoReferences?.length || noteGeoTime(current))"
-            :note="current"
-            :notes="notes"
-            :enabled="rightOpen"
-            @open="openNote"
-          />
-        </ClientOnly>
+        <details v-if="current?.hasMap && !canvasActive" :open="mapPreviewOpen" class="vault-classifications"
+          @toggle="mapPreviewOpen = ($event.target as HTMLDetailsElement).open">
+          <summary><Icon name="chevron" :size="12" />关联地点</summary>
+          <ClientOnly>
+            <VaultNoteMap v-if="mapPreviewOpen && currentMapNote && mapNotes"
+              :note="currentMapNote" :notes="mapNotes" :enabled="rightOpen" @open="openNote" />
+          </ClientOnly>
+          <button v-if="mapFailed" @click="loadMap">地图暂不可用，重试</button>
+        </details>
         <section v-if="!isEmbedded && rightTab === 'links'" class="vault-local">
           <h2>
             <button
@@ -1515,7 +1665,8 @@ onBeforeUnmount(() => {
             <div v-if="current && rightOpen" class="local-graph-container">
               <ClientOnly>
                 <VaultGraph
-                  :index="index"
+                  v-if="graphIndex"
+                  :index="graphIndex"
                   :current="current.id"
                   :active-note="current.id"
                   :depth="localDepth"
@@ -1526,6 +1677,7 @@ onBeforeUnmount(() => {
                   @expand="openGraph()"
                 />
               </ClientOnly>
+              <button v-if="graphFailed" @click="loadGraph">图谱暂不可用，重试</button>
             </div>
             <button
               class="local-list-toggle"
@@ -1545,20 +1697,32 @@ onBeforeUnmount(() => {
         </section>
         <section v-if="rightTab === 'outline'" class="vault-outline" aria-label="文章目录">
           <h2>文章目录 <small>{{ outlineHeadings.length }} 个小节</small></h2>
-          <button
-            v-for="heading in outlineHeadings"
-            :key="heading.id"
-            :class="{ active: activeHeading === heading.id }"
-            :aria-current="activeHeading === heading.id ? 'location' : undefined"
-            :style="{ paddingLeft: (heading.level - 2) * 12 + 10 + 'px' }"
-            @click="jumpHeading(heading.id)"
-          >
-            {{ heading.title }}
-          </button>
+          <div v-for="({ heading, children }, position) in outlineSections" :key="heading.id" class="outline-section">
+            <div class="outline-chapter">
+              <button v-if="children.length" type="button" class="outline-disclosure"
+                :aria-label="(openOutlineSections.has(heading.id) ? '收起 ' : '展开 ') + heading.title"
+                :aria-expanded="openOutlineSections.has(heading.id)" :aria-controls="'vault-outline-section-' + position"
+                @click="toggleOutlineSection(heading.id)">
+                <Icon name="chevron" :size="12" :class="{ rotated: openOutlineSections.has(heading.id) }" />
+              </button>
+              <button :class="{ active: activeHeading === heading.id }"
+                :aria-current="activeHeading === heading.id ? 'location' : undefined" @click="jumpHeading(heading.id)">
+                {{ heading.title }}
+              </button>
+            </div>
+            <div v-if="children.length" v-show="openOutlineSections.has(heading.id)" :id="'vault-outline-section-' + position">
+              <button v-for="child in children" :key="child.id" :class="{ active: activeHeading === child.id }"
+                :aria-current="activeHeading === child.id ? 'location' : undefined"
+                :style="{ paddingLeft: (child.level - 2) * 12 + 18 + 'px' }" @click="jumpHeading(child.id)">
+                {{ child.title }}
+              </button>
+            </div>
+          </div>
           <p v-if="!outlineHeadings.length" class="empty-hint">当前笔记没有小节</p>
         </section>
         <template v-else>
-          <section v-for="group in relationGroups" :key="group.title" class="vault-relations">
+          <button v-if="detailFailed" @click="loadCurrentDetail">链接暂不可用，重试</button>
+          <section v-for="group in (detail ? relationGroups : [])" :key="group.title" class="vault-relations">
             <h2>{{ group.title }} <small>{{ group.items.length }}</small></h2>
             <div
               v-for="link in group.items"
@@ -1585,9 +1749,9 @@ onBeforeUnmount(() => {
             <p v-if="!group.items.length" class="empty-hint">{{ group.empty }}</p>
           </section>
         </template>
-        <HistoryReferences v-if="current" :history-id="current.historyId" />
+        <HistoryReferences v-if="current?.historyId && !canvasActive" :history-id="current.historyId" />
         <details
-          v-if="current?.categories.length && rightTab === 'links'"
+          v-if="current && detail?.categories.length && rightTab === 'links'"
           :key="current.id"
           class="vault-classifications"
         >
@@ -1596,7 +1760,7 @@ onBeforeUnmount(() => {
             <span>分类信息</span><small>{{ current.categories.length }}</small>
           </summary>
           <p v-if="current.classificationStatus === 'provisional'" class="empty-hint">待补充正文</p>
-          <div v-for="category in current.categories" :key="category.path" class="classification-item">
+          <div v-for="category in detail.categories" :key="category.path" class="classification-item">
             <button @click="browseCategory(category.path)">
               {{ category.path }}
               <small>{{ category.path === current.primaryCategory ? '主分类' : '交叉分类' }}</small>
@@ -1629,7 +1793,7 @@ onBeforeUnmount(() => {
       role="tooltip"
     >
       <div><Icon name="file" :size="15" />{{ preview.note.title }}</div>
-      <p>{{ preview.note.excerpt }}</p>
+      <p v-if="preview.excerpt">{{ preview.excerpt }}</p>
       <small>{{ preview.note.folder }}</small>
     </div>
     <div v-if="modal" class="vault-modal-backdrop" @click.self="modal = null">

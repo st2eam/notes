@@ -41,6 +41,7 @@ export function resolveLink(notes, source, reference, wiki = false) {
   const query = queryStart < 0 ? "" : raw.slice(queryStart);
   const anchor = decode(fragment);
   let found;
+  let ambiguous = false;
   if (!path) found = notes.find((n) => n.id === source);
   else {
     const rootPath = normalizePath(
@@ -77,10 +78,11 @@ export function resolveLink(notes, source, reference, wiki = false) {
           n.aliases.includes(name),
       );
       if (matches.length === 1) found = matches[0];
+      ambiguous = matches.length > 1;
     }
   }
   if (!found)
-    return { target: null, reference, anchor, reason: "missing-or-ambiguous" };
+    return { target: null, reference, anchor, reason: ambiguous ? "ambiguous-note" : "missing-note" };
   const heading =
     anchor &&
     (found.headings.find((h) => h.id === anchor || h.title === anchor) ||
@@ -116,47 +118,36 @@ export function neighborhood(id, links, depth = 1) {
   }
   return seen;
 }
+export function parseQuery(query = "") {
+  return [...query.matchAll(/(-?)(?:(path|tag|category|origin):)?(?:"([^"]+)"|([^\s]+))/g)]
+    .map(([, minus, field = "text", phrase, word]) => ({
+      field,
+      negative: minus === "-",
+      phrase: phrase != null,
+      value: (phrase ?? word).toLowerCase(),
+    }));
+}
+
+export function matchesField(note, { field, value }) {
+  if (field === "path") return note.id.toLowerCase().includes(value);
+  if (field === "origin") return (note.originalPath || "").toLowerCase().includes(value);
+  if (field === "category") {
+    return (note.categories || []).some(({ path }) => matchesHierarchy(path, value));
+  }
+  return note.tags.some((tag) => matchesHierarchy(tag, value.replace(/^#/, "")));
+}
+
+function matchesHierarchy(path, value) {
+  const lower = path.toLowerCase();
+  return lower === value || lower.startsWith(value + "/");
+}
+
 export function matchesQuery(note, query = "", text = "") {
-  const words =
-    query.match(/-?(?:path:|tag:|category:|origin:)?"[^"]+"|\S+/g) || [];
-  return words.every((word) => {
-    const negative = word.startsWith("-");
-    if (negative) word = word.slice(1);
-    const type = word.startsWith("path:")
-      ? "path"
-      : word.startsWith("tag:")
-        ? "tag"
-        : word.startsWith("category:")
-          ? "category"
-          : word.startsWith("origin:")
-            ? "origin"
-            : "text";
-    const value = word
-      .replace(/^(path:|tag:|category:|origin:)/, "")
-      .replace(/^"|"$/g, "")
-      .toLowerCase();
-    const hit =
-      type === "path"
-        ? note.id.toLowerCase().includes(value)
-        : type === "origin"
-          ? (note.originalPath || "").toLowerCase().includes(value)
-          : type === "category"
-            ? (note.categories || []).some(
-                (c) =>
-                  c.path.toLowerCase() === value ||
-                  c.path.toLowerCase().startsWith(value + "/"),
-              )
-            : type === "tag"
-              ? note.tags.some(
-                  (t) =>
-                    t.toLowerCase() === value.replace(/^#/, "") ||
-                    t.toLowerCase().startsWith(value.replace(/^#/, "") + "/"),
-                )
-              : [note.title, note.id, ...note.aliases, text]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(value);
-    return negative ? !hit : hit;
+  const searchable = [note.title, note.id, ...note.aliases, text].join(" ").toLowerCase();
+  const terms = typeof query === "string" ? parseQuery(query) : query;
+  return terms.every((term) => {
+    const hit = term.field === "text" ? searchable.includes(term.value) : matchesField(note, term);
+    return hit !== term.negative;
   });
 }
 export function buildTree(notes) {

@@ -220,6 +220,8 @@ export function buildVault(entries, root) {
     if (references.length) p.note.geoReferences = references;
   }
   const links = [];
+  const issues = [];
+  const declarations = new Set();
   const attachments = [];
   const categoryNotes = new Map(
     notes.filter((n) => n.categoryOverview).map((n) => [n.categoryOverview, n]),
@@ -230,7 +232,7 @@ export function buildVault(entries, root) {
     "subordinate",
     "causal",
   ]);
-  const pushRelation = (source, relation) => {
+  const pushRelation = (source, relation, authored = false) => {
     if (
       !relationTypes.has(relation.type) ||
       !["confirmed", "inferred"].includes(relation.status) ||
@@ -249,6 +251,12 @@ export function buildVault(entries, root) {
       throw new Error(
         "Unresolved structured relation: " + source + " → " + relation.target,
       );
+    if (authored) {
+      const key = [source, resolved.target, relation.type, relation.label || relation.type, resolved.anchor].join("\0");
+      const reason = source === resolved.target ? "self-relation" : declarations.has(key) ? "duplicate-relation" : null;
+      if (reason) issues.push({ source, reference: relation.target, reason });
+      declarations.add(key);
+    }
     if (source === resolved.target) return;
     links.push({
       source,
@@ -271,7 +279,11 @@ export function buildVault(entries, root) {
       let r = resolveLink(notes, p.note.id, ref.reference, ref.wiki);
       if (r?.target === null && !ref.wiki) {
         const redirected = redirectTarget(ref.reference);
-        if (redirected) r = resolveLink(notes, p.note.id, redirected, false);
+        if (redirected) {
+          const fragment = ref.reference.indexOf("#");
+          const href = redirected + (fragment < 0 ? "" : ref.reference.slice(fragment));
+          r = { ...resolveLink(notes, p.note.id, href, false), reference: ref.reference };
+        }
       }
       const extension = ref.reference
         .split(/[?#]/)[0]
@@ -332,7 +344,7 @@ export function buildVault(entries, root) {
   }
   // Markdown metadata adds semantic relationships without maintaining a second graph dataset.
   for (const p of parsed) {
-    for (const relation of p.relations) pushRelation(p.note.id, relation);
+    for (const relation of p.relations) pushRelation(p.note.id, relation, true);
     for (const category of p.note.categories) {
       const parent =
         p.note.categoryOverview === category.path
@@ -385,6 +397,7 @@ export function buildVault(entries, root) {
     })),
     notes,
     links: unique,
+    issues,
     attachments: [...new Map(attachments.map((a) => [a.id, a])).values()],
     search: parsed.map((p) => ({ id: p.note.id, text: p.text })),
   };

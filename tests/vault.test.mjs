@@ -369,3 +369,35 @@ test("all published links resolve and retain VitePress heading slug conventions"
   );
   assert.equal(slugify("6. 实战案例：Prompt 拆解"), "_6-实战案例-prompt-拆解");
 });
+
+test("query syntax agrees across the graph and search and locates body-only terms", async () => {
+  const { queryNotes, searchTerms } = await import("../.vitepress/vault/search.mjs");
+  const { parseQuery } = await import("../.vitepress/vault/model.mjs");
+  const vault = buildVault([
+    { id: "历史/法国.md", raw: "# 法国 历史\n\n独特正文 命中片段" },
+    { id: "历史/中国.md", raw: "# 中国 历史\n\n命中片段" },
+    { id: "历史/其他.md", raw: "# 其他\n\n法国 历史" },
+  ]);
+  assert.equal(parseQuery('-path:"历史/其他"')[0].value, "历史/其他");
+  const result = queryNotes(vault.notes, vault.search, "历史 -中国 -path:其他");
+  assert.deepEqual(result.items.map(({ note }) => note.title), ["法国 历史"]);
+  assert.deepEqual(vault.notes.filter((note) => matchesQuery(note, "历史 -中国 -path:其他")).map((note) => note.title), ["法国 历史"]);
+  assert.equal(queryNotes(vault.notes, vault.search, '"独特正文 命中片段"').items[0].bodyMatch, "独特正文 命中片段");
+  assert.deepEqual(searchTerms('"法国 历史" -"命中片段" tag:历史'), ["法国 历史"]);
+  assert.equal(queryNotes(vault.notes, [], '"法 历"', true).total, 0);
+  assert.equal(queryNotes(Array(81).fill(vault.notes[0]), [], "法国").total, 81);
+});
+
+test("link audit reports authored duplicates, self-relations, missing notes, ambiguities and anchors", async () => {
+  const { noteLinkIssues } = await import("../.vitepress/vault/check.mjs");
+  const relation = (target) => `  - target: ${target}\n    type: similar\n    status: confirmed\n    reason: compare\n    evidence: text`;
+  const contents = ["---", "relations:", relation("a.md"), relation("one/b.md"), relation("one/b.md"), "---", "# A", "", "[[不存在]] [[b]] [[one/b#不存在]]"].join("\n");
+  const vault = buildVault([
+    { id: "a.md", raw: contents },
+    { id: "one/b.md", raw: "# B" },
+    { id: "two/b.md", raw: "# B" },
+  ]);
+  assert.deepEqual(noteLinkIssues(vault).map(({ reason }) => reason).sort(), [
+    "ambiguous-note", "duplicate-relation", "missing-anchor", "missing-note", "self-relation",
+  ]);
+});

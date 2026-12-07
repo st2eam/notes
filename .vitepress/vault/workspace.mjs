@@ -71,10 +71,10 @@ export function putWorkspaceTab(tabs, tab, replaceKey) {
   return tabs.map((item, at) => at === index ? tab : item);
 }
 
-export function closeWorkspaceTabs(tabs, active, keys) {
+export function closeWorkspaceTabs(tabs, active, keys, fallback = createGraphTab()) {
   const closing = new Set(keys);
   const remaining = tabs.filter((tab) => tab.key === "graph:" || !closing.has(tab.key));
-  if (!remaining.length) remaining.push(createGraphTab());
+  if (!remaining.length) remaining.push(fallback);
   const at = tabs.findIndex((tab) => tab.key === active);
   return {
     tabs: remaining,
@@ -109,11 +109,26 @@ export function restoreWorkspace(raw, notes) {
     if (n) keyMap.set(t.key, n.id);
     return n ? [createNoteTab(n)] : [];
   });
+  const reading = Array.isArray(saved.reading) ? saved.reading : [];
+  const notesById = new Map(notes.map((note) => [note.id, note]));
+  const seen = new Set();
+  const recent = reading.slice(0, 20).flatMap((entry) => {
+    if (typeof entry?.id !== "string") return [];
+    const id = migrateNoteId(entry.id);
+    if (id === "index.md" || seen.has(id) || !notesById.has(id)) return [];
+    seen.add(id);
+    return [{ id, top: typeof entry.top === "number" && Number.isFinite(entry.top) ? Math.max(0, entry.top) : 0 }];
+  });
+  if (!Array.isArray(saved.reading)) {
+    const prior = tabs.find((tab) => tab.key === keyMap.get(saved.active) && tab.key === tab.noteId);
+    if (prior && prior.noteId !== "index.md") recent.push({ id: prior.noteId, top: 0 });
+  }
   return {
     active:
       keyMap.get(saved.active) ||
       (tabs.some((t) => t.key === saved.active) ? saved.active : null),
     tabs: [...new Map(tabs.map((t) => [t.key, t])).values()],
+    reading: recent,
     leftOpen: typeof saved.leftOpen === "boolean" ? saved.leftOpen : true,
     rightOpen: typeof saved.rightOpen === "boolean" ? saved.rightOpen : true,
     leftWidth: clamp(saved.leftWidth, 190, 420, 250),
@@ -144,6 +159,26 @@ export function restoreWorkspace(raw, notes) {
     theme: ["dark", "light"].includes(saved.theme) ? saved.theme : null,
   };
 }
+export function recordReading(reading, id, top) {
+  if (!id || id === "index.md") return reading;
+  return [{ id, top }, ...reading.filter((entry) => entry.id !== id)].slice(0, 20);
+}
+
+export function resumeWorkspaceNote(url, base, reading, notes) {
+  if (url.pathname.replace(/\/$/, "") !== base.replace(/\/$/, "") || url.search || url.hash) return null;
+  return notes.find((note) => note.id === reading[0]?.id) || null;
+}
+
+export function syncWorkspaceRoute(tabs, tab) {
+  return { tabs: putWorkspaceTab(tabs, tab), active: tab.key };
+}
+
+export function persistWorkspace(key, state) {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch {}
+}
+
 export function restoreGraphSettings(raw) {
   const defaults = defaultGraphSettings();
   let saved = {};

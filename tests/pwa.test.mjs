@@ -27,8 +27,16 @@ function fixture(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, "assets"));
   for (const [name, content] of Object.entries({
-    "index.html": "home", "offline.html": "offline", "笔记.html": "note",
-    "assets/笔记.js": "note module", "assets/app.css": "styles", "large.pdf": "attachment",
+    "index.html": '<head><script src="/notes/assets/app.a.js"></script><link rel="stylesheet" href="/notes/assets/app.css"></head>',
+    "offline.html": "offline",
+    "笔记.html": '<head><script src="/notes/assets/app.a.js"></script><link rel="modulepreload" href="/notes/assets/笔记.md.a.lean.js"><link rel="modulepreload" href="/notes/assets/shared.js"></head>note',
+    "assets/笔记.md.a.js": "note module",
+    "assets/笔记.md.a.lean.js": "lean module",
+    "assets/shared.js": "shared module",
+    "assets/app.a.js": "app module",
+    "assets/app.css": "styles",
+    "vault-search-abc123.json": "[]",
+    "large.pdf": "attachment",
   })) fs.writeFileSync(path.join(root, name), content);
   return root;
 }
@@ -36,7 +44,11 @@ function fixture(t) {
 test("PWA versions content and encodes offline assets without precaching all pages or attachments", (t) => {
   const root = fixture(t);
   const first = buildPwa(root);
-  assert.ok(first.files.includes("/notes/assets/%E7%AC%94%E8%AE%B0.js"));
+  assert.ok(first.files.includes("/notes/assets/app.a.js"));
+  assert.ok(first.files.includes("/notes/assets/app.css"));
+  assert.ok(first.files.includes("/notes/vault-search-abc123.json"));
+  assert.ok(!first.files.includes("/notes/assets/%E7%AC%94%E8%AE%B0.md.a.lean.js"));
+  assert.ok(!first.files.includes("/notes/assets/shared.js"));
   assert.ok(first.files.includes("/notes/index.html"));
   assert.ok(!first.files.includes("/notes/large.pdf"));
   assert.ok(!first.files.includes("/notes/%E7%AC%94%E8%AE%B0.html"));
@@ -82,7 +94,10 @@ function worker(root) {
     caches, URL, Request: BrowserRequest, Response,
     async fetch(request) {
       if (!online) throw new Error("offline");
-      return new Response(`network:${request.url}`, { status });
+      const file = decodeURIComponent(new URL(request.url).pathname.slice("/notes/".length));
+      const source = path.join(root, file);
+      return new Response(fs.existsSync(source) && fs.statSync(source).isFile()
+        ? fs.readFileSync(source) : `network:${request.url}`, { status });
     },
   });
   async function event(name, data = {}) {
@@ -119,12 +134,15 @@ test("worker caches visited notes, normalizes embed URLs, handles offline misses
   const note = "/notes/%E7%AC%94%E8%AE%B0.html";
   await sw.fetch(note + "?embed=true");
   sw.status(503);
-  assert.match(await (await sw.fetch(note)).text(), /network:/);
+  assert.match(await (await sw.fetch(note)).text(), /lean\.js/);
   sw.online(false);
-  assert.match(await (await sw.fetch(note + "?theme=dark")).text(), /network:/);
+  assert.match(await (await sw.fetch(note + "?theme=dark")).text(), /lean\.js/);
   assert.match(await (await sw.fetch("/notes/")).text(), /index.html/);
   assert.match(await (await sw.fetch("/notes/unvisited.html")).text(), /offline.html/);
-  assert.match(await (await sw.fetch("/notes/assets/%E7%AC%94%E8%AE%B0.js", "cors")).text(), /assets/);
+  assert.equal(await (await sw.fetch("/notes/assets/%E7%AC%94%E8%AE%B0.md.a.js", "cors")).text(), "note module");
+  assert.equal(await (await sw.fetch("/notes/assets/%E7%AC%94%E8%AE%B0.md.a.lean.js", "cors")).text(), "lean module");
+  assert.equal(await (await sw.fetch("/notes/assets/shared.js", "cors")).text(), "shared module");
+  assert.match(await (await sw.fetch("/notes/vault-search-abc123.json", "cors")).text(), /vault-search/);
   assert.equal(await sw.fetch("/other-app/"), undefined);
   assert.equal(await sw.fetch("/notes/sw.js", "cors"), undefined);
   assert.equal(await sw.fetch("/notes/api?query=1", "cors"), undefined);
@@ -138,4 +156,23 @@ test("failed precaching does not leave a partial cache active", async (t) => {
   sw.online(false);
   await assert.rejects(sw.event("install"), /offline/);
   assert.equal(sw.stores.size, 0);
+});
+
+test("client-side reading caches the complete note and evicts the oldest group", async (t) => {
+  const root = fixture(t);
+  for (let i = 0; i < 61; i++) {
+    fs.writeFileSync(path.join(root, `note-${i}.html`),
+      `<head><link rel="modulepreload" href="/notes/assets/note-${i}.md.a.lean.js"><link rel="modulepreload" href="/notes/assets/shared.js"></head>`);
+  }
+  const sw = worker(root);
+  await sw.event("install");
+  for (let i = 0; i < 61; i++) {
+    await sw.event("message", { data: { type: "CACHE_NOTE", route: `/notes/note-${i}.html` } });
+  }
+  sw.online(false);
+  assert.match(await (await sw.fetch("/notes/note-0.html")).text(), /offline.html/);
+  assert.match(await (await sw.fetch("/notes/note-1.html")).text(), /note-1/);
+  assert.equal((await sw.fetch("/notes/assets/note-0.md.a.js", "cors")).type, "error");
+  assert.match(await (await sw.fetch("/notes/assets/note-60.md.a.js", "cors")).text(), /note-60/);
+  assert.equal(await (await sw.fetch("/notes/assets/shared.js", "cors")).text(), "shared module");
 });

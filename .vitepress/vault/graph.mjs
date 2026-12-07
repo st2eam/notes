@@ -1,4 +1,4 @@
-import { matchesQuery, neighborhood } from "./model.mjs";
+import { matchesQuery, neighborhood, parseQuery } from "./model.mjs";
 export const defaultGraphSettings = () => ({
   query: "",
   category: "",
@@ -37,9 +37,10 @@ export function selectRelations(links, settings) {
 export function graphData(index, settings, current, depth = 1, documents = []) {
   const relationships = selectRelations(index.links, settings);
   const texts = new Map(documents.map((d) => [d.id, d.text]));
+  const query = parseQuery(settings.query);
   let notes = index.notes.filter(
     (n) =>
-      matchesQuery(n, settings.query, texts.get(n.id) || "") &&
+      matchesQuery(n, query, texts.get(n.id) || "") &&
       (!settings.category ||
         (n.categories || []).some(
           (c) =>

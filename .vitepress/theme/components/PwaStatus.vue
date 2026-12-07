@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
-import { withBase } from "vitepress";
+import { onMounted, onUnmounted, ref, watch } from "vue";
+import { useData, withBase } from "vitepress";
 
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
 };
+const { page } = useData();
 const offline = ref(false);
 const ready = ref(false);
 const update = ref(false);
@@ -15,7 +16,14 @@ let timer: ReturnType<typeof setInterval> | undefined;
 const dismissed = ref(false);
 let hadController = false;
 let reloading = false;
-const connection = () => { offline.value = !navigator.onLine; };
+function cacheCurrentNote() {
+  if (page.value.isNotFound || page.value.relativePath === "index.md" || !navigator.onLine) return;
+  navigator.serviceWorker?.controller?.postMessage({ type: "CACHE_NOTE", route: window.location.pathname });
+}
+const connection = () => {
+  offline.value = !navigator.onLine;
+  if (!offline.value) cacheCurrentNote();
+};
 const offerInstall = (event: Event) => {
   event.preventDefault();
   installPrompt.value = event as InstallPrompt;
@@ -29,8 +37,7 @@ const changed = () => {
     window.location.reload();
   }
   hadController = true;
-  // The first page loaded before the worker took control; cache it now too.
-  if (navigator.onLine) fetch(window.location.pathname).catch(() => {});
+  cacheCurrentNote();
 };
 const check = () => { if (navigator.onLine) registration?.update().catch(() => {}); };
 const visible = () => { if (!document.hidden) check(); };
@@ -44,6 +51,10 @@ async function install() {
 function refresh() {
   registration?.waiting?.postMessage({ type: "SKIP_WAITING" });
 }
+
+watch(() => page.value.relativePath, () => {
+  if (import.meta.env.PROD && typeof navigator !== "undefined") cacheCurrentNote();
+}, { flush: "post" });
 
 onMounted(async () => {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;

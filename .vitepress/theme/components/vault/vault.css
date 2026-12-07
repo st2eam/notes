@@ -640,7 +640,7 @@ body,
 .vault-local {
   margin-bottom: 20px;
 }
-.vault-outline > button {
+.outline-section button {
   display: block;
   width: 100%;
   min-height: 32px;
@@ -651,11 +651,24 @@ body,
   text-align: left;
   overflow-wrap: anywhere;
 }
-.vault-outline > button:hover {
+.outline-chapter {
+  display: flex;
+  align-items: stretch;
+}
+.outline-chapter .outline-disclosure {
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.outline-disclosure .rotated {
+  transform: rotate(90deg);
+}
+.outline-section button:hover {
   background: var(--vault-hover);
   color: var(--vault-text);
 }
-.vault-outline > button.active {
+.outline-section button.active {
   background: var(--vault-accent-bg);
   color: var(--vault-accent);
 }
@@ -803,7 +816,8 @@ body,
   width: 100%;
   border-radius: 0;
 }
-.search-results > button:hover {
+.search-results > button:hover,
+.search-results > button[aria-selected="true"] {
   background: var(--vault-hover);
 }
 .search-results strong {
@@ -818,6 +832,10 @@ body,
   margin-top: 3px;
 }
 .search-results p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 12px;
   line-height: 1.55;
   color: var(--vault-muted);
@@ -1495,7 +1513,7 @@ mark.search-hit {
   }
   .vault-tree .tree-folder,
   .vault-tree .tree-note,
-  .vault-outline > button,
+  .outline-section button,
   .local-node-list > button,
   .graph-node-list > button,
   .modal-result,

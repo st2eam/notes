@@ -78,3 +78,20 @@ test("closing other tabs without an open global graph keeps the selected note", 
     tabs: [first], active: first.key,
   });
 });
+
+test("home resumes only from the bare base and uses the most recently read valid note", async () => {
+  const { recordReading, resumeWorkspaceNote } = await import("../.vitepress/vault/workspace.mjs");
+  const home = { id: "index.md", title: "首页", route: "/" };
+  const url = new URL("https://example.test/notes/");
+  const reading = recordReading([{ id: first.noteId, top: 35 }], second.noteId, 845);
+  const state = restoreWorkspace(JSON.stringify({ reading }), [home, first, second].map(
+    (item) => ({ ...item, id: item.noteId || item.id, route: item.href || item.route }),
+  ));
+  assert.equal(state.reading[0].top, 845);
+  assert.equal(resumeWorkspaceNote(url, "/notes/", state.reading, [{ ...second, id: second.noteId }]).id, second.noteId);
+  for (const suffix of ["?view=graph", "#知识模块", "?embed=true", "?view=map", "其他.html"]) {
+    assert.equal(resumeWorkspaceNote(new URL(url.href + suffix), "/notes/", state.reading, [note]), null);
+  }
+  assert.equal(resumeWorkspaceNote(url, "/notes/", state.reading, []), null);
+  assert.deepEqual(closeWorkspaceTabs([first], first.key, [first.key], { ...home, key: "index.md", href: "/" }).active, "index.md");
+});

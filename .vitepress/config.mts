@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { browserData } from "./vault/browser-data.mjs";
 import { defineConfig } from "vitepress";
 import sidebar from "./sidebar";
 import { invalidateVaultSnapshot, vaultSnapshot, wikiPlugin } from "./vault/build.mjs";
@@ -19,7 +22,16 @@ export default defineConfig({
   title: "stream's Notes",
   outDir: "docs",
   buildEnd({ outDir }) {
-    writeVaultAssets(root, outDir, vaultSnapshot(root).attachments);
+    const snapshot = vaultSnapshot(root);
+    writeVaultAssets(root, outDir, snapshot.attachments);
+    fs.mkdirSync(path.join(outDir, "vault-details"), { recursive: true });
+    for (const [file, json] of browserData(snapshot).files) {
+      fs.writeFileSync(path.join(outDir, file), json);
+    }
+  },
+  transformPageData(page) {
+    const note = vaultSnapshot(root).notes.find(({ id }) => id === page.relativePath);
+    return { vaultHeadings: note?.headings.filter(({ level }) => level > 1) || [] };
   },
   // Share the route map and site config instead of inlining them in every page.
   metaChunk: true,

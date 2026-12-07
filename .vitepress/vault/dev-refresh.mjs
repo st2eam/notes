@@ -1,4 +1,5 @@
 import path from "node:path";
+import { browserData } from "./browser-data.mjs";
 import { redirectTarget } from "../redirects.mjs";
 import { watchGitTimes } from "./note-times.mjs";
 import { invalidateVaultSnapshot, isVaultNotePath, vaultSnapshot } from "./build.mjs";
@@ -35,6 +36,14 @@ export function vaultDevRefresh(root) {
       });
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url || "/", "http://localhost");
+        const prefix = server.config.base.replace(/\/$/, "") + "/";
+        const file = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : url.pathname.slice(1);
+        if (file.startsWith("vault-details/") || file.startsWith("vault-search-")) {
+          const json = browserData(vaultSnapshot(root)).files.get(file);
+          res.statusCode = json ? 200 : 404;
+          res.setHeader("Content-Type", "application/json; charset=UTF-8");
+          return res.end(json || "{}");
+        }
         if (!url.pathname.endsWith(".html") && !url.pathname.endsWith("/")) return next();
         const target = redirectTarget(url.pathname);
         if (!target) return next();

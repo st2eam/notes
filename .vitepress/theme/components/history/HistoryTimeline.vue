@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRouter, withBase } from "vitepress";
-import { data as vault } from "../../../vault/vault.data";
+import { data as allNotes } from "../../../vault/history.data";
 import { createHistorySearchIndex, eventTime, filterHistoryEvents, historyYearRange } from "../../../vault/history.mjs";
 import { validHistoryYear } from "../../../vault/history-time.mjs";
 import { clampHistoryYear, formatHistoryYear, historyEventsAtYear, historyExplorerDomain, historyIndexYear, historyTimelinePosition, historyTimelineStops, historyTimelineTicks, historyYearIndex } from "../../../vault/history-timeline.mjs";
@@ -14,7 +14,6 @@ const VaultNoteMap = defineAsyncComponent(() => import("../vault/VaultNoteMap.vu
 const props = defineProps<{ scope: "中国史" | "世界史" }>();
 const router = useRouter();
 const { isEmbedded } = useEmbedMode();
-const allNotes = vault.notes as VaultNote[];
 const group = ref("");
 const search = ref("");
 const direction = ref("asc");

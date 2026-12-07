@@ -98,6 +98,10 @@ export interface VaultIndex {
   links: VaultLink[];
   attachments: { id: string; title: string; route: string }[];
 }
+export type VaultGraphIndex = Omit<VaultIndex, "links"> & {
+  links: Pick<VaultLink, "source" | "target" | "kind" | "relationType" | "label" | "status" | "directed">[];
+};
+
 export interface GraphSettings {
   query: string;
   category: string;

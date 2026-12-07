@@ -9,6 +9,7 @@
     "docs:build": "node .vitepress/script.js && vitepress build && node .vitepress/write-redirects.mjs && node .vitepress/pwa/build.mjs",
     "docs:preview": "node .vitepress/preview.mjs",
     "docs:sidebar": "node .vitepress/script.js",
+    "docs:check": "node .vitepress/vault/check.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
