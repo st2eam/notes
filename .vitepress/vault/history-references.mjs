@@ -52,7 +52,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce381": {
     "historyId": "event-jiangshan-zhanguo-bce381",
-    "title": "楚悼王任吴起变法强兵，南平百越、北并陈蔡、西却三晋",
+    "title": "楚悼王任吴起变法",
     "upstreamKey": "zhanguo:-381",
     "headline": "楚悼王任吴起变法强兵，南平百越、北并陈蔡、西却三晋",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -267,7 +267,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce306": {
     "historyId": "event-jiangshan-zhanguo-bce306",
-    "title": "楚怀王发兵灭越，尽取旧吴之地",
+    "title": "楚越战争与越国分散",
     "upstreamKey": "zhanguo:-306",
     "headline": "楚怀王发兵灭越，尽取旧吴之地，东扩至海",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -289,7 +289,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce300": {
     "historyId": "event-jiangshan-zhanguo-bce300",
-    "title": "燕将秦开大破东胡却地千里，筑北长城置燕北五郡",
+    "title": "秦开击退东胡与燕北扩张",
     "upstreamKey": "zhanguo:-300",
     "headline": "燕将秦开大破东胡却地千里，筑北长城置燕北五郡",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -332,7 +332,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce286": {
     "historyId": "event-jiangshan-zhanguo-bce286",
-    "title": "齐湣王灭宋，齐楚魏三分宋地（魏得商丘、楚得彭城、齐得定陶）",
+    "title": "齐湣王灭宋与宋地争夺",
     "upstreamKey": "zhanguo:-286",
     "headline": "齐湣王灭宋，齐楚魏三分宋地（魏得商丘、楚得彭城、齐得定陶）",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -416,7 +416,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce272": {
     "historyId": "event-jiangshan-zhanguo-bce272",
-    "title": "秦宣太后诱杀义渠戎王于甘泉宫，起兵灭义渠",
+    "title": "秦灭义渠",
     "upstreamKey": "zhanguo:-272",
     "headline": "秦宣太后诱杀义渠戎王于甘泉宫，起兵灭义渠，置陇西、北地、上郡",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -524,7 +524,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce249": {
     "historyId": "event-jiangshan-zhanguo-bce249",
-    "title": "楚考烈王伐灭鲁国迁鲁顷公于莒",
+    "title": "楚考烈王灭鲁",
     "upstreamKey": "zhanguo:-249",
     "headline": "楚考烈王伐灭鲁国迁鲁顷公于莒；秦吕不韦灭东周置三川郡",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -609,7 +609,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce241": {
     "historyId": "event-jiangshan-zhanguo-bce241",
-    "title": "五国最后合纵攻秦败于蕞",
+    "title": "前241年合纵攻秦与楚迁寿春",
     "upstreamKey": "zhanguo:-241",
     "headline": "五国最后合纵攻秦败于蕞；楚畏秦自陈东迁寿春",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -631,7 +631,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce238": {
     "historyId": "event-jiangshan-zhanguo-bce238",
-    "title": "秦王政亲政，平嫪毐、罢吕不韦",
+    "title": "秦王政加冠、平嫪毐之乱与吕不韦免相",
     "upstreamKey": "zhanguo:-238",
     "headline": "秦王政亲政，平嫪毐、罢吕不韦，部署灭六国方略",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -652,7 +652,7 @@ export const historyReferences = {
   },
   "event-jiangshan-zhanguo-bce236": {
     "historyId": "event-jiangshan-zhanguo-bce236",
-    "title": "王翦、桓齮攻赵邺城取九城，拉开秦灭六国序幕",
+    "title": "王翦等攻赵、取邺地九城",
     "upstreamKey": "zhanguo:-236",
     "headline": "王翦、桓齮攻赵邺城取九城，拉开秦灭六国序幕",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -2076,6 +2076,7 @@ export const historyReferences = {
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
         "scope": "西域都护段会宗复入乌孙平定内乱，安辑葱岭以西诸国",
         "status": "reviewed-content-match",
+        "difference": "上游系前 25 年并标赤谷城。《汉书·段会宗传》系复任于阳朔年间（前 24—前 21 年），且明确安日赴龟兹相见；赤谷城是乌孙相关地点。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10149,7 +10150,7 @@ export const historyReferences = {
   },
   "event-jiangshan-nansong-1215": {
     "historyId": "event-jiangshan-nansong-1215",
-    "title": "蒙古攻陷金中都，金迁都汴京",
+    "title": "金迁都汴京，蒙古攻陷金中都",
     "upstreamKey": "nansong:1215",
     "headline": "蒙古攻陷金中都，金迁都汴京，黄河以北与辽东被蒙古吞并",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10160,7 +10161,7 @@ export const historyReferences = {
         "headline": "蒙古攻陷金中都，金迁都汴京，黄河以北与辽东被蒙古吞并",
         "year": 1215,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "蒙古攻陷金中都，金迁都汴京，黄河以北与辽东被蒙古吞并",
+        "scope": "1214 年金迁都汴京，1215 年蒙古攻陷金中都",
         "status": "reviewed-content-match",
         "difference": "金迁都汴京在1214年，蒙古攻克中都在1215年，采用1214—1215年范围。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
@@ -10404,7 +10405,7 @@ export const historyReferences = {
   },
   "event-jiangshan-nansong-1275": {
     "historyId": "event-jiangshan-nansong-1275",
-    "title": "马可·波罗随元廷南返冬都大都，开启旅华十七载见闻",
+    "title": "马可·波罗抵达元廷的旅行记载",
     "upstreamKey": "nansong:1275",
     "headline": "马可·波罗随元廷南返冬都大都，开启旅华十七载见闻",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10415,9 +10416,9 @@ export const historyReferences = {
         "headline": "马可·波罗随元廷南返冬都大都，开启旅华十七载见闻",
         "year": 1275,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "马可·波罗随元廷南返冬都大都，开启旅华十七载见闻",
+        "scope": "约1275年到达元廷及旅行记所载会见；大都为相关都城",
         "status": "reviewed-content-match",
-        "difference": "马可波罗到达元廷与旅行细节有研究争议；1275年仅保留为上游旅行记节点。",
+        "difference": "1275年保留为旅行记到达节点。据旅行记会见发生于上都，大都为相关都城。南返日期仍待互证。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10520,7 +10521,7 @@ export const historyReferences = {
   },
   "event-jiangshan-yuan-1281": {
     "historyId": "event-jiangshan-yuan-1281",
-    "title": "元廷置澎湖巡检司管辖澎湖与琉球，并第二次东征日本",
+    "title": "元代澎湖巡检司与1281年第二次征日",
     "upstreamKey": "yuan:1281",
     "headline": "元廷置澎湖巡检司管辖澎湖与琉球，并第二次东征日本",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10531,9 +10532,9 @@ export const historyReferences = {
         "headline": "元廷置澎湖巡检司管辖澎湖与琉球，并第二次东征日本",
         "year": 1281,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "元廷置澎湖巡检司管辖澎湖与琉球，并第二次东征日本",
+        "scope": "1281年第二次征日；澎湖设司与琉球史料单独讨论",
         "status": "reviewed-content-match",
-        "difference": "元代澎湖设巡检司的确年与“琉球”地理解释有争议；不以1281年巡检司证明管辖台湾全岛，东征日本另属明确军事行动。",
+        "difference": "1281年可定位第二次征日。澎湖设司的确年有争议，泉州和澎湖用于解释地方建置。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10542,7 +10543,7 @@ export const historyReferences = {
   },
   "event-jiangshan-yuan-1283": {
     "historyId": "event-jiangshan-yuan-1283",
-    "title": "元廷采纳朱清、张瑄议开辟江南刘家港至直沽海上漕运航线",
+    "title": "元代江南海漕试运与刘家港至直沽航线",
     "upstreamKey": "yuan:1283",
     "headline": "元廷采纳朱清、张瑄议开辟江南刘家港至直沽海上漕运航线",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10553,8 +10554,9 @@ export const historyReferences = {
         "headline": "元廷采纳朱清、张瑄议开辟江南刘家港至直沽海上漕运航线",
         "year": 1283,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "元廷采纳朱清、张瑄议开辟江南刘家港至直沽海上漕运航线",
+        "scope": "1282年试运、1283年抵直沽及后续刘家港航线",
         "status": "reviewed-content-match",
+        "difference": "伯颜奏议，罗璧、朱清、张瑄等负责试运；船队次年抵直沽。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10563,7 +10565,7 @@ export const historyReferences = {
   },
   "event-jiangshan-yuan-1287": {
     "historyId": "event-jiangshan-yuan-1287",
-    "title": "忽必烈亲征平定辽东乃颜之乱，设辽阳行省",
+    "title": "忽必烈平定乃颜之乱与辽阳行省调整",
     "upstreamKey": "yuan:1287",
     "headline": "忽必烈亲征平定辽东乃颜之乱，设辽阳行省",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10574,8 +10576,9 @@ export const historyReferences = {
         "headline": "忽必烈亲征平定辽东乃颜之乱，设辽阳行省",
         "year": 1287,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "忽必烈亲征平定辽东乃颜之乱，设辽阳行省",
+        "scope": "1287年乃颜之乱及辽阳行省调整",
         "status": "reviewed-content-match",
+        "difference": "辽阳定位行省中心，乃颜之乱战区超出辽阳一城。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10584,7 +10587,7 @@ export const historyReferences = {
   },
   "event-jiangshan-yuan-1288": {
     "historyId": "event-jiangshan-yuan-1288",
-    "title": "元廷设宣政院掌佛教与吐蕃事务，西藏纳入中央管辖",
+    "title": "总制院改称宣政院",
     "upstreamKey": "yuan:1288",
     "headline": "元廷设宣政院掌佛教与吐蕃事务，西藏纳入中央管辖",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10595,8 +10598,9 @@ export const historyReferences = {
         "headline": "元廷设宣政院掌佛教与吐蕃事务，西藏纳入中央管辖",
         "year": 1288,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "元廷设宣政院掌佛教与吐蕃事务，西藏纳入中央管辖",
+        "scope": "1288年总制院改称宣政院",
         "status": "reviewed-content-match",
+        "difference": "总制院早于1288年；萨迦为地方背景，中央机构在大都。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10605,7 +10609,7 @@ export const historyReferences = {
   },
   "event-jiangshan-yuan-1293": {
     "historyId": "event-jiangshan-yuan-1293",
-    "title": "元世祖忽必烈命郭守敬开凿通惠河，京杭大运河全线贯通",
+    "title": "郭守敬主持开凿通惠河",
     "upstreamKey": "yuan:1293",
     "headline": "元世祖忽必烈命郭守敬开凿通惠河，京杭大运河全线贯通",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10616,9 +10620,9 @@ export const historyReferences = {
         "headline": "元世祖忽必烈命郭守敬开凿通惠河，京杭大运河全线贯通",
         "year": 1293,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "元世祖忽必烈命郭守敬开凿通惠河，京杭大运河全线贯通",
+        "scope": "1292—1293年通惠河工程接通大都与通州",
         "status": "reviewed-content-match",
-        "difference": "通惠河开凿地点为大都通州一线，临清为会通河节点，不能以临清点定位通惠河工程。",
+        "difference": "当年完工的是入都段，山东会通河和临清属不同工程与转运节点。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10627,7 +10631,7 @@ export const historyReferences = {
   },
   "event-jiangshan-yuan-1295": {
     "historyId": "event-jiangshan-yuan-1295",
-    "title": "元成宗即位诏尊孔子、停征日本与安南，整饬吏治开启大德守成",
+    "title": "元成宗即位与元贞初政",
     "upstreamKey": "yuan:1295",
     "headline": "元成宗即位诏尊孔子、停征日本与安南，整饬吏治开启大德守成",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10638,9 +10642,9 @@ export const historyReferences = {
         "headline": "元成宗即位诏尊孔子、停征日本与安南，整饬吏治开启大德守成",
         "year": 1295,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "元成宗即位诏尊孔子、停征日本与安南，整饬吏治开启大德守成",
+        "scope": "1294年成宗在上都即位、尊孔与元贞初政",
         "status": "reviewed-content-match",
-        "difference": "元成宗即位于1294年，1295年改元元贞；按1294—1295年政治阶段记录。",
+        "difference": "成宗在上都即位，次年改元元贞，对日本、安南的处置分属不同记录。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -10649,7 +10653,7 @@ export const historyReferences = {
   },
   "event-jiangshan-yuan-1307": {
     "historyId": "event-jiangshan-yuan-1307",
-    "title": "元武宗置和林行省（后改岭北行省），中书省与诸行省行政格局定型",
+    "title": "和林行省设置与改称岭北",
     "upstreamKey": "yuan:1307",
     "headline": "元武宗置和林行省（后改岭北行省），中书省与诸行省行政格局定型",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -10660,8 +10664,9 @@ export const historyReferences = {
         "headline": "元武宗置和林行省（后改岭北行省），中书省与诸行省行政格局定型",
         "year": 1307,
         "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-        "scope": "元武宗置和林行省（后改岭北行省），中书省与诸行省行政格局定型",
+        "scope": "1307年设和林行省、1312年改称岭北行省",
         "status": "reviewed-content-match",
+        "difference": "和林行省设立与岭北改名相隔五年，各地行省另有沿革。",
         "sourceUrl": "https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/js/map_data.js",
         "books": []
       }
@@ -11336,7 +11341,7 @@ export const historyReferences = {
   },
   "event-jiangshan-ming-1442": {
     "historyId": "event-jiangshan-ming-1442",
-    "title": "明廷始筑辽东边墙，防御朵颜三卫与女真",
+    "title": "正统年间修筑辽东边墙",
     "upstreamKey": "ming:1442",
     "headline": "明廷始筑辽东边墙，防御朵颜三卫与女真",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -11399,7 +11404,7 @@ export const historyReferences = {
   },
   "event-jiangshan-ming-1474": {
     "historyId": "event-jiangshan-ming-1474",
-    "title": "余子俊奏筑延绥边墙，明代九边长城防线成型",
+    "title": "余子俊奏报延绥边墙工程",
     "upstreamKey": "ming:1474",
     "headline": "余子俊奏筑延绥边墙，明代九边长城防线成型",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -11420,7 +11425,7 @@ export const historyReferences = {
   },
   "event-jiangshan-ming-1479": {
     "historyId": "event-jiangshan-ming-1479",
-    "title": "汪直、朱永会同朝鲜征建州女真，史称成化犁庭",
+    "title": "汪直、朱永与朝鲜出兵建州",
     "upstreamKey": "ming:1479",
     "headline": "汪直、朱永会同朝鲜征建州女真，史称“成化犁庭”",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -11442,7 +11447,7 @@ export const historyReferences = {
   },
   "event-jiangshan-ming-1494": {
     "historyId": "event-jiangshan-ming-1494",
-    "title": "刘大夏于黄陵岗塞河筑太行堤，断黄河北流成河夺淮定局",
+    "title": "刘大夏等治理黄河与张秋运河",
     "upstreamKey": "ming:1494",
     "headline": "刘大夏于黄陵岗塞河筑太行堤，断黄河北流成“河夺淮”定局",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -11463,7 +11468,7 @@ export const historyReferences = {
   },
   "event-jiangshan-ming-1508": {
     "historyId": "event-jiangshan-ming-1508",
-    "title": "王守仁贬谪贵州修文龙场悟道，创立知行合一心学",
+    "title": "王守仁贬谪贵州龙场",
     "upstreamKey": "ming:1508",
     "headline": "王守仁贬谪贵州修文“龙场悟道”，创立知行合一心学",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -11484,7 +11489,7 @@ export const historyReferences = {
   },
   "event-jiangshan-ming-1513": {
     "historyId": "event-jiangshan-ming-1513",
-    "title": "吐鲁番满速儿攻占哈密卫，关西诸卫渐次内迁",
+    "title": "正德年间明廷与吐鲁番争夺哈密",
     "upstreamKey": "ming:1513",
     "headline": "吐鲁番满速儿攻占哈密卫，关西诸卫渐次内迁",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -12024,7 +12029,7 @@ export const historyReferences = {
   },
   "event-jiangshan-qing-1669": {
     "historyId": "event-jiangshan-qing-1669",
-    "title": "少年康熙帝于武英殿智擒专权辅臣鳌拜，正式亲政",
+    "title": "康熙帝亲政与拘捕鳌拜",
     "upstreamKey": "qing:1669",
     "headline": "少年康熙帝于武英殿智擒专权辅臣鳌拜，正式亲政",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -12150,7 +12155,7 @@ export const historyReferences = {
   },
   "event-jiangshan-qing-1696": {
     "historyId": "event-jiangshan-qing-1696",
-    "title": "康熙帝三次亲征漠北，昭莫多之战大破准噶尔部噶尔丹主力",
+    "title": "康熙朝对噶尔丹用兵与昭莫多之战",
     "upstreamKey": "qing:1696",
     "headline": "康熙帝三次亲征漠北，昭莫多之战大破准噶尔部噶尔丹主力",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -12279,7 +12284,7 @@ export const historyReferences = {
   },
   "event-jiangshan-qing-1729": {
     "historyId": "event-jiangshan-qing-1729",
-    "title": "雍正帝设军机房（后称军机处），皇权空前集中",
+    "title": "雍正朝军机处的形成",
     "upstreamKey": "qing:1729",
     "headline": "雍正帝设军机房（后称军机处），皇权空前集中",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -12300,7 +12305,7 @@ export const historyReferences = {
   },
   "event-jiangshan-qing-1735": {
     "historyId": "event-jiangshan-qing-1735",
-    "title": "乾隆帝即位，设办理苗疆事务、经略西北准部",
+    "title": "乾隆帝即位与初期军务",
     "upstreamKey": "qing:1735",
     "headline": "乾隆帝即位，设办理苗疆事务、经略西北准部",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -12321,7 +12326,7 @@ export const historyReferences = {
   },
   "event-jiangshan-qing-1755": {
     "historyId": "event-jiangshan-qing-1755",
-    "title": "乾隆帝命清军两路出师西域直抵伊犁，攻灭准噶尔汗国并俘达瓦齐",
+    "title": "乾隆朝清军两路进伊犁与达瓦齐被俘",
     "upstreamKey": "qing:1755",
     "headline": "乾隆帝命清军两路出师西域直抵伊犁，攻灭准噶尔汗国并俘达瓦齐",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -12406,7 +12411,7 @@ export const historyReferences = {
   },
   "event-jiangshan-qing-1773": {
     "historyId": "event-jiangshan-qing-1773",
-    "title": "乾隆帝开四库全书馆编纂《四库全书》，同时借修书屡兴文字狱",
+    "title": "《四库全书》编纂与禁毁",
     "upstreamKey": "qing:1773",
     "headline": "乾隆帝开四库全书馆编纂《四库全书》，同时借修书屡兴文字狱",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -12513,7 +12518,7 @@ export const historyReferences = {
   },
   "event-jiangshan-qing-1799": {
     "historyId": "event-jiangshan-qing-1799",
-    "title": "乾隆崩后嘉庆帝亲政，迅雷赐死贪墨权臣和珅",
+    "title": "嘉庆帝亲政与和珅案",
     "upstreamKey": "qing:1799",
     "headline": "乾隆崩后嘉庆帝亲政，迅雷赐死贪墨权臣和珅，清廷由盛转衰",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -13277,7 +13282,7 @@ export const historyReferences = {
   },
   "event-jiangshan-roc-1916": {
     "historyId": "event-jiangshan-roc-1916",
-    "title": "袁世凯病逝，北洋集团分裂为皖、直、奉系",
+    "title": "袁世凯病逝与北洋集团分化",
     "upstreamKey": "roc:1916",
     "headline": "袁世凯病逝，北洋集团分裂为皖、直、奉系，南北军阀割据",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -13361,7 +13366,7 @@ export const historyReferences = {
   },
   "event-jiangshan-roc-1920": {
     "historyId": "event-jiangshan-roc-1920",
-    "title": "直皖战争爆发，曹锟、吴佩孚直系击败段祺瑞皖系控制北京",
+    "title": "直皖战争与北京政局变动",
     "upstreamKey": "roc:1920",
     "headline": "直皖战争爆发，曹锟、吴佩孚直系击败段祺瑞皖系控制北京",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
@@ -13518,7 +13523,7 @@ export const historyReferences = {
   },
   "event-jiangshan-roc-1932": {
     "historyId": "event-jiangshan-roc-1932",
-    "title": "日本扶植溥仪在长春建伪满洲国，东北沦陷十四载",
+    "title": "日本扶植伪满洲国",
     "upstreamKey": "roc:1932",
     "headline": "日本扶植溥仪在长春建伪“满洲国”，东北沦陷十四载",
     "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",

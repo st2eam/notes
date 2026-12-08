@@ -246,3 +246,7 @@ CSS 代码:
 ```
 
 注：float,clear和vertical-align 对 flex 项没有任何作用。
+
+## 在窄容器中验证收缩
+
+放入不可自然断行的短链接和长链接比较。需要项目能被压窄时可用 `min-inline-size: 0`，然后明确采用换行、滚动或者截断。改成 `flex-direction: column` 后再验证主轴和交叉轴。使用交互内容时，用 Tab 顺序检验 DOM 顺序与视觉顺序一致。

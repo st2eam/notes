@@ -365,3 +365,7 @@ ctx.acceptsLanguages();
 ### request.get(field)
 
 返回请求头
+
+## 明确请求字段来自哪一层
+
+改写路由前保存 originalUrl 便于审计，当前 url 或 path 用于实际路由匹配。请求 Content-Type 可以帮助选择解析器，但要等显式安装的中间件解析并验证结果。IP 和协议值有可能来自代理信息，启用代理模式后应限定可信代理配置。[Koa 官方文档](https://koajs.com/)

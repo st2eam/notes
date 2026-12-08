@@ -17,7 +17,7 @@ tags:
 
 你可能已经注意到，很少有 webpack 配置看起来完全相同。这是因为 **webpack 的配置文件是 JavaScript 文件，文件内导出了一个 webpack [配置的对象](https://webpack.docschina.org/configuration/)。** webpack 会根据该配置定义的属性进行处理。
 
-由于 webpack 遵循 CommonJS 模块规范，因此，你**可以在配置中使用**：
+使用 CommonJS 编写配置时，你可以使用以下能力。Webpack CLI 也支持适当配置的 ESM 文件。
 
 - 通过 `require(...)` 引入其他文件
 - 通过 `require(...)` 使用 npm 下载的工具函数
@@ -54,7 +54,7 @@ module.exports = {
 
 ## 多个 target
 
-除了可以将单个配置导出为 object，[function](https://webpack.docschina.org/configuration/configuration-types/#exporting-a-function) 或 [Promise](https://webpack.docschina.org/configuration/configuration-types/#exporting-a-promise) 以外，还可以将其导出为多个配置。
+除了可以将单个配置导出为 object，[function](https://webpack.docschina.org/configuration/configuration-types/#exporting-a-function) 或 [Promise](https://webpack.docschina.org/configuration/configuration-types/#exporting-a-promise) 以外，还可以导出配置数组。数组中的项目可以有不同目标和输出，需避免同名产物覆盖。
 
 查看：[导出多个配置](https://webpack.docschina.org/configuration/configuration-types/#exporting-multiple-configurations)
 
@@ -63,3 +63,7 @@ module.exports = {
 Webpack 支持由多种编程和数据语言编写的配置文件。
 
 查看：[配置语言](https://webpack.docschina.org/configuration/configuration-languages/)
+
+## 用两次相同构建检查输入与产物
+
+先固定当前配置文件、命令参数和依赖锁文件。再记录每个配置选中的 mode、target 和输出目录。变量若来自 CI 或环境配置，应明确默认值和缺值结果；比较时先确认两次构建的实际输入一致。

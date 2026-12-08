@@ -62,3 +62,7 @@ print(rows)
 一次“创建笔记并写入检索元数据”要么全部成功，要么全部回滚，这就是事务的原子性。提交前不要把部分成功当作完成。常按 user_id 查笔记时，可考虑在该列建索引；索引提高某些读取速度，但增加空间和写入成本。用 EXPLAIN 或 EXPLAIN QUERY PLAN 观察执行计划，再根据真实查询和数据量决定是否建索引。
 
 延伸：[MongoDB 与文档数据](/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%B8%8E%E8%BD%AF%E4%BB%B6/%E6%95%B0%E6%8D%AE/MongoDB/MongoDB.md)、RAG 与检索质量。参考：[PostgreSQL 官方教程](https://www.postgresql.org/docs/current/tutorial.html)、[Python sqlite3 文档](https://docs.python.org/3/library/sqlite3.html)。
+
+## 对同一数据验证两条约束
+
+上例刻意保留了无主订单。SQLite 使用外键时既需声明引用关系，也需确认当前连接已经启用检查。若在 LEFT JOIN 之后的 WHERE 中限制右表的金额，未匹配的左表行可能被滤掉。要保留这些行，可按实际需求把右表筛选放在连接条件中。事务验收可模拟第二条写入失败，然后核对第一条是否仍存在。[PostgreSQL 约束指南](https://www.postgresql.org/docs/current/ddl-constraints.html) · [Python sqlite3](https://docs.python.org/3/library/sqlite3.html)

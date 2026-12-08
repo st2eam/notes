@@ -155,3 +155,7 @@ div {
 ```css
 font-family: zillaslab,palatino,"Palatino Linotype",serif;
 ```
+
+## 验证省略号和字体加载失败
+
+单行省略需要行内方向空间受限、内容确实溢出，并配合 `white-space: nowrap`、合适的 overflow 与 `text-overflow: ellipsis`。父级采用 Flex 时还应确认子项能缩小。模拟字体加载失败，校验回退字体下的行高和关键内容是否仍可读。

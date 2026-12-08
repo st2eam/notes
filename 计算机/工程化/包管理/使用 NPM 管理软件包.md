@@ -202,3 +202,7 @@ npm run prod
 ```
 
 这会将依赖包更新到任意的 1.x.x 版本。
+
+## 用同一锁文件复现安装
+
+package.json 记录声明的版本范围，package-lock.json 记录解析后的依赖。CI 中，npm ci 按适用的锁文件重装并要求其与清单匹配。核对时注明 npm 与 Node 版本。有意更新再审查锁文件差异。^ 在主版本为零时仍要看首个非零位，例 `^0.2.3` 通常只允许小于 0.3.0 的相应版本。配置项目包源按仓库约定使用官方公共源或受允许的公共镜像。[npm ci 文档](https://docs.npmjs.com/cli/commands/npm-ci/)

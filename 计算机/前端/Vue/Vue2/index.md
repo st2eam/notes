@@ -70,3 +70,7 @@ new Vue({
 ## 生命周期图示
 
 ![https://v2.cn.vuejs.org/images/lifecycle.png](https://v2.cn.vuejs.org/images/lifecycle.png)
+
+## 按 Vue 主版本核对实例生命周期
+
+本文使用 Vue 2 的实例与生命周期术语。官方于 2023 年 12 月 31 日结束 Vue 2 的常规维护。维护旧应用时先记录 Vue 具体版本与依赖，复现的挂载、更新和销毁依次看对应版本的文档。迁移时把 Vue 2 的销毁相关钩子对照为 Vue 3 的卸载相关钩子，并检查清理逻辑仍会执行。[Vue 2 官方停维说明](https://v2.vuejs.org/eol/)

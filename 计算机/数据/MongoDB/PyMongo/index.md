@@ -26,7 +26,7 @@ python -m pip install pymongo
 
 要在 MongoDB 中创建数据库，首先要创建 MongoClient 对象，然后使用正确的 IP 地址和要创建的数据库的名称指定连接 URL。
 
-如果数据库不存在，MongoDB 将创建数据库并建立连接。
+取数据库句柄本身不会创建数据库。驱动通常在实际操作时确认服务器能否访问。
 
 ```python
 import pymongo
@@ -36,7 +36,7 @@ myclient = pymongo.MongoClient("mongodb://localhost:27017/")
 mydb = myclient["mydatabase"]
 ```
 
-**重要说明：**在 MongoDB 中，数据库只有在内容插入后才会创建! 就是说，数据库创建后要创建集合(数据表)并插入一个文档(记录)，数据库才会真正创建。
+可以显式创建集合，也可在首次写入时由 MongoDB 创建此前不存在的集合。
 
 #### 检查数据库是否存在
 
@@ -50,7 +50,7 @@ if "mydatabase" in dblist:
 
 要在 MongoDB 中创建集合，请使用数据库对象并指定要创建的集合的名称。
 
-如果它不存在，MongoDB 会创建该集合。
+这里取得集合句柄。实际创建取决于显式建集合或写入等服务器操作。
 
 ```python
 mycol = mydb["customers"]
@@ -82,3 +82,7 @@ if "customers" in collist:
 - [[计算机/数据/MongoDB/PyMongo/MongoDB Update|MongoDB Update]]
 
 - [[计算机/编程语言/Python/index|Python]] · 交叉分类
+
+## 从连接检查到首次读回
+
+持有 MongoClient 后，可用 `client.admin.command("ping")` 确认服务能响应。需要校验或特殊集合选项时，先显式创建集合。对教学数据写入后，用返回的 `_id` 进行读取。列库和列集合还受身份权限影响。[MongoDB：数据库和集合](https://www.mongodb.com/docs/manual/core/databases-and-collections/)

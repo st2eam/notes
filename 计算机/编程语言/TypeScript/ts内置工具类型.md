@@ -395,3 +395,7 @@ type T1 = NonNullable<string[] | null | undefined>;
 ## 总结
 
 如果有写的不对或不严谨的地方，欢迎大家能提出宝贵的意见，十分感谢。
+
+## 明确约束层级与编译选项
+
+`Readonly<T>` 限制经该类型替换顶层属性。通过其他可变别名仍可修改同一对象，深处字段也保持其声明的可变性。`Partial<T>` 使外层属性可选。若用它描述更新请求，先确定缺省字段与显式 undefined 的业务含义，并在项目的 `exactOptionalPropertyTypes` 设置下试编译。TypeScript 5.4 的 `NoInfer<T>` 可阻止从指定位置推断 T，仍会检查该位置的形参类型。[官方工具类型](https://www.typescriptlang.org/docs/handbook/utility-types.html)，[TypeScript 5.4](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-4.html)

@@ -49,3 +49,7 @@ tags:
 
 必不可少的 React Hooks集合。  
 [GitHub - zenghongtu/react-use-chinese: 中文文档@react-use](https://github.com/zenghongtu/react-use-chinese)
+
+## 先确定变化需要驱动什么
+
+界面要用的值放 state，保存定时器句柄等不会驱动视图的值可用 ref。与外部系统同步使用 effect，能从现有 props、state 直接算出的显示值可在渲染期间计算。性能优化时先记录可复现的输入与渲染耗时，再决定 useMemo 或 useCallback 是否有可见收益。

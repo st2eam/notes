@@ -730,6 +730,8 @@ int main(int argc, char *argv[])
 
 #### QSemphore
 
+这里的旧标题有拼写错误，Qt 类名为 `QSemaphore`。
+
 Qt中的信号量是由QSemaphore类提供的，信号量可以理解为互斥量功能的扩展，互斥量只能锁定一次而信号量可以获取多次，它可以用来保护一定数量的同种资源。
 
 acquire(n)函数用于获取n个资源，当没有足够的资源时调用者将被阻塞直到有足够的可用资源。release(n)函数用于释放n个资源。
@@ -824,6 +826,8 @@ int main(int argc, char *argv[])
 
 #### QCoditionVariable
 
+这里的旧标题是对条件变量的泛称和误拼，本文用到的 Qt 类名为 `QWaitCondition`。
+
 对生产者和消费者问题的另一个解决方法是使用QWaitCondition,它允许线程在一定条件下唤醒其他线程。其中wakeOne()函数在条件满足时随机唤醒一个等待线程，而wakeAll()函数则在条件满足时唤醒所有等待线程。
 
 当调用这一句waitcondition.wait(&mutex) 在等待触发条件的时候，此时的mutex已经被设置为unlocked状态。当条件满足wait语句朝下执行的时候
@@ -908,3 +912,7 @@ int main(int argc, char *argv[])
 最快的同步方式是不同步
 
 无锁编程
+
+## 用退出条件结束正在等待的线程
+
+对共享队列，持有同一把互斥锁检查谓词，当条件不成立时循环等待；wait 会原子地释放已锁定的互斥量，返回前重新取得锁。关闭时改变退出条件并唤醒适当的等待者，待线程有界地结束后再释放共享资源。Windows 专属节选与 Qt 的接口应在对应平台分别检验。

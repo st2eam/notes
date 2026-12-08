@@ -171,3 +171,7 @@ h1 {background-color: red;}
 ```
 
 ### [选择器参考手册](https://www.w3school.com.cn/cssref/css_selectors.asp)
+
+## 比较同一规则中的三种选择器
+
+用 `.box`、`:is(#demo, .box)` 与 `:where(#demo, .box)` 选择同一元素，比较匹配结果和优先级。`:is()` 采用参数中权重最高的选择器，`:where()` 的权重为零。来源、重要性和级联层先决定比较范围，之后才比较选择器权重。

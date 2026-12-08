@@ -22,7 +22,7 @@ Python 编程语言中有四种集合数据类型：
 
 ## 列表（List）
 
-**Python 没有内置对数组的支持，但可以使用列表代替。**
+列表适合存放任意对象序列。标准库 array 模块还提供固定基本类型的紧凑数组。
 
 列表是一个有序且可更改的集合。在 Python 中，列表用方括号编写。
 
@@ -590,3 +590,7 @@ Python 提供一组可以在字典上使用的内建方法。
 | [setdefault()](https://www.w3school.com.cn/python/ref_dictionary_setdefault.asp) | 返回指定键的值。如果该键不存在，则插入具有指定值的键。 |
 | [update()](https://www.w3school.com.cn/python/ref_dictionary_update.asp) | 使用指定的键值对字典进行更新                           |
 | [values()](https://www.w3school.com.cn/python/ref_dictionary_values.asp) | 返回字典中所有值的列表                                 |
+
+## 用一组元素比较四种容器
+
+列表可保序和重复，元组固定其中的引用关系但可含可变对象，集合用于去重和成员查询，字典按键查找并保留插入顺序。set 元素和 dict 键需要可散列。对嵌套容器执行 copy 只复制外层，若改动子对象应验证原结构是否受到影响。

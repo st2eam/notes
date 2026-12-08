@@ -81,3 +81,7 @@ JavaScript 类型转换表
 |{ }| NaN |"[object Object]" |true|
 |null| 0 |"null" |false|
 |undefined| NaN |"undefined" |false|
+
+## 用七种原始类型校准旧表
+
+JavaScript 原始类型是 undefined、null、boolean、number、bigint、string、symbol，另有 object。旧表按 typeof 的显示结果与案例分组，参照时需区分两套口径。`typeof null` 为 "object"，`typeof (() => {})` 为 "function"，`typeof []` 也是 "object"。判断数组使用 Array.isArray。constructor 一般能从原型链继承或被重写，不能当通用的类型判定。

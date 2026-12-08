@@ -20,3 +20,7 @@ markitdown input.pdf -o output.md
 转换的目标是提取内容，并不保证高保真还原版面。批量处理前应抽查标题层级、表格和阅读顺序，保留原件用于核验。内置转换与外部视觉模型、OCR 插件、云服务的依赖和费用应分别确认。
 
 来源：[Microsoft MarkItDown 官方项目](https://github.com/microsoft/markitdown)。核对日期：2026-10-14。
+
+## 把转换结果和原文对齐
+
+可选一份包含双栏、表格与图片注释的样本，分别核对标题顺序、表格列是否错位和图片文字是否提取。记录工具版本、安装的扩展、原文件和生成时间。扫描页与原生文字页应分别检查，提取缺失内容时把原件位置保留在记录中。[MarkItDown 官方项目](https://github.com/microsoft/markitdown)

@@ -81,3 +81,7 @@ codex exec resume SESSION_ID "根据验收失败修正笔记"
 ## Windows 排障记录
 
 整理本文时，Windows 宿主的命令工具曾报 `helper_unknown_error`，当时命令尚未启动。另一次 `git fetch` 因无法写入 `FETCH_HEAD` 失败，按仓库同步规则通过受审查的权限请求重试后成功，远端无新提交，已有 Go 笔记与 `.claude` 改动得到保留。以上记录来自宿主工具，本文的 `codex exec` 示例当时未在本机实跑。
+
+## 用同一条运行记录关联退出码、事件与文件
+
+开始前写下仓库根目录、提交号、是否已有本地修改与预期产物。执行结束后把进程退出码、会话标识、最后一条结果和实际差异放在一起核对。恢复历史之前先比对当前提交与工作目录，尤其在这些内容已变动时应重做依赖检查。本文示例能按官方接口阅读，本机 PATH 和实际运行行为仍需在具体执行环境确认。[Codex 非交互模式](https://learn.chatgpt.com/docs/non-interactive-mode) · [CLI 命令参考](https://learn.chatgpt.com/docs/cli/reference)

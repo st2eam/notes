@@ -24,7 +24,7 @@ tags: []
 
 AJAX = Asynchronous JavaScript And XML.
 
-AJAX 仅仅组合了：
+早期教程中的 AJAX 示例组合了：
 
 - 浏览器内建的 XMLHttpRequest 对象（从 web 服务器请求数据）
 - JavaScript 和 HTML DOM（显示或使用数据）
@@ -67,8 +67,6 @@ if (window.XMLHttpRequest) {
 
 ### 跨域访问
 
-出于安全原因，现代浏览器不允许跨域访问。
+浏览器的同源规则按方案、主机和端口判断来源。跨源读取响应可由服务端配置 CORS。浏览器是否预检、是否允许发送凭据及脚本能否读取响应，还要结合请求的具体条件。HTTP 状态与业务权限仍由服务器独立判断。[MDN CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
 
-这意味着尝试加载的网页和 XML 文件都必须位于相同服务器上。
-
-如果您希望在自己的页面上使用你的文件，那么您所加载的 XML 文件必须位于您自己的服务器上。
+AJAX 的名称保留了 XML，但处理的内容可以是 JSON、文本或其他格式。现代浏览器也常用 Fetch 发出异步请求。ActiveX 分支仅用于阅读旧教程。

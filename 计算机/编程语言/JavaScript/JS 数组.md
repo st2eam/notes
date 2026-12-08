@@ -368,3 +368,7 @@ function findMax(arr) {
 ```js
 cars.sort(function(a, b){return a.year - b.year});
 ```
+
+## 在排序和映射前写下预期
+
+`[10, 2].sort()` 按字符串表示排序并修改原数组。数字升序应提供 `(a, b) => a - b`，需要保留原数组可先复制。另用 `[1,,3]` 比较 map 与 for...of，前者跳过空槽并保留空位，后者在该处产出 undefined。

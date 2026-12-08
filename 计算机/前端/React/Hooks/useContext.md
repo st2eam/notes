@@ -206,3 +206,7 @@ export default AppComponent;
 毕竟使用`Redux`会增大项目复杂度，此外还要花费学习`Redux`成本。
 
 具体需求具体分析，不必过分追求`Redux`。
+
+## 检查 Provider 的位置与值身份
+
+Context 读取上层树中最近的对应 Provider。默认值用于找不到 Provider 的情况，Provider 显式传入 undefined 会让读取者得到 undefined。作为 value 的对象如果每次从头创建，消费方会看到变化。用两个作用域及一次无关更新核对传播范围。

@@ -101,3 +101,7 @@ print(x)# ['China', 'is a great country']
 x = re.sub("\s", "_", str)
 print(x)# China_is_a_great_country
 ```
+
+## 同一模式换三个接口观察结果
+
+用模式 `ab+c` 搜索 `xabbbc!`，search 可以找到中间匹配，fullmatch 则要求整个字符串符合模式。findall 如含捕获组，输出的形态会随捕获组数量变化。对文本末尾换行、无匹配和 Unicode 数字分别验收，再决定合适的接口。[Python re 文档](https://docs.python.org/3/library/re.html)

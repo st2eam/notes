@@ -75,3 +75,7 @@ const element = <Welcome name="Sara" onNameChanged={this.handleName} />;
 - props 是外部传递给组件的，而 state 是在组件内被组件自己管理的，一般在 constructor 中初始化
 - props 在组件内部是不可修改的，但 state 在组件内部可以进行修改
 - state 是多变的、可以修改
+
+## 改变父级输入后检查子组件
+
+Props 是当前渲染的输入，state 是组件保留的状态快照。把 props 放进 useState 初始化只会在初始化时取得它的值。要随父值实时显示则直接读取 props。需要用户独立编辑草稿时，定义何时重置并测试父值更换后的行为。

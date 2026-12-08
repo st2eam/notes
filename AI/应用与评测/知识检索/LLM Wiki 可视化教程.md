@@ -46,3 +46,7 @@ onBeforeUnmount(() => window.removeEventListener('message', resizeEmbeddedPage))
 ></iframe>
 
 参考：[Anthropic Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval)、[OpenAI Retrieval 指南](https://developers.openai.com/api/docs/guides/retrieval)。
+
+## 用同一条问题比较两条流程
+
+选两篇写法不同、同时含原始出处的材料，再选一个必须同时用到两篇材料的问题。第一轮在收到问题时检索原文，第二轮先整理带来源的主题页，再用主题页回答。记录两轮引用能否支持结论、哪一轮遗漏了限定条件。之后改动一份原件，观察各流程何时反映更新。这个对照可以在互动页外用纸笔或 Markdown 完成。

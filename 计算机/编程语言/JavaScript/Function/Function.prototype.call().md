@@ -10,3 +10,7 @@ tags:
   - 实体/JavaScript
 ---
 # Function.prototype.call()
+
+## 逐项传递参数
+
+`function format(prefix) { return prefix + this.name }` 可以通过 `format.call({ name: "Ada" }, "Hi ")` 返回 `"Hi Ada"`。call 逐项传入实参。已有类数组时可用 apply。接收者也必须满足方法自己的要求，例如 Map 的实例方法期望可用的 Map 接收者。箭头函数会沿用外层的 this。

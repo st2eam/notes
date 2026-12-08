@@ -632,3 +632,7 @@ screen函数接受一个像`md`这样的屏幕名称，并生成相应的媒体�
   background-color: theme('colors.blue.500');
 }
 ```
+
+## 按项目的 Tailwind 主版本阅读示例
+
+旧例包含 `@tailwind`、`@variants` 和 `@screen`，属于旧用法，具体支持情况应查当时版本。Tailwind CSS v4 的入口用 `@import "tailwindcss"`，常用的设计 token 可通过 `@theme` 配置。迁移先确认目标浏览器与安装方式，再对照官方升级说明检查主题、插件、内容扫描和生成后的样式。[Tailwind CSS 升级指南](https://tailwindcss.com/docs/upgrade-guide)

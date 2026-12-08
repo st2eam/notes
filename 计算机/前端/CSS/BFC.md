@@ -32,12 +32,15 @@ tags:
 | 元素或属性 | 属性值                         |
 | ---------- | ------------------------------ |
 | 根元素     | /                              |
-| 块元素     | overflow属性不为visible        |
+| 普通块盒   | overflow 为 auto、scroll 或 hidden |
 | float      | left、right                    |
-| position   | absolute、fixed、sticky        |
-| overflow   | auto、scroll、hidden           |
-| display    | inline-block、table-cell、flex |
+| position   | absolute、fixed                  |
+| display    | flow-root、inline-block、table-cell |
 
 ### 参考文档
 
 <https://developer.mozilla.org/zh-CN/docs/Web/Guide/CSS/Block_formatting_context>
+
+## 用浮动元素核对格式化上下文
+
+给只含浮动子盒的父元素设置 `display: flow-root`，对照开启前后的父元素高度及旁边文本的流动。单独使用 `overflow: clip` 不建立 BFC，sticky 也不是独立触发条件。flex 和 grid 盒的内部按各自的格式化规则布局。

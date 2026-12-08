@@ -217,3 +217,7 @@ const [model, modifiers] = defineModel({
   <input type="text" v-model="model" />
 </template>
 ```
+
+## 同时观察父值与子组件发出的值
+
+组件的默认契约是 modelValue 与 update:modelValue，带实参的模型使用相应的 Prop 和 update 事件。Vue 3.4 起可用 defineModel 简写。验证时分别测试父组件主动写入、子组件发出更新和两个模型独立更新。若子组件为 defineModel 声明默认值而父值为 undefined，初始值可能不同步。[Vue 官方组件 v-model 文档](https://vuejs.org/guide/components/v-model.html)

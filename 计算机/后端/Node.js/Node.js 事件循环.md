@@ -104,3 +104,7 @@ node main.js
 数据接收成功。
 程序执行完毕。
 ```
+
+## 在回调所在位置解释顺序
+
+EventEmitter 的普通监听器在调用 emit 时同步运行。文件 I/O 的回调则在结果可交付后排队。比较 setTimeout 和 setImmediate 时，应注明是在顶层还是在 I/O 回调内，并记录 Node 版本。定时器延迟表示到期门槛，队列上其它工作会影响实际执行时点。[Node.js 事件循环](https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick)

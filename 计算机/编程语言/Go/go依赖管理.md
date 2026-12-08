@@ -49,3 +49,7 @@ Go 的模块版本选择采用最小版本选择规则，不是每次构建自�
 这是 [[计算机/工程化/包管理/index|包管理]] 在 Go 中的实现。依赖变更应结合 [[计算机/编程语言/Go/go测试|Go 测试]]验证，不仅确认能编译。
 
 参考：[管理依赖](https://go.dev/doc/modules/managing-dependencies)、[模块参考](https://go.dev/ref/mod)。
+
+## 用两个约束核对最终版本
+
+假定主模块要求库 L 的 v1.2.0，另一项依赖要求同一模块路径的 v1.4.0，构建通常采用满足两条最低要求的 v1.4.0。并不会因远端新增 v1.5.0 就自动切换。可用 go list -m all 与 go mod graph 对照，记录当前是否因 go.work 或 replace 使用了其它源码。[Go 模块参考](https://go.dev/ref/mod)

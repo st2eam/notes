@@ -23,3 +23,7 @@ relations: []
 - [[计算机/编程语言/TypeScript/ts类型运算符|TypeScript 类型运算符]]
 - [[计算机/编程语言/TypeScript/ts内置工具类型|TypeScript 内置工具类型]]
 - [[计算机/编程语言/TypeScript/ts函数工具类型|TypeScript 函数工具类型]]
+
+## 从要表达的约束进入
+
+改写输入结构时先找 [[计算机/编程语言/TypeScript/ts内置工具类型|内置工具类型]]。需要提取函数参数或返回值可看 [[计算机/编程语言/TypeScript/ts函数工具类型|函数工具类型]]。要解释联合成员如何推导，则从 [[计算机/编程语言/TypeScript/ts类型运算符|类型运算符]] 和 [[计算机/编程语言/TypeScript/ts高级类型|高级类型]] 入手。外部输入仍需在运行时按数据契约验证。

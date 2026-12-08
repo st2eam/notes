@@ -258,3 +258,6 @@ for t in threads:
 print ("退出主线程")
 ```
 
+## 检查队列完成和线程完成
+
+普通 Queue 按先入先出传递，PriorityQueue 才按优先级约定取项。每个成功取出的任务应在相应处理路径调用一次 task_done，Queue.join 等待待完成计数归零，Thread.join 则等待线程退出。工作线程出错也须报告和清理，不能让队列一直等。比较性能时注明解释器与是否使用 GIL 构建。[Python threading](https://docs.python.org/3/library/threading.html)

@@ -29,3 +29,7 @@ tags: []
 
 文档 <https://www.axios-http.cn/docs/intro>  
 源码 <https://github.com/axios/axios>
+
+## 用请求结果判断下一步
+
+同一测试端点分别模拟 200、404、连接不可用及主动取消。默认状态验证会将多数非 2xx 响应归为错误，可从 `error.response` 查状态。未取得响应时，核对网络、超时和取消原因。请求若支持 `signal`，每次独立重试需要新的 AbortController 或未取消的信号。请求拦截器应在相关实例范围内配置。[Axios 错误处理](https://axios-http.com/docs/handling_errors) · [Axios 取消请求](https://axios-http.com/docs/cancellation)

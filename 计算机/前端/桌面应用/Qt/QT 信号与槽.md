@@ -266,3 +266,7 @@ void MainWindow::ToCalculate()
     private: 
   Q_DECL_HIDDEN_STATIC_METACALL static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **); 
 ```
+
+## 同时记录发出线程和接收对象线程
+
+验证连接时记录发出信号的线程、接收者的线程归属和槽实际执行线程。AutoConnection 会依据发出信号时所在的线程与接收对象归属决定是否排队。排队调用需接收者线程运行事件循环，跨线程参数还要符合相应元类型要求。[Qt 对象与线程](https://doc.qt.io/qt-6/threads-qobject.html)

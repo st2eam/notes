@@ -663,3 +663,7 @@ Widget::Widget (QWidget *parent)
     this->setModel (model);
 }
 ```
+
+## 用一个模型和两个视图对照更新
+
+记录 Qt Widgets、Qt 主版本、CMake 或 qmake，以及实际运行的示例入口。修改现有数据时核对 dataChanged 通知，插入删除时按匹配的 begin/end 方法通知视图。将同一模型挂到两个视图，检查两边是否都更新，并区分模型数据、显示和代理绘制三个步骤。

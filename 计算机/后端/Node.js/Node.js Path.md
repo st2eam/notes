@@ -80,3 +80,7 @@ import * as path from 'path'
 path.join('D:\\www', 'task', 'index.html')  // D:\\www\\task\\index.html
 path.join(__dirname, 'test.js') // 假如当前文件为 D:\\www\\task\\index.js，则返回 D:\\www\\task\\test.js
 ```
+
+## 在另一种系统上解析同一输入
+
+普通 path 使用当前平台语义。在 POSIX 环境处理字符串形式的 Windows 路径时应选 path.win32。resolve 未遇到绝对片段时以当前工作目录为起点，CommonJS 的 __dirname 取源文件目录。拼接产生的字符串不自动证明目标存在或符合访问范围。

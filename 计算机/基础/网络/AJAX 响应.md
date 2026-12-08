@@ -28,10 +28,10 @@ tags: []
         <p>保存 XMLHttpRequest 的状态。</p>
         <ul>
           <li>0：请求未初始化</li>
-          <li>1：服务器连接已建立</li>
-          <li>2：请求已收到</li>
-          <li>3：正在处理请求</li>
-          <li>4：请求已完成且响应已就绪</li>
+          <li>1：已调用 open()</li>
+          <li>2：已发送，请求已有响应首部和状态</li>
+          <li>3：正在接收响应体</li>
+          <li>4：操作已结束，可能成功或失败</li>
         </ul>
       </td>
     </tr>
@@ -65,11 +65,11 @@ tags: []
 
 通过 XMLHttpRequest 对象，您可以定义当请求接收到应答时所执行的函数。
 
-这个函数是在 XMLHttpResponse 对象的 onreadystatechange 属性中定义的
+通过 XMLHttpRequest 对象的 onreadystatechange 属性注册这个函数。
 
 每当 readyState 发生变化时就会调用 onreadystatechange 函数。
 
-当 readyState 为 4，status 为 200 时，响应就绪：
+此处示例只显示普通 200 的结果。实际处理还应按接口识别其他成功状态，并分别处理网络错误、超时与取消。
 
 ```js
 function loadDoc() {
@@ -103,7 +103,7 @@ loadDoc("url-2", myFunction2);
 
 XML HttpRequest 对象有一个內建的 XML 解析器。
 
-ResponseXML 属性以 XML DOM 对象返回服务器响应。
+responseXML 可返回解析出的文档，不能解析或响应类型不合适时可能为 null。调用节点方法前先确认存在文档。
 
 使用此属性，您可以把响应解析为 XML DOM 对象：
 
@@ -127,6 +127,8 @@ xhttp.send();
 
 ### 获取JSON对象
 
+下面的旧片段末尾省略了结束回调的 `};`。完整处理还需区分空响应与无效 JSON。也可在发送前配置 `responseType = "json"`，再读取 `response`。将普通文本显示到页面时，可用 `textContent`，避免把收到的文本解释成 HTML。
+
 ```js
 var url = "data/task.json";
 var request = new XMLHttpRequest();
@@ -140,7 +142,7 @@ if (request.status == 200) {
 
 ### getAllResponseHeaders() 方法
 
-`getAllResponseHeaders()` 方法返回所有来自服务器响应的头部信息。
+`getAllResponseHeaders()` 方法返回脚本可见的响应头。跨源时还受 CORS 的暴露规则限制。
 
 ```html
 <!DOCTYPE html>
@@ -176,3 +178,7 @@ xhttp.send();
 ```js
 this.getResponseHeader("Last-Modified");
 ```
+
+## 用事件和状态给结果分类
+
+本地测试可以准备 200 JSON、204 空内容、404 和延迟响应四种情况。load 表示已完成一次响应读取，仍需检查 HTTP 状态。没有可用响应时查看 error、timeout 或 abort，status 可能为 0。[MDN readyState](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/readyState) · [MDN responseXML](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/responseXML)

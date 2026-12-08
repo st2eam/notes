@@ -60,3 +60,7 @@ margin: 25px 50px 75px 100px;
 ### auto 值
 
 您可以将 margin 属性设置为 auto，以使元素在其容器中水平居中。
+
+## 用同一宽度复算边框盒
+
+当 width 为 200px、两侧 padding 各 10px、两侧边框各 2px 时，content-box 的边框盒为 224px，border-box 的边框盒为 200px。外边距不计入此宽度，正常块布局里的垂直外边距还可能折叠。需要全组件统一 box-sizing 时也要检查伪元素是否参加规则。

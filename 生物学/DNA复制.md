@@ -38,3 +38,7 @@ DNA 复制增加 DNA 副本，转录则以 DNA 为模板生成 RNA，两者的�
 
 - Meselson, M.; Stahl, F. W. “The Replication of DNA in Escherichia coli.” *PNAS*, 44(7), 671–682, 1958.
 - Alberts et al., *Molecular Biology of the Cell*, 7th ed., 2022.
+
+## 两代结果分别区分了什么
+
+第一代只出现中间密度的条带。按保留模型，此时应能观察到重的亲代双链与轻的新双链两个群体。半保留模型和经典分散模型都预测第一代可出现中间密度，因此还要看第二代。第二代同时见到中间和轻密度条带，符合半保留模型预测的两类子代双链。经典分散模型则预测所有双链的平均密度继续向轻端移动。

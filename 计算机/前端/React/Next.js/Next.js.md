@@ -277,3 +277,7 @@ Next.js 同样支持和 React 客户端一样的 ES2020 import() 语法来实现
 ```js
 const BreadCrumb = dynamic(() => import('@/components/ui/BreadCrumb'))
 ```
+
+## 识别目录和数据读取约定
+
+原例中的 pages、getStaticProps、getServerSideProps 和 next/router 按 Pages Router 解释。使用 app 目录时应按 App Router 的路由约定和服务端/客户端组件边界阅读。验证同一页面时分别记录运行 build、首次请求和客户端导航的取数时点，再针对所用路由与版本确认缓存。

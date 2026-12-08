@@ -74,3 +74,7 @@ __webpack_public_path__ = myRuntimePublicPath;
 
 // 应用程序入口的其余部分
 ```
+
+## 用动态加载验证发布前缀
+
+output.path 是磁盘上的输出目录，publicPath 用来生成浏览器请求路径。多入口可用 [name]，需要内容变化时区分 [contenthash] 与整个构建的哈希。上例 publicPath 行中的尖括号是旧排版残留，按普通 URL 与完整的 [fullhash] 占位符理解。发布后触发一次动态加载，核对它请求的路径和状态。[Webpack Output](https://webpack.js.org/configuration/output/)

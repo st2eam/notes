@@ -13,9 +13,9 @@ tags:
 ---
 ## JavaScript 使用 32 位按位运算数
 
-JavaScript 将数字存储为 64 位浮点数，但所有按位运算都以 32 位二进制数执行。
+Number 使用双精度浮点表示。Number 的按位操作会按照具体操作截取和解释 32 位字。
 
-在执行位运算之前，JavaScript 将数字转换为 32 位有符号整数。
+在执行位运算之前，JavaScript 对 Number 操作数采用相应的 32 位转换。无符号右移 >>> 按无符号值返回结果。
 
 执行按位操作后，结果将转换回 64 位 JavaScript 数。
 
@@ -48,3 +48,7 @@ function bin2dec(bin){
     return parseInt(bin, 2).toString(10);
 }
 ```
+
+## 检查高位和 BigInt
+
+`-1 >>> 0` 得到 `4294967295`，`2 ** 32 | 0` 得到 `0`。对超过 32 位的整数不能用 Number 位运算保留全量。BigInt 支持多种位运算但不支持 >>>，同一位运算不能混用 BigInt 与 Number 操作数。

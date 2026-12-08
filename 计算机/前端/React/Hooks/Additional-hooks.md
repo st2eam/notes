@@ -259,3 +259,7 @@ function NameFields() {
 > `useId` 生成一个包含 `:` 的字符串 token。这有助于确保 token 是唯一的，但在 CSS 选择器或 `querySelectorAll` 等 API 中不受支持。
 >
 > `useId` 支持 `identifierPrefix` 以防止在多个根应用的程序中发生冲突。 要进行配置，请参阅 [`hydrateRoot`](https://zh-hans.reactjs.org/docs/react-dom-client.html#hydrateroot) 和 [`ReactDOMServer`](https://zh-hans.reactjs.org/docs/react-dom-server.html) 的选项。
+
+## 将输入和低优先级结果分开观察
+
+输入框的受控输入值应及时更新。可用 useTransition 调度昂贵结果视图的更新，或者让接受到某个值的组件用 useDeferredValue 延后消费。验证时记录输入是否响应以及列表何时追上。延后渲染本身不会减少发起的网络请求；订阅外部数据源时另查 useSyncExternalStore 的快照契约。

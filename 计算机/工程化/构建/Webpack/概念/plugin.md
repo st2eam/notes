@@ -100,3 +100,7 @@ compiler.run(function (err, stats) {
   // ...
 });
 ```
+
+## 对照一次普通构建和一次监视重编译
+
+apply 通常在插件装入编译器时注册回调，具体 hook 的参数与时点需要依据文档。例中 webpack run 的回调参数是编译器，处理每次构建的资产应在相应 compilation 及产物处理钩子中完成。可比较初次构建和文件改动后的重编译是否都得到预期结果。[Webpack Compiler Hooks](https://webpack.js.org/api/compiler-hooks/)

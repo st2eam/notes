@@ -394,7 +394,7 @@
     "event-jiangshan-zhanguo-bce386"
   ],
   "withoutReferences": 441,
-  "ambiguousYearCandidates": 90,
+  "ambiguousYearCandidates": 99,
   "localMetadataIssues": [],
   "events": [
     {
@@ -1954,7 +1954,8 @@
         {
           "historyId": "event-jiangshan-xihan-bce25",
           "scope": "西域都护段会宗复入乌孙平定内乱，安辑葱岭以西诸国",
-          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。"
+          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
+          "difference": "上游系前 25 年并标赤谷城。《汉书·段会宗传》系复任于阳朔年间（前 24—前 21 年），且明确安日赴龟兹相见；赤谷城是乌孙相关地点。"
         }
       ],
       "candidates": [],
@@ -6404,6 +6405,7 @@
         }
       ],
       "candidates": [
+        "event-jiangshan-tang-822",
         "event-jiangshan-tang-821"
       ],
       "status": "reviewed-content-match",
@@ -8255,7 +8257,7 @@
       "matches": [
         {
           "historyId": "event-jiangshan-nansong-1215",
-          "scope": "蒙古攻陷金中都，金迁都汴京，黄河以北与辽东被蒙古吞并",
+          "scope": "1214 年金迁都汴京，1215 年蒙古攻陷金中都",
           "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
           "difference": "金迁都汴京在1214年，蒙古攻克中都在1215年，采用1214—1215年范围。"
         }
@@ -8484,9 +8486,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-nansong-1275",
-          "scope": "马可·波罗随元廷南返冬都大都，开启旅华十七载见闻",
+          "scope": "约1275年到达元廷及旅行记所载会见；大都为相关都城",
           "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-          "difference": "马可波罗到达元廷与旅行细节有研究争议；1275年仅保留为上游旅行记节点。"
+          "difference": "1275年保留为旅行记到达节点。据旅行记会见发生于上都，大都为相关都城。南返日期仍待互证。"
         }
       ],
       "candidates": [],
@@ -8593,9 +8595,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-yuan-1281",
-          "scope": "元廷置澎湖巡检司管辖澎湖与琉球，并第二次东征日本",
+          "scope": "1281年第二次征日；澎湖设司与琉球史料单独讨论",
           "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-          "difference": "元代澎湖设巡检司的确年与“琉球”地理解释有争议；不以1281年巡检司证明管辖台湾全岛，东征日本另属明确军事行动。"
+          "difference": "1281年可定位第二次征日。澎湖设司的确年有争议，泉州和澎湖用于解释地方建置。"
         }
       ],
       "candidates": [
@@ -8616,8 +8618,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-yuan-1283",
-          "scope": "元廷采纳朱清、张瑄议开辟江南刘家港至直沽海上漕运航线",
-          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。"
+          "scope": "1282年试运、1283年抵直沽及后续刘家港航线",
+          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
+          "difference": "伯颜奏议，罗璧、朱清、张瑄等负责试运；船队次年抵直沽。"
         }
       ],
       "candidates": [
@@ -8638,8 +8641,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-yuan-1287",
-          "scope": "忽必烈亲征平定辽东乃颜之乱，设辽阳行省",
-          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。"
+          "scope": "1287年乃颜之乱及辽阳行省调整",
+          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
+          "difference": "辽阳定位行省中心，乃颜之乱战区超出辽阳一城。"
         }
       ],
       "candidates": [
@@ -8660,8 +8664,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-yuan-1288",
-          "scope": "元廷设宣政院掌佛教与吐蕃事务，西藏纳入中央管辖",
-          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。"
+          "scope": "1288年总制院改称宣政院",
+          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
+          "difference": "总制院早于1288年；萨迦为地方背景，中央机构在大都。"
         }
       ],
       "candidates": [
@@ -8682,9 +8687,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-yuan-1293",
-          "scope": "元世祖忽必烈命郭守敬开凿通惠河，京杭大运河全线贯通",
+          "scope": "1292—1293年通惠河工程接通大都与通州",
           "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-          "difference": "通惠河开凿地点为大都通州一线，临清为会通河节点，不能以临清点定位通惠河工程。"
+          "difference": "当年完工的是入都段，山东会通河和临清属不同工程与转运节点。"
         }
       ],
       "candidates": [
@@ -8705,9 +8710,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-yuan-1295",
-          "scope": "元成宗即位诏尊孔子、停征日本与安南，整饬吏治开启大德守成",
+          "scope": "1294年成宗在上都即位、尊孔与元贞初政",
           "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
-          "difference": "元成宗即位于1294年，1295年改元元贞；按1294—1295年政治阶段记录。"
+          "difference": "成宗在上都即位，次年改元元贞，对日本、安南的处置分属不同记录。"
         }
       ],
       "candidates": [
@@ -8728,8 +8733,9 @@
       "matches": [
         {
           "historyId": "event-jiangshan-yuan-1307",
-          "scope": "元武宗置和林行省（后改岭北行省），中书省与诸行省行政格局定型",
-          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。"
+          "scope": "1307年设和林行省、1312年改称岭北行省",
+          "reason": "逐句读取上游叙述后补入缺失里程碑，正文保留具名人物、行动和地点范围。",
+          "difference": "和林行省设立与岭北改名相隔五年，各地行省另有沿革。"
         }
       ],
       "candidates": [
@@ -8844,6 +8850,7 @@
         }
       ],
       "candidates": [
+        "event-jiangshan-yuan-1341",
         "event-jiangshan-yuan-1344"
       ],
       "status": "reviewed-content-match",
@@ -9284,6 +9291,8 @@
         }
       ],
       "candidates": [
+        "event-jiangshan-ming-1421",
+        "event-jiangshan-ming-1408",
         "event-143"
       ],
       "status": "reviewed-content-match",
@@ -9308,6 +9317,8 @@
       ],
       "candidates": [
         "event-jiangshan-ming-1407",
+        "event-jiangshan-ming-1421",
+        "event-jiangshan-ming-1408",
         "event-143"
       ],
       "status": "reviewed-content-match",
@@ -9332,6 +9343,7 @@
       ],
       "candidates": [
         "event-jiangshan-ming-1407",
+        "event-jiangshan-ming-1421",
         "event-jiangshan-ming-1408",
         "event-143"
       ],
@@ -9356,6 +9368,7 @@
       ],
       "candidates": [
         "event-jiangshan-ming-1413",
+        "event-jiangshan-ming-1421",
         "event-143"
       ],
       "status": "reviewed-content-match",
@@ -10003,6 +10016,7 @@
         }
       ],
       "candidates": [
+        "event-149",
         "event-jiangshan-ming-1642"
       ],
       "status": "reviewed-content-match",
@@ -10025,6 +10039,7 @@
         }
       ],
       "candidates": [
+        "event-149",
         "event-jiangshan-ming-1643"
       ],
       "status": "reviewed-content-match",
@@ -10053,6 +10068,7 @@
         }
       ],
       "candidates": [
+        "event-149",
         "event-145"
       ],
       "status": "reviewed-content-match",
@@ -10075,7 +10091,8 @@
         }
       ],
       "candidates": [
-        "event-156"
+        "event-156",
+        "event-jiangshan-qing-1645"
       ],
       "status": "reviewed-content-match",
       "hasReferences": false,
@@ -10295,7 +10312,8 @@
         }
       ],
       "candidates": [
-        "event-jiangshan-qing-1691"
+        "event-jiangshan-qing-1691",
+        "event-jiangshan-qing-1696"
       ],
       "status": "reviewed-content-match",
       "hasReferences": false,
@@ -10593,6 +10611,7 @@
         }
       ],
       "candidates": [
+        "event-jiangshan-qing-1773",
         "event-jiangshan-qing-1787"
       ],
       "status": "reviewed-content-match",

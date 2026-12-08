@@ -24,13 +24,13 @@ console.log(person.name) // Kevin
 
 ## prototype
 
-每个函数都有一个 prototype 属性
+这里用作构造器的普通函数有自己的 prototype 属性。箭头函数等函数不具备这种属性。
 
 <img src="https://camo.githubusercontent.com/02789d6806b75d34b2017021f58efa3aa7a2ee6be8a0c05fb3293438884b9ec0/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f6d717971696e6766656e672f426c6f672f496d616765732f70726f746f74797065312e706e67" title="" alt="构造函数和实例原型的关系图" data-align="center">
 
 ## __proto__
 
-这是每一个JavaScript对象(除了 null )都具有的一个属性，叫`__proto__`，这个属性会指向该对象的原型。
+`__proto__` 是旧式访问器，通常由 Object.prototype 继承。没有该访问器的对象仍可用 Object.getPrototypeOf 检查其内部原型。
 
 ```js
 function Person() {
@@ -110,3 +110,7 @@ console.log(Object.prototype.__proto__ === null) // true
 所以查找属性的时候查到 Object.prototype 就可以停止查找了。
 
 <img src="https://camo.githubusercontent.com/9a69b0f03116884e80cf566f8542cf014a4dd043fce6ce030d615040461f4e5a/68747470733a2f2f63646e2e6a7364656c6976722e6e65742f67682f6d717971696e6766656e672f426c6f672f496d616765732f70726f746f74797065352e706e67" title="" alt="原型链示意图" data-align="center">
+
+## 直接检查自有属性和继承属性
+
+创建 `const child = Object.create({ label: "base" })` 后，`child.label` 得到 "base"，`Object.hasOwn(child, "label")` 为 false。`Object.getPrototypeOf(child)` 得到父对象。给 child 新增同名自有属性后，再对比查找结果。

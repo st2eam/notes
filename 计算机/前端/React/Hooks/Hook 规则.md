@@ -30,3 +30,7 @@ Hook 本质就是 JavaScript 函数，但是在使用它时需要遵循两条规
 - ✅ 在自定义 Hook 中调用其他 Hook
 
 遵循此规则，确保组件的状态逻辑在代码中清晰可见。
+
+## 把渲染顺序作为普通 Hook 的约束
+
+普通 Hook 每次渲染应按同一顺序调用，也要检查早返回是否跳过下一处调用。自定义 Hook 内同样受该规则约束。React 19 的 use API 可以出现在条件和循环中，但调用位置仍需处于组件或 Hook 内，且不能放进 try/catch。[React Rules of Hooks](https://react.dev/reference/eslint-plugin-react-hooks/lints/rules-of-hooks)

@@ -143,3 +143,7 @@ animation-fill-mode 属性可接受以下值：
 - `backwards` - 元素将获取由第一个关键帧设置的样式值（取决于 animation-direction），并在动画延迟期间保留该值。
 
 - `both` - 动画会同时遵循向前和向后的规则，从而在两个方向上扩展动画属性。
+
+## 检验动画前后及减少动效状态
+
+`animation-fill-mode: forwards` 可使动画结束时的取值继续生效，具体保留哪一帧取决于方向和迭代。抽查动画延迟期、播放期和结束后界面，模拟 `prefers-reduced-motion: reduce` 并确认停用非必要动画时内容仍可见。旧浏览器支持截图只代表当时记录。

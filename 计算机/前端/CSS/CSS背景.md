@@ -112,3 +112,7 @@ background-position: right top;
 - border-box - 背景绘制到边框的外部边缘（默认）
 - padding-box - 背景绘制到内边距的外边缘
 - content-box - 在内容框中绘制背景
+
+## 用宽高比不同的图观察裁剪
+
+给宽横图和窄容器分别设置 contain 与 cover，记录留空与裁掉的位置。`background-size` 的百分比与 contain/cover 以背景定位区为基准，定位区可由 `background-origin` 改变。再给容器加粗边框和内边距，用 `background-clip` 对照绘制到的范围。内容型图片宜使用能提供文本替代的元素。

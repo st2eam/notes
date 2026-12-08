@@ -38,3 +38,7 @@ const nextConfig = {
 
 module.exports = withTM(nextConfig)
 ```
+
+## 检查依赖和配置是否仍需要旧插件
+
+上面的 next-transpile-modules 示例对应旧版 Next.js。工程版本支持内置 transpilePackages 时，可先判断依赖是否真的需要转译，再按当前文档配置，并核对旧 swcMinify 选项。实际验收包含生产构建、首屏服务端/客户端输出一致，以及组件样式导入后在真机上生效。[Next.js transpilePackages](https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages)

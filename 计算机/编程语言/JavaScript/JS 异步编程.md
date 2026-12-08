@@ -504,3 +504,7 @@ async function getFile() {
 
 
 参考：[MDN AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController)。
+
+## 按失败发生的阶段记录结果
+
+浏览器在任务结束后的检查点处理 Promise 微任务。零毫秒定时器要等宿主安排任务，Node 的队列细节也有差异。检验超时时，区分停止等待与把 AbortSignal 交给 fetch 后真正通知请求取消。可对照未收到响应就取消、收到响应头后读取正文时取消和 HTTP 404 三项。404 通常需要从 Response 的 ok 检测，前两项应记录拒绝发生在哪一步。每条路径都检查计时器和监听器是否已清理。[MDN Fetch 用法](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)

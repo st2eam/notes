@@ -82,3 +82,7 @@ tags:
 | [type()](https://www.w3school.com.cn/python/ref_func_type.asp) | 返回对象的类型。                                         |
 | [vars()](https://www.w3school.com.cn/python/ref_func_vars.asp) | 返回对象的 __dict__ 属性。                               |
 | [zip()](https://www.w3school.com.cn/python/ref_func_zip.asp) | 从两个或多个迭代器返回一个迭代器。                       |
+
+## 用小输入核对三种默认行为
+
+例如 `any([])` 为 False，`all([])` 为 True。max 在空的可迭代对象上需要明确默认值或处理异常。sorted 返回新列表，传入一次性的迭代器后会消耗其元素。选择时先核对是否接受迭代器、会不会耗尽输入，以及返回何种类型。[Python 内建函数](https://docs.python.org/3/library/functions.html)

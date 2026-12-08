@@ -76,3 +76,6 @@ print(type(x))# <class 'int'>
 | x = bytearray(5)                             | bytearray  |
 | x = memoryview(bytes(5))                     | memoryview |
 
+## 让两个名字指向同一个列表
+
+将 b 赋为 a 后，若 a 指向列表，修改已有元素可以被 b 观察到。重新为 a 赋另一个值则只是改变它的绑定。需要接受某类及其子类时用 isinstance，确实需要精确类型才比较 type。涉及数值时可独立检查 bool 与 int 的关系。

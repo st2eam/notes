@@ -150,3 +150,7 @@ toggleClass(element, 'active');
 ```
 
 `classList.toggle()`方法从一个元素的 class 列表中添加或移除某个 class。如果该 class 存在，则删除，否则添加。
+
+## 对技巧逐一检查边界输入
+
+原例从 `user.profile?.name` 开始可选访问，假如 `user` 也可为空，应写成 `user?.profile?.name`。若只想移除 null 和 undefined，按这两种值过滤，`filter(Boolean)` 会一并删掉 0 和 false。用随机数作为 sort 比较器难以获得均匀洗牌，需要可比概率时可逐位随机选取未处理位置进行交换。

@@ -129,3 +129,7 @@ rotateX()
 rotateY()
 rotateZ()
 ```
+
+## 交换两项变换再比较位置
+
+对同一个元素比较 `translateX(40px) rotate(45deg)` 和 `rotate(45deg) translateX(40px)`，组合的顺序会改动最后位置。确认 `transform-origin` 的参考点，并对照元素的布局盒和变换后的 `getBoundingClientRect()`。被变换的元素还可能为后代建立包含块并产生层叠上下文。

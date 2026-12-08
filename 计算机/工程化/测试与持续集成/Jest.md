@@ -434,3 +434,7 @@ expect(mockFunc.getMockName()).toBe('a mock name');
 ```
 
 匹配器的完整列表，请查阅 [参考文档](https://jestjs.io/zh-Hans/docs/expect)。
+
+## 检查异步测试和模拟真的达到了断言
+
+当测试依赖 Promise 时，应返回它或在异步测试函数内 await。使用 done 时由回调报告失败和完成，避免同时采用两种结束方式。mockClear 清调用记录，mockReset 还重置实现，mockRestore 对可恢复的 spy 恢复原实现。用小型隔离用例确认测试既会在预期错误时失败，也不会把模拟状态带入下一例。[Jest 异步测试](https://jestjs.io/docs/asynchronous) · [Jest Mock API](https://jestjs.io/docs/mock-function-api/)

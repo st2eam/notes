@@ -1402,3 +1402,7 @@ var location = env.development ?
 [1]: http://blog.izs.me/post/2353458699/an-open-letter-to-javascript-leaders-regarding
 [2]: http://inimino.org/~inimino/blog/javascript_semicolons
 [3]: https://www.youtube.com/watch?v=gsfbh17Ax9I
+
+## 读无分号示例时检查跨行边界
+
+如果前一行可以继续作为表达式，而下一行以括号或方括号开头，组合后可能被解释成调用或索引。阅读例子时可将两行连起来检查解析结果，再用项目采用的 Standard 版本验证规则。异常分支和执行结果还需要用运行时检查确认。[Standard 规则](https://standardjs.com/rules.html)

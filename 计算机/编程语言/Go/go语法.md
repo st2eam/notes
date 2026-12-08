@@ -47,3 +47,7 @@ for i, value := range values {
 修改 value 不会直接改回切片。map 遍历顺序没有保证。Go 1.22 起，循环中声明的变量具有每次迭代独立语义；复用外部变量仍须谨慎，闭包捕获还应核对模块语言版本。
 
 参见 [[计算机/编程语言/Go/go函数|函数与闭包]]。参考：[Go Tour：流程控制](https://go.dev/tour/flowcontrol/1)、[Go 语言规范](https://go.dev/ref/spec)。
+
+## 核对循环版本以及闭包看到的值
+
+对模块声明 Go 1.22 或更新语义的代码，`for _, v := range values` 中 v 是各次迭代变量。若先声明 v，再用 `for _, v = range values`，闭包仍可能共享同一个外部变量。若要改写原切片，用索引访问对应元素。验收时先确认 go.mod 的语言版本。[Go 1.22 发布说明](https://go.dev/doc/go1.22)

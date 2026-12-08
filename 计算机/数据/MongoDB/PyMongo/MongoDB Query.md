@@ -20,9 +20,9 @@ tags:
 ---
 ## MongoDB 查询
 
-`find_one()` 方法返回选择中的第一个匹配项。
+`find_one()` 返回一个匹配文档，未匹配时返回 None。需要指定第一项的含义时应排序。
 
-`find()` 方法返回选择中的所有匹配项。
+`find()` 返回用于遍历匹配文档的 Cursor，通常按批次从服务端读取。
 
 在集合中查找文档时，您能够使用 query 对象过滤结果。
 
@@ -53,9 +53,9 @@ for x in mycol.find({},{ "_id": 0, "name": 1, "address": 1 }):
 
 如需进行高级查询，可以使用修饰符作为查询对象中的值。
 
-例如，要查找 "address" 字段以字母 "S" 或更高（按字母顺序）开头的文档，请使用大于修饰符：`{"$gt": "S"}`：
+`{"$gt": "S"}` 是按比较规则筛选严格大于字符串 S 的地址，而前缀条件可使用下节的正则。字符串比较还取决于排序规则。
 
-查找地址以字母 "S" 或更高开头的文档：
+以下演示严格大于 S 的范围条件。
 
 ```python
 mydoc = mycol.find({ "address": { "$gt": "S" } })
@@ -99,3 +99,7 @@ sort("name", -1) # 降序
 ```python
 mydoc = mycol.find().sort("name")
 ```
+
+## 让取前五条的结果可重现
+
+先指定排序，例如以 name 为主键序、以 _id 作为同名时的第二排序字段，再限制条数。查询只返回所需字段时，可用包含型投影并单独去掉默认包含的 _id。核对选择条件本身的命中数和最后返回页的条数。[PyMongo：筛选和排序](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/crud/query/specify-documents-to-return/)

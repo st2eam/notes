@@ -93,3 +93,6 @@ print(type(time2), time2)
 
 ```
 
+## 先确定时间表示的地点和用途
+
+strptime 将指定格式文本解析为时间对象，strftime 将对象格式化。没有时区信息的值不能仅凭文本确定全局时刻。保存事件时可采用有偏移的 UTC 时间，展示再转到用户时区。若输入来自有夏令时的地区，要以可重现的测试覆盖重复或跳过的本地时刻。[Python datetime](https://docs.python.org/3/library/datetime.html)

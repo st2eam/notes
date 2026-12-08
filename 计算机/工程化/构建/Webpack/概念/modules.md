@@ -14,7 +14,7 @@ tags:
 ---
 # 模块（Modules）
 
-在[模块化编程](https://en.wikipedia.org/wiki/Modular_programming)中，开发者将程序分解为功能离散的 chunk，并称之为 **模块**。
+在[模块化编程](https://en.wikipedia.org/wiki/Modular_programming)中，开发者将程序分解为可独立引用的模块。Webpack 的 chunk 是构建阶段组织多个模块及运行时的产物分组。
 
 每个模块都拥有小于完整程序的体积，使得验证、调试及测试变得轻而易举。 精心编写的 **模块** 提供了可靠的抽象和封装界限，使得应用程序中每个模块都具备了条理清晰的设计和明确的目的。
 
@@ -28,7 +28,7 @@ Node.js 从一开始就支持模块化编程。 然而，web 的 *模块化* 正
 - [CommonJS](http://www.commonjs.org/specs/modules/1.0/) `require()` 语句
 - [AMD](https://github.com/amdjs/amdjs-api/blob/master/AMD.md) `define` 和 `require` 语句
 - css/sass/less 文件中的 [`@import` 语句](https://developer.mozilla.org/en-US/docs/Web/CSS/@import)。
-- stylesheet `url(...)` 或者 HTML `<img src=...>` 文件中的图片链接。
+- stylesheet `url(...)` ；HTML 里的图片链接也可通过配置相应的处理方式形成依赖。
 
 ## 支持的模块类型
 
@@ -57,3 +57,7 @@ Webpack 天生支持如下模块类型：
 ## Further Reading
 
 - [JavaScript Module Systems Showdown](https://auth0.com/blog/javascript-module-systems-showdown/)
+
+## 核对图片到底从哪里进入依赖图
+
+如果图片由 JavaScript 导入，查看匹配的资源模块规则和最终资源 URL。若只写在原始 HTML 中而该 HTML 没有作为模块处理，Webpack 未必将其放入依赖图。验证时从具体的引用语句追到构建信息和磁盘产物。

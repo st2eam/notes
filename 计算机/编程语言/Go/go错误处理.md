@@ -44,3 +44,7 @@ func (e *ValidationError) Error() string {
 panic 表示无法正常继续的异常，普通输入错误一般返回 error。recover 必须在同一 goroutine 中由延迟函数直接调用，父 goroutine 不能捕获子 goroutine 的 panic。边界层恢复后应返回明确失败并保留诊断，避免掩盖缺陷。
 
 参见 [[计算机/编程语言/Go/go函数|defer]]、[[计算机/编程语言/Go/go接口|接口语义]]。参考：[errors 包](https://pkg.go.dev/errors)、[错误包装](https://go.dev/blog/go1.13-errors)。
+
+## 用同一读取接口覆盖三种结果
+
+准备正常文件、缺失文件和不能读取的文件，核对调用者能否用 errors.Is 或 errors.As 得到契约承诺的分类。外层可以加操作名，但要避免依赖底层错误的完整字符串。若对外接口不承诺某种下层类型，就应映射为自己稳定的错误类型或状态。[errors 包](https://pkg.go.dev/errors)

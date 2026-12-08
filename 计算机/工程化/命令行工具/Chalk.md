@@ -97,3 +97,7 @@ const name = 'Sindre';
 console.log(chalk.green('Hello %s'), name);
 // => 'Hello Sindre'
 ```
+
+## 同时验收彩色和无色输出
+
+Chalk 5 是 ESM，TypeScript 或打包工具能否直接使用取决于项目生成和运行的模块格式。需要 CommonJS 兼容时应先核对锁定版本。输出到日志或管道时比较是否仍清楚、是否遗漏必要级别。可把机器可读的正常输出与供人阅读的诊断分开。[Chalk 官方项目](https://github.com/chalk/chalk)

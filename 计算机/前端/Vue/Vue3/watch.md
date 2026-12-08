@@ -237,3 +237,7 @@ watchEffect(() => {
   }
 })
 ```
+
+## 用两次快速变更检查清理是否生效
+
+让第二次请求先返回，确认第一次请求的晚到结果无法覆盖界面。可给每次请求传入 AbortSignal 并在 watcher 失效时取消。Vue 3.5 起的 onWatcherCleanup 必须在回调同步执行阶段注册，应放在首次 await 前。也可使用回调提供的 onCleanup。深层变化时新旧值可能仍是同一对象，比较字段历史需要自行保存快照。[Vue 官方 Watchers 文档](https://vuejs.org/guide/essentials/watchers.html)

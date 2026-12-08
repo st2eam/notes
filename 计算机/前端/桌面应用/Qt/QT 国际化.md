@@ -100,3 +100,7 @@ QString global_greeting(int type)
                            greeting_strings[type]);
 }
 ```
+
+## 分开验证提取、构建和运行时切换
+
+先确认用 tr 或可提取的 API 标记界面字符串，再用项目工具生成和更新 TS 翻译源，发布时编译为 QM。安装 QTranslator 后检查文件是否成功加载、对象寿命是否覆盖使用期。运行中切换语言还应检查现存窗口是否重新翻译及复数表达。

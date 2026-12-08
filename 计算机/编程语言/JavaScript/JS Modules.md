@@ -88,8 +88,12 @@ console.log(_users)
 <script src="scripts/main.js" type="module"></script>
 ```
 
-注意，这里需要添加 `type="module"` 来声明该文件是一个模块化JS脚本，通过上面的例子我们可以看到，我么只需要加载一个入口模块 `scripts/main.js`，其他的依赖会形成树状的依赖关系依次加载。
+注意，这里需要添加 `type="module"` 来声明该文件是一个模块化JS脚本，通过上面的例子我们可以看到，我么只需要加载一个入口模块 `scripts/main.js`，静态导入形成依赖图，模块可以共享依赖，并且可能存在循环依赖。
 
 **模块化是JavaScript规模化的基础。**
 
-现代浏览器已经能够很好的支持原生模块了，但是为了兼容性和加载效率，我们在实际项目中通常还是会借助于打包工具如 `webpack`，将多个模块打包成一个文件。
+现代浏览器支持原生模块。可按浏览器目标、依赖写法和发布方式决定是否打包，以及保留几个产物。
+
+## 用两个文件核对模块绑定
+
+在模块中导出一个 let 变量和修改它的函数，另一个模块应能在调用修改函数后读到新值。导入方不能直接给导入绑定赋值。浏览器用本地 HTTP 服务器启动示例，确保响应类型适合 JavaScript，并在开发者工具核对入口和依赖请求。[MDN JavaScript 模块](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)

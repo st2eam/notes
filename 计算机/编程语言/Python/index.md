@@ -92,3 +92,7 @@ categoryOverview: 计算机/编程语言/Python
 - [[计算机/编程语言/Python/python运算符|python运算符]]
 - [[计算机/编程语言/Python/python迭代器|python迭代器]]
 - [[计算机/编程语言/Python/python集合|python集合]]
+
+## 按小任务组织学习
+
+先读语法、类型和条件循环，再用 [[计算机/编程语言/Python/python函数]] 把输入和输出封装起来。文本转换可查 [[计算机/编程语言/Python/python字符串]]、[[计算机/编程语言/Python/pythonJSON]] 及正则。开始处理外部资源时，核对异常、PIP 环境和并发操作的完成条件。

@@ -46,3 +46,7 @@ Done 通道关闭表明取消或超时，Err 区分 context.Canceled 与 context
 并发与异步任务通过 context 管理取消信号和截止时间。context 为 [[计算机/编程语言/Go/go并发|Go 并发]] 提供退出信号，不代替 WaitGroup 等待任务完成，也不负责保护共享状态。服务退出时应取消、等待并释放资源。
 
 参考：[context 包](https://pkg.go.dev/context)。
+
+## 超时后确认任务已经退出
+
+上例在只接收一个值时，结果通道关闭也会立即得到其零值。若关闭表示没有结果，可用 result, ok 接收并处理 ok 为 false。在调用方得到超时后，后台任务需要响应 ctx.Done() 并释放资源。测试可以在短时限内等待取消，随后用单独的完成信号确认任务退出。[context 包](https://pkg.go.dev/context)

@@ -45,3 +45,7 @@ default: fmt.Println("未知类型")
 示例需导入 fmt。单返回值断言失败会 panic，双返回值形式可检查；断言不是通用类型转换。接口抽象应服务于不同实现或真实能力边界，不必为每个结构体提前建立接口。
 
 参考：[Go Tour：接口](https://go.dev/tour/methods/9)、[类型断言](https://go.dev/tour/methods/15)。
+
+## 用两个赋值检查编译与 nil
+
+如果方法只定义在 *Person 上，接口变量可接收 *Person。可寻址的 p 能自动取址调用方法，仍不能把 Person 值直接赋给要求该方法的接口。把一个值为 nil 的 *Person 存入接口时，接口有动态类型，并不会等于 nil。使用前还需知道方法如何对待这个接收者。

@@ -146,3 +146,7 @@ json.dumps(x, indent=2, separators=(" ", "= "))
 ```python
 json.dumps(x, indent=4, sort_keys=True)
 ```
+
+## 不要假定编码再解码会保持原类型
+
+元组编码后成为 JSON 数组，解码时会得到列表。普通对象的键在 JSON 中是字符串。读取外部文本先处理 JSONDecodeError，再校验得到的确实是所需对象及字段类型。需要严格兼容其它实现时，应关注 NaN 等非标准值与编码选项。[Python json 文档](https://docs.python.org/3/library/json.html)

@@ -35,13 +35,13 @@ WebSocket 使得客户端和服务器之间的数据交换变得更加简单，�
 
 1. 建立在 TCP 协议之上，服务器端的实现比较容易。
 
-2. 与 HTTP 协议有着良好的兼容性。默认端口也是80和443，并且握手阶段采用 HTTP 协议，因此不容易屏蔽，能通过各种 HTTP 代理服务器。
+2. 与 HTTP 协议有着良好的兼容性。默认端口也是80和443，并且握手阶段采用 HTTP 协议，因此可由支持相应握手的代理转发。实际要确认代理对协议切换、空闲超时和使用的 HTTP 版本的支持。
 
 3. 数据格式比较轻量，性能开销小，通信高效。
 
 4. 可以发送文本，也可以发送二进制数据。
 
-5. 没有同源限制，客户端可以与任意服务器通信。
+5. 浏览器连接可指向其它源，服务端应校验对应的 Origin 与会话权限。页面安全策略和连接配置仍会限制连接。
 
 6. 协议标识符是ws（如果加密，则为wss），服务器网址就是 URL。
 
@@ -120,6 +120,8 @@ ws.addEventListener("message", function(event) {
 
 注意，服务器数据可能是文本，也可能是二进制数据（`blob`对象或`Arraybuffer`对象）。
 
+下方旧分支的正确文本类型判断是 `typeof event.data === "string"`。默认二进制值通常是 Blob，只有将 `binaryType` 设为 `"arraybuffer"` 才用 `instanceof ArrayBuffer` 匹配该表示。
+
 ```js
 ws.onmessage = function(event){
   if(typeOf event.data === String) {
@@ -182,7 +184,7 @@ ws.send(binary.buffer);
 
 ### webSocket.bufferedAmount
 
-实例对象的`bufferedAmount`属性，表示还有多少字节的二进制数据没有发送出去。它可以用来判断发送是否结束。
+实例对象的`bufferedAmount`属性，表示由 send() 排队、尚未传输的字节数。归零只说明本地积压耗尽，不能用于判断对端应用已收到或处理。
 
 ```js
 var data = new ArrayBuffer(10000000);
@@ -208,3 +210,7 @@ socket.addEventListener("error", function(event) {
   // handle error event
 });
 ```
+
+## 用状态和回执观察一次消息
+
+测试时等待 open 再调用 send。客户端收到消息后核对约定的格式、消息标识和处理结果。业务需要重连恢复时，可以通过应用回执或已处理序号区分待确认消息。浏览器的 close 事件带关闭码与清理状态，可和服务端日志对照。连接握手、排队完成和对端业务处理有各自的状态。[RFC 6455](https://www.rfc-editor.org/rfc/rfc6455) · [MDN bufferedAmount](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount)

@@ -54,3 +54,7 @@ React 一次状态更新，一共分为 2 个阶段、4 个生命周期。
 **补充说明：**
 
 **目前并不是所有的生命周期函数都对应有 hook 函数。**
+
+## 用三个阶段检验外部资源
+
+在类组件中分别验证 componentDidMount 建立资源、componentDidUpdate 在相关输入变化时更新资源、componentWillUnmount 清理资源。render 保持纯计算，旧 UNSAFE 钩子的示例需注明版本与用途。函数组件迁移时围绕订阅、事件或请求的同步契约设计 effect。

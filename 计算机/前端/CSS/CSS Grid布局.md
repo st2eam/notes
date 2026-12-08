@@ -480,3 +480,7 @@ none：不定义网格区域
 grid-gap， grid-row-gap，grid-column-gap 作为长度，百分比或 calc。
 
 grid-template-columns，grid-template-rows 作为长度，百分比或calc的简单列表，只要列表中长度、百分比或calc组件的值不同即可。
+
+## 用长内容和空轨道检查网格
+
+若弹性轨道中的长内容撑开网格，比较 `1fr` 与 `minmax(0, 1fr)`；然后按内容需要安排换行或滚动。做自动列数时比较 `auto-fit` 和 `auto-fill` 在项目少于可容纳列数时的差别。再放一个额外项目验证隐式行的尺寸来自 `grid-auto-rows`。

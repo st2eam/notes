@@ -147,3 +147,7 @@ DNA 的双螺旋可以采用不同构象，B 型不是唯一形式。
 - Franklin, R. E.; Gosling, R. G. “Molecular Configuration in Sodium Thymonucleate.” *Nature*, 171, 740–741, 1953.
 - Meselson, M.; Stahl, F. W. “The Replication of DNA in Escherichia coli.” *PNAS*, 44(7), 671–682, 1958.
 - Alberts et al., *Molecular Biology of the Cell*, 7th ed., 2022.
+
+## 同一个分子的三种视图
+
+在平面配对图里沿任意一条骨架可追踪链方向，横线显示哪两个碱基相连。看螺旋侧视图时，沿轴找相邻碱基对和转满一圈的位置，就能辨认轴向间距与螺距。把视线移到螺旋轴方向，从横截面观察两条骨架的位置，可辨认螺旋直径及沟槽。各种示意图的比例可能不同，判断尺寸时应回到标尺或原始数据。

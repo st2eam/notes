@@ -22,3 +22,7 @@ tags:
 ## 示例
 
 允许 UDP 53 而封锁 TCP 53，可能让一部分名称查询成功、另一部分失败。
+
+## 先核对响应是否截断
+
+小查询可先用 UDP。响应出现 TC 截断标志时，解析器可通过 TCP 重新查询。EDNS 能声明可接收的 UDP 消息大小，仍受路径和配置限制。若客户端用 DoH，请求经 HTTPS 交给解析服务，服务向其他 DNS 服务器采用何种运输还要分别确认。[RFC 6891](https://www.rfc-editor.org/rfc/rfc6891) · [RFC 7766](https://www.rfc-editor.org/rfc/rfc7766) · [RFC 8484](https://www.rfc-editor.org/rfc/rfc8484)

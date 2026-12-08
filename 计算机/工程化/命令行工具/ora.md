@@ -32,3 +32,7 @@ setTimeout(() => {
     spinner.text = 'Loading rainbows';
 }, 1000);
 ```
+
+## 让进度状态随任务结束
+
+原例只更新了运行中的颜色和文案。挂接实际任务后，要在成功、失败或取消分支结束 spinner，并保留真实错误与退出状态。将输出重定向到普通文件再跑一次测试，检查无交互终端的条件下仍能看到能读懂的结果。[ora 官方项目](https://github.com/sindresorhus/ora)

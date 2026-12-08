@@ -358,3 +358,7 @@ console.log("buffer length: " + buffer.length);
 <Buffer e4 b8 ad e6 96 87>
 buffer length: 6
 ```
+
+## 验证编码与内存所有权
+
+UTF-8 中的汉字通常占多个字节，可用 Buffer.byteLength 核对协议长度。Buffer.subarray 和 Buffer.slice 的结果仍可能指向同一存储区，需要独立副本时显式复制。读取文件首部时先核对偏移加字段宽度不超过实际长度，再选择协议规定的字节序。

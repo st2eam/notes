@@ -186,3 +186,7 @@ Notice two things in the above example:
 - 当查询函数使用影响查询的闭包时，需要`Deps`。在这种情况下，`minAge`和`maxAge`参数。父级组件可能为其传递新的值，这需要被检测到并使我们的查询重新执行。
 
 ## [API-Reference](https://dexie.org/docs/API-Reference)
+
+## 把首次查询和升级分别验收
+
+界面可以区分尚未得到结果的 undefined 与查询完成后的空数组，修改查询参数后再核对结果。要添加索引或改数据结构，先提高版本并准备针对已有数据的升级，使用旧版样本打开新版本核对数据与索引。需要一起成功的写入放进同一事务，事务内的异步任务要符合其生命周期。[Dexie Version.upgrade](https://dexie.org/docs/Version/Version.upgrade%28%29) · [Dexie Transaction](https://dexie.org/docs/Transaction/Transaction)

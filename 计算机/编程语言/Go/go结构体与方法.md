@@ -38,3 +38,7 @@ func (u *User) Birthday() { u.Age++ }
 当接口包含指针接收者方法时，通常由 *User 满足而非 User，见 [[计算机/编程语言/Go/go接口|Go 接口]]。
 
 参考：[Go Tour：结构体](https://go.dev/tour/moretypes/2)、[方法接收者](https://go.dev/tour/methods/4)。
+
+## 分别测试字段复制与对象改动
+
+假定结构体额外含一个 roles 切片。复制结构体以后，直接修改副本 roles 的已有元素仍可能改变原对象所见数据。修改普通整数 Age 不会传播。若类型承诺独立复制，可为 roles 创建新的存储，并分别写测试验证值接收者和指针接收者的状态变化。

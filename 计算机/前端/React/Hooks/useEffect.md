@@ -63,7 +63,7 @@ useEffect(() => {
 **说明：**
 
 1. effect 函数主体内容中的代码，就是组件挂载之后和组件重新渲染之后你需要执行的代码；
-2. effect 函数 return 出去的返回函数主体内容中的代码，就是组件即将被卸载前你需要执行的代码；
+2. effect 函数 return 出去的返回函数主体内容中的代码，会在使用旧依赖值的 effect 结束时运行，包括依赖改变后重新执行前和组件卸载时。
 3. 第2个参数 [deps]，为可选参数，若有值则向React表明该useEffect是依赖哪些变量发生改变而触发的；
 
 **`effect`补充说明**
@@ -183,3 +183,7 @@ useEffect(() => {
 因此达到提高性能的目的。
 
 ### [来自官网使用 Effect 的提示](https://react.docschina.org/docs/hooks-effect.html#tips-for-using-effects)
+
+## 对称验证 setup 和 cleanup
+
+用外部事件订阅测试首次连接、依赖变化、更换对象、卸载四步。开发 Strict Mode 下可额外执行 setup、cleanup、setup 来检验清理。effect 在客户端提交后执行，何时相对浏览器绘制需要看触发方式。必须在绘制前做布局测量时，另查 useLayoutEffect。[React useEffect](https://react.dev/reference/react/useEffect)

@@ -42,3 +42,7 @@ html{
   scroll-behavior: smooth;
 }
 ```
+
+## 验证三角形方向和键盘定位
+
+盒宽高为零时，保留 border-top 的颜色并将相邻两侧边框设为透明会得到朝下的三角形。三角形表示操作时，相关控件还应有可读的名字。对平滑滚动，测试键盘触发和减少动效，可在 `prefers-reduced-motion: reduce` 下将 `scroll-behavior` 设为 auto。

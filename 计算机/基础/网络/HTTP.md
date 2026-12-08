@@ -26,7 +26,7 @@ HTTP 请求语义本身不要求服务器记住前一次请求；应用仍可通
 
 #### HTTP 是简单的
 
-HTTP/2 将消息封装到二进制帧中，HTTP/3 又改用 QUIC 传输；方法、状态码等核心语义仍然延续。HTTP 报文能够被人读懂，还允许简单测试，降低了门槛，对新人很友好。
+HTTP/2 将消息封装到二进制帧中，HTTP/3 又改用 QUIC 传输；方法、状态码等核心语义仍然延续。HTTP/1.1 的起始行与首部常可直读，HTTP/2 与 HTTP/3 则需工具解释各自的帧和字段。
 
 #### HTTP 是可扩展的
 
@@ -44,9 +44,9 @@ HTTP 是无状态的：在同一个连接中，两个执行成功的请求之间
 
 在互联网中，有两个最常用的传输层协议：TCP 是可靠的，而 UDP 不是。不同 HTTP 版本可以使用不同传输机制，不能把 HTTP 的请求语义等同于 TCP 连接本身。
 
-在客户端（通常指浏览器）与服务器能够交互（客户端发起请求，服务器返回响应）之前，必须在这两者间建立一个 TCP 链接，打开一个 TCP 连接需要多次往返交换消息（因此耗时）。HTTP/1.0 默认为每一对 HTTP 请求/响应都打开一个单独的 TCP 连接。当需要连续发起多个请求时，这种模式比多个请求共享同一个 TCP 链接更低效。
+在基于 TCP 的 HTTP 版本中，需要先建立或复用连接。HTTP/3 使用 QUIC 连接和流。连接建立及安全握手可引入额外往返。HTTP/1.0 默认为每一对 HTTP 请求/响应都打开一个单独的 TCP 连接。当需要连续发起多个请求时，这种模式比多个请求共享同一个 TCP 链接更低效。
 
-为了减轻这些缺陷，HTTP/1.1 引入了流水线（被证明难以实现）和持久连接的概念：底层的 TCP 连接可以通过[`Connection`](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/Connection)头部来被部分控制。HTTP/2 则发展得更远，通过在一个连接复用消息的方式来让这个连接始终保持为暖连接。
+为了减轻这些缺陷，HTTP/1.1 引入了流水线（被证明难以实现）和持久连接的概念：底层的 TCP 连接可以通过[`Connection`](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/Connection)头部来被部分控制。HTTP/2 则发展得更远，在连接中复用多条消息流，连接仍可在空闲或满足关闭条件后结束。
 
 为了更好的适合 HTTP，设计一种更好传输协议的进程一直在进行。Google 就研发了一种以 UDP 为基础，能提供更可靠更高效的传输协议[QUIC](https://en.wikipedia.org/wiki/QUIC)。
 
@@ -109,13 +109,15 @@ HTTP 是一个 client-server 协议：请求通过一个实体被发出，实体
 - *开放同源限制*  
   为了防止网络窥听和其它隐私泄漏，浏览器强制对 Web 网站做了分割限制。只有来自于**相同来源**的网页才能够获取网站的全部信息。这样的限制有时反而成了负担，HTTP 可以通过修改头部来开放这样的限制，因此 Web 文档可以是由不同域下的信息拼接成的（某些情况下，这样做还有安全因素考虑）。
 - *认证*  
-  一些页面能够被保护起来，仅让特定的用户进行访问。基本的认证功能可以直接通过 HTTP 提供，使用[`Authenticate`](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Headers/Authenticate "This is a link to an unwritten page")相似的头部即可，或用 HTTP Cookies 来设置指定的会话。
+  一些页面能够被保护起来，仅让特定的用户进行访问。基本的认证功能可以直接通过 HTTP 提供，可使用 [`WWW-Authenticate`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/WWW-Authenticate) 声明认证挑战，或用 HTTP Cookies 来设置指定的会话。
 - *[代理和隧道](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Proxy_servers_and_tunneling)*  
   通常情况下，服务器和/或客户端是处于内网的，对外网隐藏真实 IP 地址。因此 HTTP 请求就要通过代理越过这个网络屏障。但并非所有的代理都是 HTTP 代理。例如，SOCKS 协议的代理就运作在更底层，一些像 FTP 这样的协议也能够被它们处理。
 - *会话*
   使用 HTTP Cookies 允许你用一个服务端的状态发起请求，这就创建了会话。虽然基本的 HTTP 是无状态协议。这很有用，不仅是因为这能应用到像购物车这样的电商业务上，更是因为这使得任何网站都能轻松为用户定制展示内容了。
 
 ### HTTP 流
+
+以下报文和步骤是使用 TCP 的 HTTP/1.1 示意。
 
 当客户端想要和服务端进行信息交互时（服务端是指最终服务器，或者是一个中间代理），过程表现为下面几步：
 
@@ -150,7 +152,7 @@ HTTP 是一个 client-server 协议：请求通过一个实体被发出，实体
 
 ### HTTP 报文
 
-HTTP/1.1 以及更早的 HTTP 协议报文都是语义可读的。在 HTTP/2 中，这些报文被嵌入到了一个新的二进制结构，**帧**。帧允许实现很多优化，比如报文头部的压缩和复用。即使只有原始 HTTP 报文的一部分以 HTTP/2 发送出来，每条报文的语义依旧不变，客户端会重组原始 HTTP/1.1 请求。因此用 HTTP/1.1 格式来理解 HTTP/2 报文仍旧有效。
+HTTP/1.1 以及更早的 HTTP 协议报文都是语义可读的。在 HTTP/2 中，这些报文被嵌入到了一个新的二进制结构，**帧**。帧允许实现很多优化，比如报文头部的压缩和复用。即使只有原始 HTTP 报文的一部分以 HTTP/2 发送出来，每条报文的语义依旧不变，客户端会重组 HTTP 消息语义。HTTP/1.1 文本示意可帮助理解方法和状态码，不能照搬其线上编码。
 
 有两种 HTTP 报文的类型，请求与响应，每种都有其特定的格式。
 
@@ -187,3 +189,7 @@ HTTP 响应的一个例子：
 基于 HTTP 的最常用 API 是[`XMLHttpRequest`](https://developer.mozilla.org/zh-CN/docs/Web/API/XMLHttpRequest) API，可用于在[user agent](https://developer.mozilla.org/zh-CN/docs/Glossary/User_agent)和服务器之间交换数据。 现代[`Fetch API`](https://developer.mozilla.org/zh-CN/docs/Web/API/Fetch_API)提供相同的功能，具有更强大和灵活的功能集。  
 
 另一种 API，即服务器发送的事件，是一种单向服务，允许服务器使用 HTTP 作为传输机制向客户端发送事件。 使用[`EventSource`](https://developer.mozilla.org/zh-CN/docs/Web/API/EventSource)接口，客户端打开连接并建立事件句柄。 客户端浏览器自动将到达 HTTP 流的消息转换为适当的[`Event`](https://developer.mozilla.org/zh-CN/docs/Web/API/Event)对象，并将它们传递给专门处理这类[`type`](https://developer.mozilla.org/zh-CN/docs/Web/API/Event/type "type")事件的句柄，如果有这么个句柄的话。但如果相应的事件处理句柄根本没有建立，那就交给[`onmessage` (en-US)](https://developer.mozilla.org/en-US/docs/Web/API/EventSource/message_event "Currently only available in English (US)")事件处理程序处理
+
+## 同一次请求应核对哪几个结果
+
+先确认使用的 HTTP 版本和是否连接成功，再区分是否收到 HTTP 状态、是否读完内容及应用是否实际完成操作。连接失败或主动取消可能没有可用状态。收到 404 说明本次请求已到达能作 HTTP 响应的组件。HTTP/2 的流复用与 HTTP/3 的 QUIC 流采用不同运输机制，方法、请求目标和响应语义可一起对照。[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) · [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113) · [RFC 9114](https://www.rfc-editor.org/rfc/rfc9114)

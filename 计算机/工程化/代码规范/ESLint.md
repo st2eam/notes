@@ -31,3 +31,7 @@ eslint-plugin-react@latest @typescript-eslint/eslint-plugin@latest @typescript-e
 √ Would you like to install them now? · No / Yes
 √ Which package manager do you want to use? · npm
 ```
+
+## 检查看到的配置是否真的生效
+
+旧对话曾生成 JSON 形式的传统配置。使用新版本时，应按当前项目确定是否使用 eslint.config.js、eslint.config.mjs 等扁平配置文件，迁移要同时对照插件和忽略项。可针对一份包含已知违规的测试文件查看 `--print-config` 与 lint 返回码，确认选用的解析器和规则。[ESLint 迁移指南](https://eslint.org/docs/latest/use/configure/migration-guide)

@@ -70,3 +70,7 @@ npm i @types/node --save-dev
 因为历史原因，Node.js最早是支持 `CommonJS` 模块规范的，后来随着 `ES Modules` 的发展Node.js也提供了支持，但是目前两者的兼容还存在很多问题，为了更好的兼容性，我们建议目前还是转换成 `CommonJS` 模块来执行，当然，TS会帮我们自动完成这个工作，我们还是直接使用 `ES Modules` 即可。
 
 完成上面的配置后，我们可以把TS源代码放在 `src` 目录中，通过执行 `tsc` 命令即可编译输出JS文件到 `dist` 目录。
+
+## 固定运行时和模块约定
+
+记录项目的 Node 版本及包的 type，再选 TypeScript 模块模式并匹配 @types/node。已有脚本使用 CommonJS 时保持 require 与运行环境一致。ESM 项目应核对 import 与文件扩展名。先运行构建产物再验证一个真实命令。旧 supervisor 示例之外，可按当前 Node 文档使用支持的监视功能。

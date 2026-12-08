@@ -55,3 +55,7 @@ debug 构建并启动程序，test 调试测试，exec 调试已有二进制，a
 本笔记涉及 [[计算机/基础/计算机系统/index|计算机系统]] 中的进程、执行栈与调试符号。具体痛点见 [[计算机/编程语言/Go/go断点变量截断|变量截断]]、[[计算机/编程语言/Go/go反向DAP连接|反向 DAP 连接]]和[[计算机/编程语言/Go/go旧配置迁移|旧配置迁移]]。
 
 参考：[Delve CLI](https://github.com/go-delve/delve/blob/master/Documentation/cli/README.md)、[Go 扩展调试文档](https://github.com/golang/vscode-go/blob/master/docs/debugging.md)。
+
+## 从构建结果核对断点所在源文件
+
+先用本地小程序确认断点能命中，再记录它对应的文件、行和实际调试产物。远程或预编译程序应核对构建源码版本、调试符号和路径映射。调试停顿会改变任务时序。需要证明某个性能问题时，应用独立的基准或追踪对照。[Go 扩展调试文档](https://github.com/golang/vscode-go/blob/master/docs/debugging.md)

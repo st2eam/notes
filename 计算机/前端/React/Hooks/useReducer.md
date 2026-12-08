@@ -281,3 +281,7 @@ export default function ComponentA() {
 ### 为什么不使用Redux？
 
 这个问题以前提出过，现在可以明确回答：因为我自己使用 useReducer + useContext 自己可以轻松实现，干嘛还要用Redux。  再见 Redux。
+
+## 按 action 顺序验证新旧状态
+
+给 reducer 一个固定初始值和一组 action，断言每一步输出，并确认未改写前一步状态。dispatch 会排队更新，当前渲染读到的状态仍是快照。将 reducer 与 Context 结合时，观察读取 state 的组件和只发 dispatch 的组件是否确实需要相同的更新范围。

@@ -241,3 +241,7 @@ void LogMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
 //    kmy->ReadLogBinaryFile();
 }
 ```
+
+## 分别验证读失败、编码和原子替换
+
+打开文件后检查返回值及 errorString。文本用明确的编码读写，再用包含中文和换行样例回读对照。需要写完整份配置后替换旧文件时可用 QSaveFile，写后检查流状态和 commit 是否成功。保留原配置并模拟写失败，验证应用仍可读取旧内容。[Qt QSaveFile](https://doc.qt.io/qt-6/qsavefile.html)

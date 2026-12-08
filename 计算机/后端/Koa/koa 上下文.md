@@ -189,3 +189,7 @@ koa 使用 [http-assert](https://github.com/jshttp/http-assert) 来断言。
 - `ctx.remove()`
 - `ctx.lastModified=`
 - `ctx.etag=`
+
+## 跟随单个请求使用上下文
+
+中间件间共享的用户信息可置于这次请求的 ctx.state。应用级配置不应记录请求专属用户状态。正常情况下由 Koa 通过 ctx.status 与 ctx.body 生成响应。直接操作原生响应会改变结束和错误处理的归属，应在确切集成场景中验证。[Koa 官方文档](https://koajs.com/)

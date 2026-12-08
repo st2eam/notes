@@ -39,7 +39,7 @@ tags: []
       <td>
         <p>规定请求</p>
         <ul>
-          <li>method：请求类型 GET 或 POST</li>
+          <li>method：HTTP 方法，例如 GET、POST、PUT</li>
           <li>url：文件位置</li>
           <li>async：true（异步）或 false（同步）</li>
           <li>user：可选的用户名称</li>
@@ -49,11 +49,11 @@ tags: []
     </tr>
     <tr>
       <td><code>send()</code></td>
-      <td>将请求发送到服务器，用于 GET 请求</td>
+      <td>发送不带请求体的请求</td>
     </tr>
     <tr>
       <td><code>send(<i>string</i>)</code></td>
-      <td>将请求发送到服务器，用于 POST 请求</td>
+      <td>发送带请求体的请求，例如字符串表单或 JSON</td>
     </tr>
     <tr>
       <td><code>setRequestHeader()</code></td>
@@ -72,17 +72,11 @@ xhttp.send();
 
 ### GET 还是 POST？
 
-GET 比 POST 更简单更快，可用于大多数情况下。
-
-不过，请在以下情况始终使用 POST：
-
-缓存文件不是选项（更新服务器上的文件或数据库）
-向服务器发送大量数据（POST 无大小限制）
-发送用户输入（可包含未知字符），POST 比 GET 更强大更安全
+读取资源可使用 GET，提交和修改则按接口定义选择 POST、PUT 等方法。URL 查询参数和请求体均需要正确编码，长度均受客户端、中间设备和服务器约束。用 HTTPS 保护传输，服务端按接口校验输入和权限。
 
 #### GET 请求
 
-在上面的例子中，您可能会获得一个缓存的结果。为了避免此情况，请向 URL 添加一个唯一的 ID：
+在上面的例子中，您可能会获得一个缓存的结果。以下旧片段改变了查询地址，通常会另建缓存键。若服务可控，也可以通过 Cache-Control 或条件请求表达重用策略。
 
 ```js
 xhttp.open("GET", "demo_get.asp?t=" + Math.random(), true);
@@ -113,7 +107,7 @@ xhttp.send("fname=Bill&lname=Gates");
 
 ### url - 服务器上的文件
 
-open() 方法的 url 参数，是服务器上文件的地址：
+open() 的 URL 可以指向静态资源、应用路由或生成内容的端点。
 
 ```js
 xhttp.open("GET", "ajax_test.asp", true);
@@ -132,6 +126,8 @@ xhttp.open("GET", "ajax_test.asp", true);
 
 ### 同步请求
 
+下面的同步例程是历史用法。浏览器主线程上的同步请求在等待时会阻塞页面。新代码可使用异步 XMLHttpRequest 或 Fetch，并明确处理成功、失败和取消。
+
 如需执行同步的请求,请把async设置为false.
 
 有时 async = false 用于快速测试。你也会在更老的 JavaScript 代码中看到同步请求。
@@ -145,6 +141,8 @@ document.getElementById("demo").innerHTML = xhttp.responseText;
 ```
 
 ### 拦截请求
+
+此处是旧的全局覆盖记录，修改页面中共享的请求对象会影响同页其他请求。日常验证请求和响应时可使用自己控制的测试端点或测试替身，为可预期的状态、内容类型和超时建立独立用例。
 
 ```js
     const originOpen = XMLHttpRequest.prototype.open;

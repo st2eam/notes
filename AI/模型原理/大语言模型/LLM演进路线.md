@@ -61,3 +61,7 @@ MoE（混合专家）让每个输入只激活部分参数，可能改善特定�
 - [Transformer 原论文](https://arxiv.org/abs/1706.03762)、[BERT 原论文](https://arxiv.org/abs/1810.04805)、[GPT-3 原论文](https://arxiv.org/abs/2005.14165)
 - [InstructGPT 原论文](https://arxiv.org/abs/2203.02155)、[Switch Transformer 原论文](https://arxiv.org/abs/2101.03961)、[DeepSeek-R1 原论文](https://arxiv.org/abs/2501.12948)
 - [Anthropic 构建有效 Agent](https://www.anthropic.com/engineering/building-effective-agents)、[MCP 官方文档](https://modelcontextprotocol.io/)
+
+## 区分研究节点与任务比较
+
+表中年份概括路线阶段，MoE 等思路早在后续开放模型热潮之前已有论文，参考列中的 Switch Transformer 就发表于 2021 年。实际比较两个模型时，可固定样本与验收标准，分别记录检查点、分词规则、推理预算和工具权限。若一方能查询外部文档，任务收益还来自系统接入。

@@ -93,3 +93,7 @@ function testable(target) {
 
 MyTestableClass.isTestable // true
 ```
+
+## 先确认项目的装饰器语义
+
+TypeScript 5.0 加入按新版提案语义检查和输出的方式，本文的 value/context 属于这一写法。开启 `experimentalDecorators` 的旧项目使用早期语义及不同参数形态。新版方式不支持参数装饰器，与旧方案的 `emitDecoratorMetadata` 也不兼容。迁移前记录编译器选项，用一个真实的类或方法确认上下文 kind、初始化顺序与生成产物。[TypeScript 5.0 装饰器](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html#decorators)

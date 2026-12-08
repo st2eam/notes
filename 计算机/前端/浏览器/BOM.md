@@ -168,3 +168,7 @@ function deleteCookie(cookiename){
     document.cookie = cookiename+"=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 }
 ```
+
+## 区分视口、历史记录和 Cookie 作用域
+
+响应式排版应检查视口宽度，screen.width 测量的是屏幕的 CSS 像素口径。调用 pushState 后可对照浏览器返回和前进对 popstate 的影响。Cookie 删除须匹配原路径和域，HttpOnly 无法通过 document.cookie 读取。示例先解码完整 Cookie 再分割，编码值里若含分号会拆错。应先分割，再按约定单独解码值并处理失败。

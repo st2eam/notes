@@ -116,3 +116,7 @@ function App() {
   <Route path=":id" element={<UserProfile />} />
 </Route>
 ```
+
+## 检查嵌套路由显示在哪一层
+
+给父布局保留 Outlet，分别访问父路径的 index 和具体子路径，再测试子路径的相对 Link。未命中分支和 Navigate 的 replace 要单独核对，尤其是重定向后浏览器回退能否得到预期条目。

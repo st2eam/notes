@@ -202,12 +202,16 @@ function Foo() {
 
 `render`函数里面可以编写`JSX`，转化成`createElement`这种形式，用于生成虚拟`DOM`，最终转化成真实`DOM`
 
-在`React` 中，类组件只要执行了 `setState` 方法，就一定会触发 `render` 函数执行，函数组件使用`useState`更改状态不一定导致重新`render`
+在`React` 中，类组件的 `setState` 排队更新，具体是否执行 render 还受批处理、shouldComponentUpdate 等因素影响，函数组件使用`useState`更改状态不一定导致重新`render`
 
 组件的`props` 改变了，不一定触发 `render` 函数的执行，但是如果 `props` 的值来自于父组件或者祖先组件的 `state`
 
 在这种情况下，父组件或者祖先组件的 `state` 发生了改变，就会导致子组件的重新渲染
 
-所以，一旦执行了`setState`就会执行`render`方法，`useState` 会判断当前值有无发生改变确定是否执行`render`方法，一旦父组件发生渲染，子组件也会渲染
+所以这段示例需要按组件类型和更新条件判断 render 是否执行，`useState` 会判断当前值有无发生改变确定是否执行`render`方法，一旦父组件发生渲染，子组件也会渲染
 
 ![img](https://static.vue-js.com/229784b0-ecf5-11eb-ab90-d9ae814b240d.png)
+
+## 把渲染调用与提交分开计数
+
+在 render 函数内打印只能观察 React 尝试计算输出的次数。开发 Strict Mode 也会影响次数。用 Profiler 或可观察的 DOM 改动对照提交，分别测试同值 state、父更新后子 props 不变和实际 DOM 内容变化。

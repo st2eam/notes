@@ -26,12 +26,12 @@ npm install ali-oss --save
 
 ## 使用方式
 
-Node.js SDK支持同步和异步的使用方式。无论同步方式还是异步方式，均使用`new OSS()`创建client。
+这些调用返回 Promise。可用 async/await 写出异步顺序，也可用 then/catch 串联。两种写法都通过 `new OSS()` 建立客户端实例。
 
-- 同步方式：基于`async`和`await`方式，异步编程同步化。
+- async/await 会暂停当前异步函数，等待结果后继续。
 - 异步方式：类似Callback的方式，API接口返回[Promise](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Promise)，使用`.then()`处理返回结果，使用`.catch()`处理错误。
 
-先使用同步方式上传文件，再使用异步方式下载文件的示例代码如下：
+以下用两种方式组织上传完成后的下载操作。
 
 - 同步方式
   
@@ -140,3 +140,7 @@ processImage("image/format,jpg")
 // 图片处理持久化：格式转换，并设置保存图片处理持久化结果的目标bucket。
 processImage("image/format,jpg", "target bucket")
 ```
+
+## 确认上传对象和处理结果
+
+上传前核对地域、Bucket、对象键及本地路径。完成后读回对象元信息或验证内容，并记录请求结果。服务端图片处理另有目标对象键和权限，应把它们与源对象分开核对。认证配置用部署环境提供的凭据注入。[OSS Node.js SDK 入门](https://www.alibabacloud.com/help/en/oss/developer-reference/getting-started-with-oss-sdk-for-node-js)

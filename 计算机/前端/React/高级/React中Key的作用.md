@@ -77,3 +77,7 @@ insertMovie() {
 `react`判断`key`的流程具体如下图：
 
 ![img](https://static.vue-js.com/3b9afe10-dd69-11eb-ab90-d9ae814b240d.png)
+
+## 把有状态行重排并比较两种 key
+
+用稳定记录 id 和数组下标各创建一组列表，在一行输入后把该行换位，观察输入状态随记录还是位置移动。组件读取业务 id 时将其作为普通 prop 另传。确认需要丢弃旧状态时再改变 key。

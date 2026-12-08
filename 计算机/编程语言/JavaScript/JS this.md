@@ -13,17 +13,17 @@ tags:
 ---
 ### 方法中的 this
 
-在对象方法中，this 指的是此方法的“拥有者”。
+在对象方法中，用 `obj.method()` 调用普通函数时，this 取这次调用中的接收者 obj。
 
 ### 单独的 this
 
-在单独使用时，拥有者是全局对象，因此 this 指的是全局对象。
+浏览器传统脚本的顶层 this 是全局 this，ES 模块的顶层 this 是 undefined。
 
 在浏览器窗口中，全局对象是 [object Window]
 
 ### 函数中的 this（默认）
 
-在 JavaScript 函数中，函数的拥有者默认绑定 this。
+普通函数裸调用时，严格函数收到 undefined。非严格普通函数会将这种默认接收者转换为所在 Realm 的全局 this。
 
 ### 函数中的 this（严格模式）
 
@@ -68,3 +68,7 @@ var person2 = {
 }
 person1.fullName.call(person2);  // 会返回 "Bill Gates"
 ```
+
+## 用同一个函数观察三种调用
+
+先调用 `obj.method()`，再取出 `const fn = obj.method` 单独调用，最后执行 `fn.call(obj)`。用严格普通函数可清楚对照第一次和第三次接收 obj、第二次接收 undefined。箭头函数引用定义时可见的外层 this。

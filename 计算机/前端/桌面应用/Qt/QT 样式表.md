@@ -166,3 +166,7 @@ void MainWindow::setQtStyleSheet()
    file.close();
 }
 ```
+
+## 按 Widget 和子控件验证样式
+
+在目标 Qt 版本和平台样式下查看选择器命中的对象名、父子关系及伪状态。对子控件一同核对 subcontrol-origin 和定位，尤其是滚动条或组合框。读取 QSS 文件时可记录设备和路径，区分资源没打开与样式未命中。

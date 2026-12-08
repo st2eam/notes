@@ -155,3 +155,7 @@ class Route extends Component {
 }
 export default Route;
 ```
+
+## 分别观察编程导航与浏览器返回
+
+HashRouter 用哈希片段保存路由，服务器收到的请求通常没有这个片段。History 方案的 pushState 不会立即触发 popstate，编程导航要由路由器通知更新。用站内跳转、后退和深层 URL 刷新验证三条路径，深层刷新还要核对宿主回退设置。

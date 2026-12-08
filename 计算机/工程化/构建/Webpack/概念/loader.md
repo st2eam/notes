@@ -134,3 +134,7 @@ loader 遵循标准 [模块解析](https://webpack.docschina.org/concepts/module
 我们预期 loader 模块导出为一个函数，并且编写为 Node.js 兼容的 JavaScript。通常使用 npm 进行管理 loader，但是也可以将应用程序中的文件作为自定义 loader。按照约定，loader 通常被命名为 `xxx-loader`（例如 `json-loader`）。
 
 更多详细信息，请查看 [编写一个 loader](https://webpack.docschina.org/contribute/writing-a-loader/)。
+
+## 给一次转换列出各环节的结果
+
+从一个 Sass 文件开始，先由 sass-loader 生成 CSS，再由 css-loader 解析导入和资源引用，然后按 style-loader 或提取插件方案进入页面。若工具链中某一环加载缺失，可在构建产物和浏览器实际样式之间逐段核对。单独使用 css-loader 主要处理模块表示。[Webpack Loader API](https://webpack.js.org/api/loaders/)

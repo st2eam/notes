@@ -76,3 +76,7 @@ print(x.inserted_ids)
 ```
 
 `insert_many()` 方法返回 `InsertManyResult` 对象，该对象拥有属性 `inserted_ids`，用于保存被插入文档的 id。
+
+## 批量插入失败后先确认已有行
+
+默认有序插入中，中间发生重复键错误，之前的文档仍可能已经写入。可按预先指定的唯一业务标识或 _id 核对已存在的文档，再处理剩余条目。若通过业务唯一性实现重试，应同时校验已有记录的内容是否符合本次请求。[PyMongo 插入文档](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/crud/insert/)

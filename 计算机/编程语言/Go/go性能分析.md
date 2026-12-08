@@ -42,3 +42,7 @@ trace 用于观察 goroutine、阻塞、调度和垃圾回收事件。短窗口�
 [[计算机/基础/计算机系统/index|计算机系统]]提供 CPU 与内存相关学习入口；本笔记关注 Go 的采样工具。基准见 [[计算机/编程语言/Go/go测试|Go 测试]]，并发热点见 [[计算机/编程语言/Go/go并发|Go 并发]]。
 
 参考：[Go 诊断指南](https://go.dev/doc/diagnostics)、[pprof 包](https://pkg.go.dev/runtime/pprof)、[trace 包](https://pkg.go.dev/runtime/trace)。
+
+## 按目标包分别采集再对照
+
+上方 trace 命令的文件输出应针对一个具体包采集，多包时分别运行并给文件取不同名称。CPU、分配和等待数据应来自相同负载阶段。记录 Go 版本、基准时长、并发度和原始输出。若优化后分配减少但尾延迟变差，应分别核对是否是 GC、锁等待或输入变化。[Go 诊断指南](https://go.dev/doc/diagnostics)

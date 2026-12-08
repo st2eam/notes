@@ -150,3 +150,7 @@ child.class="marked">parentNode.removeChild(child);
 ```js
 parent.replaceChild(para, child);
 ```
+
+## 验证选区更新和节点修改
+
+先通过 querySelectorAll 和 getElementsByClassName 取得结果，再新增匹配节点，比较集合长度是否自动改变。赋值外部数据作为纯文本时使用 textContent，避免把值当成 HTML 解析。需要移除 addEventListener 注册的监听时，保存处理函数并保持匹配的 capture 选项。

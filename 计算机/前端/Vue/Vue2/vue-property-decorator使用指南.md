@@ -321,3 +321,7 @@ export default class YourComponent extends Vue {
 }
 
 ```
+
+## 核对类组件和装饰器的版本组合
+
+复现本文先保存 Vue、vue-class-component、vue-property-decorator 与 TypeScript 的版本及旧装饰器配置。迁移前为 `@PropSync`、`@Model` 记录实际 Prop 和触发事件的名称。为 `@Emit` 的普通返回、无返回和异步返回分别记录参数与触发时点，确认重写后的消费方仍能收到原约定。

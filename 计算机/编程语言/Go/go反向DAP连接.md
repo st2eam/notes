@@ -42,3 +42,7 @@ debugAdapter 选择 dlv-dap；launch 的 mode 常为 debug、test 或 exec，att
 参见 [[计算机/编程语言/Go/go调试|Go 调试]]。待补：原始错误、实际命令、监听 PID、连接方向及复现结果。
 
 参考：[dlv dap 用法](https://github.com/go-delve/delve/blob/master/Documentation/usage/dlv_dap.md)、[Go 扩展反向连接实现](https://github.com/golang/vscode-go/blob/master/extension/src/goDebugFactory.ts)。
+
+## 给同一轮本地测试保留三处时间点
+
+用自己控制的最小 Go 程序核对扩展等待开始、Delve 进程启动和调试握手发生的时间。如果进程先退出，优先读取启动错误。如果握手已建立而断点不命中，转查启动目标和源码映射。还原原事故需要对应版本与脱敏日志，目前只能验证上述分支条件。

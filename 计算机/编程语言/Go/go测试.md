@@ -63,3 +63,7 @@ func BenchmarkAdd(b *testing.B) {
 [[计算机/工程化/测试与持续集成/测试与CI|测试与 CI]]强调单元、集成和端到端验证层次；Go 测试是落实这些检查的工具。热点诊断见 [[计算机/编程语言/Go/go性能分析|性能分析]]。
 
 参考：[testing 包](https://pkg.go.dev/testing)。
+
+## 用正反两个输入检查用例有效性
+
+先验证预期结果正确，再临时用一个错误预期确认测试确实会失败。涉及异步退出时应有有限等待并检查资源状态。基准把准备数据和实际测量区间分开，让计算输出被观察到，再同机重复比较。race 检测只覆盖实际跑过的路径。[Go Race Detector](https://go.dev/doc/articles/race_detector)

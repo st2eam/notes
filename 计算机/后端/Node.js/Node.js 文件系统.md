@@ -502,3 +502,7 @@ fs.rmdir(path, callback)
 | 68  | **fs.createReadStream(path[, options])**<br>返回ReadStream 对象。                                                                                 |
 | 69  | **fs.createWriteStream(path[, options])**<br>返回 WriteStream 对象。                                                                              |
 | 70  | **fs.symlink(srcpath, dstpath[, type], callback)**<br>异步 symlink().回调函数没有参数，但可能抛出异常。                                                         |
+
+## 核对资源何时真正释放
+
+读写文件的描述符打开后，要在成功和错误两条路径都释放。读取固定长度时应检查 bytesRead，必要时继续读。存在性检查无法保证后面的写入仍是同一状态，按业务需要用独占创建、处理失败或原子替换。旧递归 rmdir 示例的选项和行为需核对所用 Node 版本。

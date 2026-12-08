@@ -21,3 +21,7 @@ relations: []
 
 - [[计算机/数据/MongoDB/MongoDB|MongoDB]]
 - [[计算机/数据/MongoDB/NoSQL|NoSQL 是什么？]]
+
+## 按数据生命周期阅读
+
+先对照 [[计算机/数据/MongoDB/NoSQL]] 和 [[计算机/数据/MongoDB/MongoDB]]，明确用文档保存哪些内容、会怎样查找，再读 [[计算机/数据/MongoDB/PyMongo/index]]。驱动连接与首次写入分别验证，更新和删除后再通过查询核对实际结果。

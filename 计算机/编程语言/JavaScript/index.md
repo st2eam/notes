@@ -44,3 +44,7 @@ relations: []
 - [[计算机/编程语言/JavaScript/JS 正则表达式|JS 正则表达式]]
 - [[计算机/编程语言/JavaScript/JS 类和对象|JS 类和对象]]
 - [[计算机/编程语言/JavaScript/JS 类型|JS 类型]]
+
+## 按当前问题选择入口
+
+有接收者问题时先看 [[计算机/编程语言/JavaScript/JS this]] 与 [[计算机/编程语言/JavaScript/JS 原型链]]，再检查实际调用表达式。整理数据时可对照 [[计算机/编程语言/JavaScript/JS 数组]] 和 [[计算机/编程语言/JavaScript/JS Map]]。跨文件加载与执行顺序可继续读 [[计算机/编程语言/JavaScript/JS Modules]]、[[计算机/编程语言/JavaScript/JS 异步编程]]。

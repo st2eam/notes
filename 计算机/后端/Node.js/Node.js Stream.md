@@ -195,3 +195,7 @@ fs.createReadStream('input.txt.gz')
 
 console.log("文件解压完成。");
 ```
+
+## 检查写入速率跟不上读入时的状态
+
+使用 Writable.write 时若返回 false，应让上游等待 drain 或使用提供背压协调的组合接口。多段流可以用 pipeline 统一观察最终结果和错误。验收可用较小的本地写缓冲区比较输出字节和错误回调，遇到写失败时清理对应的临时产物。[Node.js Stream 文档](https://nodejs.org/api/stream.html)

@@ -22,3 +22,7 @@ tags:
 ## 示例
 
 服务器持续积累 CLOSE-WAIT，应检查应用为何没有结束本地连接，而不能直接归因于对方未发送 FIN。
+
+## 用状态定位等待的是谁
+
+通常主动关闭一方在发送 FIN 后进入 FIN-WAIT-1，FIN 被确认而对端还未关闭时进入 FIN-WAIT-2。先收到 FIN 的一方进入 CLOSE-WAIT，等本地应用关闭自己的发送方向后进入 LAST-ACK。排查时把 FIN、对应 ACK 和应用本地关闭的时间对齐。若双方都已主动关闭，还可能经过 CLOSING。[RFC 9293](https://www.rfc-editor.org/rfc/rfc9293)

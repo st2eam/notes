@@ -784,3 +784,7 @@ Hook 由不同的来源的多个想法构成：
 * Multicore OCaml 提到的 [Algebraic effects](https://github.com/ocamllabs/ocaml-effects-tutorial#2-effectful-computations-in-a-pure-setting)。
 
 [Sebastian Markbåge](https://github.com/sebmarkbage) 想到了 Hook 最初的设计，后来经过 [Andrew Clark](https://github.com/acdlite)，[Sophie Alpert](https://github.com/sophiebits)，[Dominic Gannaway](https://github.com/trueadm)，和 React 团队的其它成员的提炼。
+
+## 按触发时刻追踪状态快照
+
+问题复现要记录 React 版本、根节点入口、开发或生产构建以及 Strict Mode 开关。对定时器里读到旧状态的问题，检查回调捕获的是哪次 render。依前值计算可使用函数更新器。再确认订阅或定时器在依赖变化与卸载的时候被收回。

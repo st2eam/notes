@@ -297,3 +297,7 @@ ctx.response.etag = crypto.createHash('md5').update(ctx.body).digest('hex');
 ### response.flushHeaders()
 
 刷新任何设置的响应头，并开始响应体。
+
+## 对照三类响应的状态和消息体
+
+分别测试实有数据的 JSON 响应、预期无体的 204、流开始后发生异常的响应。Koa 可能依 body 决定默认状态，明确业务期望时应设置相应状态并核对输出。首部发出后，对异常的处理需考虑连接终止和日志，不能假定可以再改回一个完整 JSON 错误体。[Koa 官方文档](https://koajs.com/)

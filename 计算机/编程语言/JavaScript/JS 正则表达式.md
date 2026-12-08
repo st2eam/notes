@@ -94,3 +94,7 @@ patt.test("The best things in life are free!");
 ```js
 /e/.exec("The best things in life are free!");
 ```
+
+## 用同一实例重复搜索
+
+`const re = /a/g` 后连续两次执行 `re.test("a")`，依次得到 true、false。带 g 或 y 的 test 和 exec 会利用并更新 lastIndex。独立验证多个输入时可用不带这些标记的表达式，确需重复使用时先重置起点。

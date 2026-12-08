@@ -281,3 +281,7 @@ obj.moveBy(5, 5);
 ## 总结
 
 如果有写的不对或不严谨的地方，欢迎大家能提出宝贵的意见，十分感谢。
+
+## 从最后的重载签名提取
+
+提取有重载的函数时，`Parameters` 和 `ReturnType` 使用最后的函数签名，无法把每一组重载参数与返回值自动配对。对 `async function load(): Promise<string>`，`ReturnType<typeof load>` 是 `Promise<string>`。如需最终解析类型则可用 `Awaited<ReturnType<typeof load>>`。[官方工具类型](https://www.typescriptlang.org/docs/handbook/utility-types.html)

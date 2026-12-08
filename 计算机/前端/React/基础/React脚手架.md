@@ -183,3 +183,7 @@ setupTests.js  ---- 组件单元测试的文件(需要jest-dom库的支持)
       3. 保存在哪个组件
 
    2. 交互(从绑定事件监听开始)
+
+## 按旧项目的实际入口评估迁移
+
+React 团队于 2025 年宣布弃用 Create React App 用作新建项目方案。维护既有 CRA 工程时，先盘点环境变量命名、代理、静态路径与测试命令。切换工具后用同一组页面和 API 验证开发与生产行为，并查看是否需要框架提供的路由或服务端能力。[React 官方 CRA 公告](https://react.dev/blog/2025/02/14/sunsetting-create-react-app)

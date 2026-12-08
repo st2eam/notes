@@ -61,11 +61,11 @@ class Word2Vec(utils.SaveLoad):
 - `callbacks`：要在训练期间执行的回调函数列表。
 - `comment`: 一个要添加到模型中的注释。 
 - `max_final_vocab`: 最终词汇表的最大大小。如果设置为None，则将使用整个词汇表。 
-- `shrink_windows`: 如果shrink_windows=True，则对于靠近句子开头和结尾的单词，窗口大小将被缩小。
+- `shrink_windows`: 为 True 时，每个目标词实际采用的上下文半径从 1 到 window 中随机抽取，句子边界还会限制可用单词。
 
 ## 训练模型
 
-在训练模型之前，要对收集的预料进行分词处理，同时也要进行停用词的处理。在对数据进行预处理之后就可以训练我们的词向量了。训练的方式，从代码实现角度看，有两种，如下：
+在训练模型之前，需要把语料切成词序列。是否删除停用词视任务而定，否定词等小词可能是下游任务的有效信号。在对数据进行预处理之后就可以训练我们的词向量了。训练的方式，从代码实现角度看，有两种，如下：
 
 ```python
 from gensim.models import KeyedVectors,word2vec,Word2Vec
@@ -145,7 +145,7 @@ if __name__ == '__main__':
     model2.wv.save_word2vec_format('word2vec.bin')
 ```
 
-注意使用的API不同，一个是`model.save()` 一个是 `model.wv.save_word2vec_format()`。结果如图：`.vector`和`.bin文件`直接可以用txt打开可视，它们的内存占用要少一些，加载的时间要多一点。
+注意使用的API不同，一个是`model.save()` 一个是 `model.wv.save_word2vec_format()`。格式由 `binary` 参数决定。上述两次调用都采用默认文本格式，即使其中一个文件名以 `.bin` 结尾。需要二进制时显式传 `binary=True`，加载时同样指定。
 
 模型加载，对比如下：
 
@@ -173,11 +173,11 @@ if __name__ == '__main__':
     .vector load time 0.0243
 ```
 
-这两种方式的加载在获取词向量的时候应该是差别不大，区别就是.model可以继续训练，.vector的文件不能继续训练。加载速度也可以见，前者比后者快很多。前者时间为0.0020秒后者0.03秒，相差十多倍。
+这两种方式的加载在获取词向量的时候应该是差别不大，区别就是.model可以继续训练，.vector的文件不能继续训练。上面的单次计时受语料、磁盘缓存和序列化方式影响，适合当作当次记录。完整模型和只含向量的格式可分别在目标条件下测量。
 
 ## 模型的增量训练
 
-模型训练以后，模型中用到的词已经确定下来了，一般都会存在这样的场景，模型训练以后，会有新的语料，也就存在新词，这个时候新词用word2vec就得不到词向量，会报ovo(貌似这样的，反正就是out vacbuary)的错误。那么就需要重新训练模型，gensim就提供了一个很好的机制，就是增量训练，新词不用和旧词全部一起训练。
+模型训练以后，模型中用到的词已经确定下来了，一般都会存在这样的场景，模型训练以后，会有新的语料，也就存在新词，这个时候新词用word2vec就得不到词向量，属于词表外（out of vocabulary，OOV），直接索引通常会抛出 `KeyError`。那么就需要重新训练模型，gensim就提供了一个很好的机制，就是增量训练，新词不用和旧词全部一起训练。
 
 ```python
     model = Word2Vec.load('word2vec.model')
@@ -214,6 +214,8 @@ Word2Vec<vocab=274, vector_size=256, alpha=0.025>
 
 ## 模型常用API
 
+Gensim 4 中用 `model.wv[word]` 读向量，先用 `word in model.wv` 检查词表。文档级别示例中的 `init_sims` 属于旧版接口。用当前的 `n_similarity` 和 `wmdistance` 时，可直接从加载的 `KeyedVectors` 调用。两组词如果过滤后为空，应按应用约定标记不可比较。
+
 现在要获取词向量，直接使用
 
 ```python
@@ -247,7 +249,7 @@ model.wv.most_similar(positive=None, negative=None, topn=10, restrict_vocab=None
 
 ## 文本相似度计算——文档级别
 
-文本相似度的计算可以分为词、句子、段落和全文这几个层次，全文级别的也就是文档级别的。文档级别的相似任务，作为一个新入坑的小白，很容易就想到这样一条思路：对文档提取关键词，然后计算关键词之间的词移距离。这里面涉及到分词、关键词提取、关键词个数的选择等技术细节，最后还涉及到词移距离的计算，关键词的权重(重要程度)是否带入计算中。这里不考虑很多技术细节，仅仅把提取好的关键词做一个词移距离计算，展示一下`gensim.model.word2vecmodelAPI`的使用。
+文本相似度的计算可以分为词、句子、段落和全文这几个层次，全文级别的也就是文档级别的。文档级别的相似任务，作为一个新入坑的小白，很容易就想到这样一条思路：对文档提取关键词，然后计算关键词之间的词移距离。这里面涉及到分词、关键词提取、关键词个数的选择等技术细节，最后还涉及到词移距离的计算，关键词的权重(重要程度)是否带入计算中。下方对同一组词演示两项指标。n_similarity 比较两个词向量集合的均值方向，wmdistance 衡量一组词的分布移动到另一组所需的距离。它们的数值范围和优劣方向需要各自解释。[Gensim KeyedVectors 文档](https://radimrehurek.com/gensim/models/keyedvectors.html)
 
 ```python
 model.wv.n_similarity(ws1,ws2)

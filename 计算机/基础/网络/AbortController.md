@@ -64,3 +64,7 @@ function fetchVideo() {
     });
 }
 ```
+
+## 把一次下载和下一次下载分开
+
+每次点击启动独立下载时创建新的控制器。上例若复用已取消的控制器，再次 fetch 也会遇到已取消状态。fetch 的 Promise 完成通常表示已经获得 Response，可以使用 `await response.blob()` 等待响应体。取消可能使正在读取响应体的操作失败，但服务端已收到或执行的工作需要用其自己的状态检查。[MDN AbortController.abort](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort) · [MDN Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)

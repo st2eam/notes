@@ -28,3 +28,7 @@ relations: []
 - [[计算机/后端/Node.js/Node.js 回调函数|Node.js 回调函数]]
 - [[计算机/后端/Node.js/Node.js 文件系统|Node.js 文件系统]]
 - [[计算机/后端/Node.js/Node.js|Node.js基础]]
+
+## 从数据到服务
+
+先读 [[计算机/后端/Node.js/Node.js 回调函数]] 和 [[计算机/后端/Node.js/Node.js 事件循环]]，再用 Buffer、Path 和文件系统笔记处理数据。写入或下载大量数据时阅读 Stream 的背压和完成条件。的确收到了 HTTP 响应后，仍需确认状态和正文。

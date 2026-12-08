@@ -309,3 +309,7 @@ $ git stash pop
 # 生成一个可供发布的压缩包
 $ git archive
 ```
+
+## 先看状态，再确定撤销的目标
+
+可先用 git status --short、git diff 和 git diff --cached 查看工作区与暂存区。fetch 更新远端跟踪引用，是否整合到当前分支再判断；本仓按规定仅在满足条件时快进同步。撤销公开提交通常用 revert 追加纠正记录。只想改工作区或暂存区时，应确认 restore 指向哪一层；移动分支的 reset 及强推需要确认影响范围。[Git pull](https://git-scm.com/docs/git-pull) · [Git restore](https://git-scm.com/docs/git-restore) · [Git revert](https://git-scm.com/docs/git-revert)

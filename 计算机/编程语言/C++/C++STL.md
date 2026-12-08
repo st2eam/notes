@@ -423,3 +423,7 @@ inline wchar_t *copy(wchar_t *first, wchar_t *last, wchar_t *result){
 ## [参考STL源码](https://github.com/zouxiaohang/TinySTL.git)
 
 这是一个简易版的STL实现，适用于初学者研究STL的设计思想。
+
+## 先查算法需要哪一种迭代能力
+
+std::sort 需要随机访问迭代器，链表可用 list::sort。对 vector 保存迭代器以后若发生重新分配，原有迭代器、指针和引用全部失效。擦除时也应返回新的位置，按容器规则推进。对只访问的算法和改变容器的算法分别测试，避免把两个容器的规则混用。

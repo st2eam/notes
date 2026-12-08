@@ -68,3 +68,7 @@ export default class Test extends React.Component {
 ```ts
 <button onClick={() => store.setUsername("Test")}>change</button>
 ```
+
+## 验证哪个组件订阅了值
+
+将可观察状态给 observer 组件，在渲染阶段读取一个字段。分别在 action 内改这个字段和一个组件没读取的字段，比较更新。若父级提前把值解构成原始值再传递，记录到底由哪个组件观察了原对象，以及父级是否会再次渲染。

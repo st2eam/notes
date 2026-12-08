@@ -184,3 +184,7 @@ async function deleteFile () {
 
 deleteFile();
 ```
+
+## 用唯一对象键核对一次上传和读取
+
+选无业务数据的测试 Bucket 或专用前缀，上传前确认同名对象的处理规则。列举文件时需判断返回是否还有下一页，按接口的后续标记继续。下载后比对内容或预期校验信息。示例的删除操作应限于明确的测试对象，启用版本化时还要检查删除标记和旧版本状态。[OSS SDK 快速入门](https://www.alibabacloud.com/help/en/oss/user-guide/oss-sdk-quick-start)

@@ -40,3 +40,7 @@ x = mycol.update_many({"address": {"$regex": "^S"}},
 
 print(x.modified_count, "documents updated.")
 ```
+
+## 区分命中目标和确实改变
+
+若目标已经是新地址，matched_count 可能为 1，而 modified_count 为 0。要只改特定用户，可将稳定标识加入过滤器。普通更新找不到目标通常返回 0；启用 upsert 才会按相应规则插入新文档，复核时可检查 upserted_id。[PyMongo 更新文档](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/crud/update/)

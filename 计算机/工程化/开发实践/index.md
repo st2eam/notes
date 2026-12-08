@@ -21,3 +21,7 @@ relations: []
 
 - [[AI/应用与评测/智能体/agentic-engineering-patterns|Agentic 工程模式实践指南]] · 交叉分类
 - [[计算机/工程化/开发实践/Markdown|Markdown]]
+
+## 写下能够重新核对的资料
+
+把输入、处理步骤、结果与证据放在容易重现的位置。使用 [[计算机/工程化/开发实践/Markdown]] 时保留原文链接和关键命令的版本，使用 [[AI/应用与评测/智能体/agentic-engineering-patterns]] 时明确任务的验证命令与变更范围。

@@ -52,3 +52,7 @@ func counter() func() int {
 同一实例共享 n，并发调用需要同步。defer 不会自动等待 goroutine；任务退出见 [[计算机/编程语言/Go/go上下文控制|上下文控制]]。
 
 参考：[Go Tour：闭包](https://go.dev/tour/moretypes/25)、[defer、panic 与 recover](https://go.dev/blog/defer-panic-and-recover)。
+
+## 逐步复算 defer 的求值与执行
+
+show 执行时第一条 defer 先保存参数值 1。第二条 defer 的闭包在函数退出时读 n，此时 n 为 2。按后进先出，先输出 2 再输出 1。处理写文件的函数若还依赖关闭时刷新，不能直接忽略关闭错误，应根据调用契约交代是否返回。

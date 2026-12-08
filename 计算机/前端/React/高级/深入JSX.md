@@ -285,3 +285,7 @@ function ListOfTenThings() {
 ```
 
 或使用 `toString()`
+
+## 用五种子元素验证实际输出
+
+对照 null、false、0、字符串及函数作为 children 时的渲染路径。数字 0 是可显示内容，`count && <List />` 在 count 为 0 时可能呈现 0。旧的 createElement 解释可作为经典转换理解；现代构建的自动 JSX 转换会使用相应的 JSX 运行时。

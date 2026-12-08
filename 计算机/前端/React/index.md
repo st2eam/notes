@@ -66,3 +66,7 @@ relations: []
 - [[计算机/前端/React/高级/深入JSX|深入 JSX]]
 - [[计算机/前端/React/高级/类型检查|类型检查]]
 - [[计算机/前端/React/高级/高阶组件|高阶组件]]
+
+## 先确认项目依赖和路由方式
+
+组件与渲染从 [[计算机/前端/React/基础/React基础]]、[[计算机/前端/React/基础/React render]] 入手，副作用与外部系统同步看 [[计算机/前端/React/Hooks/useEffect]]。应用导航先核对 React Router 主版本，或识别 [[计算机/前端/React/Next.js/Next.js]] 所用路由目录。

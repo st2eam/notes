@@ -370,3 +370,7 @@ type IdOrName = User['id' | 'name']; // string | number
 ## 总结
 
 如果有写的不对或不严谨的地方，欢迎大家能提出宝贵的意见，十分感谢。
+
+## 用一个联合类型检验分发
+
+`type Each<T> = T extends string ? T[] : never` 应用于 `"x" | 1` 得到 `"x"[]`。若条件改成 `[T] extends [string]`，判断针对整个联合类型，结果是 never。显式类型谓词也需要验证实现，小心对象缺字段时仍让控制流缩窄到错误类型。[官方条件类型](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html)

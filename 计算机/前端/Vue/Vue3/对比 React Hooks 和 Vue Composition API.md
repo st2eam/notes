@@ -171,3 +171,7 @@ React Hooks 在组件每次更新时都会重新调用。这就产生了一些�
 [GitHub - reactjs/react-basic：A description of the conceptual model of React without implementation burden.](https://github.com/reactjs/react-basic)
 
 [对比 Vue Composition API 和 React Hooks - 知乎 (zhihu.com)](https://zhuanlan.zhihu.com/p/139548169)
+
+## 让两个示例满足同一个清理契约
+
+React 函数组件会为后续渲染重新执行函数，内联闭包读取各次渲染的快照。Vue 的 setup 通常每个组件实例执行一次，ref/reactive 的读取可被跟踪。用同一订阅或请求示例比较依赖变化、卸载和过期结果，分别按框架实现清理，再检查最终界面和副作用次数。

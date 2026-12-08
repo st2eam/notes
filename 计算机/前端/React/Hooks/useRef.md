@@ -102,3 +102,7 @@ export default function MyButton() {
 1. `useRef`可以用来定义变量，这些变量更改之后不会引起页面重新渲染，比如分页获取数据时，存储页码。
 2. `useRef`也可以用来区分初始渲染还是更新
 3. 在DOM节点上定义ref属性，通过`.current`就可以获取到该DOM元素
+
+## 分别测试 ref 和 state 的视图影响
+
+让计时器句柄放在 ref 中，修改 current 时检查界面没有依靠它重新渲染。DOM ref 在元素提交后才可使用，移除时会被清理。需要在渲染中展示的数据用 state。普通读写 current 适合在事件处理器或 effect 中执行。
