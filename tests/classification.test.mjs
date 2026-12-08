@@ -27,6 +27,8 @@ const manifest = JSON.parse(
 );
 const vault = readVault(process.cwd());
 const md = new MarkdownIt({ html: true });
+// Snapshot immediately before the classification migration.
+const classificationBaseline = "de2f0489bc7cfbccca201cf48c9c3c2193c0bdb8";
 test("retained original notes preserve headings, demos and code after requested removals", () => {
   assert.equal(manifest.records.length, 360);
   assert.equal(new Set(manifest.records.map((r) => r.newPath)).size, 360);
@@ -36,7 +38,7 @@ test("retained original notes preserve headings, demos and code after requested 
       assert.ok(!fs.existsSync(r.newPath));
       continue;
     }
-    const raw = execFileSync("git", ["show", "d34f2dc:" + r.oldPath], {
+    const raw = execFileSync("git", ["show", `${classificationBaseline}:${r.oldPath}`], {
       encoding: "utf8",
     });
     const retainedPath = fs.existsSync(r.newPath) ? r.newPath : ".vitepress/archive/history-events/" + r.newPath;
