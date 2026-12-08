@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 
-defineProps<{ src: string; title: string }>()
+const props = defineProps<{ src: string; title: string; workspace?: boolean }>()
+const connectWorkspace = inject<(doc: Document) => () => void>('vault-note-embed')
 
 const frame = ref<HTMLIFrameElement>()
+const ready = ref(false)
 let disconnect = () => {}
 
 function connect() {
@@ -12,8 +14,10 @@ function connect() {
   const element = frame.value
   const doc = element?.contentDocument
   const content = doc?.getElementById('root')
+  ready.value = Boolean(content)
   if (!element || !doc || !content) return
 
+  const disconnectWorkspace = props.workspace ? connectWorkspace?.(doc) : undefined
   let active = true
   let pending = 0
   doc.documentElement.classList.add('notes-embed')
@@ -62,6 +66,7 @@ function connect() {
 
   disconnect = () => {
     active = false
+    disconnectWorkspace?.()
     cancelAnimationFrame(pending)
     sizeObserver.disconnect()
     themeObserver.disconnect()
@@ -77,12 +82,15 @@ onBeforeUnmount(() => disconnect())
 
 <template>
   <iframe
+    v-show="!$slots.default || ready"
     ref="frame"
     :src="withBase(src)"
     :title="title"
+    :data-vault-note-embed="workspace && ready ? '' : undefined"
     class="note-embed"
     @load="connect"
   ></iframe>
+  <div v-if="$slots.default" v-show="!ready"><slot /></div>
 </template>
 
 <style scoped>
@@ -94,5 +102,8 @@ onBeforeUnmount(() => disconnect())
   border: 0;
   background: transparent;
   color-scheme: normal;
+}
+.note-embed[data-vault-note-embed] {
+  margin: 0;
 }
 </style>

@@ -514,7 +514,7 @@ function syncRoute() {
   nextTick(() => {
     if (revision !== routeRevision || canvasActive.value) return;
     const anchor = decode(window.location.hash.slice(1));
-    if (anchor) document.getElementById(anchor)?.scrollIntoView();
+    if (anchor) noteHeading(anchor)?.scrollIntoView();
     else if (article.value) article.value.scrollTop = scrolls.get(t.key) || 0;
   });
   save();
@@ -541,7 +541,7 @@ async function openNote(
     ...tab,
     href: options.href || (anchor ? tab.href + "#" + encodeURIComponent(anchor) : tab.href),
   });
-  if (anchor) document.getElementById(decode(anchor))?.scrollIntoView();
+  if (anchor) noteHeading(decode(anchor))?.scrollIntoView();
   dismissDrawers();
 }
 function dismissDrawers() {
@@ -641,7 +641,7 @@ async function openSearchResult(result: typeof searchRows.value[number], event: 
   if (bodyTerm && current.value?.id === result.note.id && query.value === queryAtOpen) {
     await nextTick();
     applyBodyHighlight();
-    const hit = [...(article.value?.querySelectorAll<HTMLElement>("mark.search-hit") || [])]
+    const hit = [...((noteEmbedRoot() || article.value)?.querySelectorAll<HTMLElement>("mark.search-hit") || [])]
       .find((mark) => mark.textContent?.toLowerCase() === bodyTerm && mark.getClientRects().length > 0);
     if (hit) hit.scrollIntoView({ block: "center" });
     else if (article.value) article.value.scrollTop = 0;
@@ -830,9 +830,7 @@ function contentClick(e: MouseEvent) {
     !e.ctrlKey &&
     !e.metaKey
   ) {
-    document
-      .getElementById(decode(hit.url.hash.slice(1)))
-      ?.scrollIntoView({ behavior: "smooth" });
+    noteHeading(decode(hit.url.hash.slice(1)))?.scrollIntoView({ behavior: "smooth" });
     history.replaceState(
       history.state,
       "",
@@ -856,7 +854,7 @@ function hover(e: MouseEvent | FocusEvent) {
   clearTimeout(previewTimer);
   const hit = anchorNote(e.target);
   if (!hit?.note || hit.note.id === current.value?.id) return;
-  const rect = hit.anchor.getBoundingClientRect();
+  const rect = viewportRect(hit.anchor);
   previewTimer = setTimeout(() => {
     const pending = {
       note: hit.note!,
@@ -873,6 +871,27 @@ function leave() {
   clearTimeout(previewTimer);
   preview.value = null;
 }
+// Same-origin note embeds use the same link navigation and keyboard shortcuts.
+provide("vault-note-embed", (doc: Document) => {
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  doc.addEventListener("click", contentClick, options);
+  doc.addEventListener("keydown", shortcut, options);
+  doc.addEventListener("mouseover", hover, options);
+  doc.addEventListener("mouseout", leave, options);
+  doc.addEventListener("focusin", hover, options);
+  doc.addEventListener("focusout", leave, options);
+  void nextTick(() => {
+    const anchor = decode(window.location.hash.slice(1));
+    if (anchor) doc.getElementById(anchor)?.scrollIntoView();
+    applyBodyHighlight();
+    trackOutline();
+  });
+  return () => {
+    controller.abort();
+    leave();
+  };
+});
 async function openRelation(link: VaultLink, incoming = false, e?: MouseEvent) {
   const n = notes.find((n) => n.id === (incoming ? link.source : link.target));
   if (n) openNote(n, e, incoming ? "" : link.anchor);
@@ -887,6 +906,19 @@ function relationTitle(link: VaultLink, incoming = false) {
     link.reference
   );
 }
+function noteEmbedRoot() {
+  return article.value?.querySelector<HTMLIFrameElement>("iframe[data-vault-note-embed]")
+    ?.contentDocument?.getElementById("root");
+}
+function noteHeading(id: string) {
+  const embedded = noteEmbedRoot();
+  return (embedded?.ownerDocument || document).getElementById(id);
+}
+function viewportRect(element: HTMLElement) {
+  const rect = element.getBoundingClientRect();
+  const frame = element.ownerDocument.defaultView?.frameElement?.getBoundingClientRect();
+  return frame ? { left: rect.left + frame.left, top: rect.top + frame.top, bottom: rect.bottom + frame.top } : rect;
+}
 function trackOutline() {
   if (outlineFrame || canvasActive.value || !article.value) return;
   outlineFrame = requestAnimationFrame(() => {
@@ -894,8 +926,8 @@ function trackOutline() {
     const top = article.value?.getBoundingClientRect().top || 0;
     let selected = "";
     for (const heading of outlineHeadings.value) {
-      const element = document.getElementById(heading.id);
-      if (!element || element.getBoundingClientRect().top > top + 80) break;
+      const element = noteHeading(heading.id);
+      if (!element || viewportRect(element).top > top + 80) break;
       selected = heading.id;
     }
     activeHeading.value = selected;
@@ -905,7 +937,7 @@ async function jumpHeading(id: string) {
   activeHeading.value = id;
   if (!embedDesktop.value && (isEmbedded.value || drawerViewport())) rightOpen.value = false;
   await nextTick();
-  const heading = document.getElementById(id);
+  const heading = noteHeading(id);
   if (!heading) return;
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
@@ -1010,13 +1042,13 @@ function highlightMatches(text: string, terms: string[]): DocumentFragment | nul
   return frag;
 }
 function applyBodyHighlight() {
-  const root = article.value;
+  const root = noteEmbedRoot() || article.value;
   if (!root) return;
   clearBodyHighlight(root);
   const terms = dedupeTerms();
   if (!terms.length) return;
   const lower = terms.map((t) => t.toLowerCase());
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const value = node.nodeValue || "";
       if (!value.trim()) return NodeFilter.FILTER_REJECT;

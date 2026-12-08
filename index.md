@@ -28,6 +28,12 @@ classificationStatus: confirmed
 relations: []
 tags: []
 ---
+<script setup>
+import NoteEmbed from "./.vitepress/theme/components/NoteEmbed.vue"
+</script>
+
+<NoteEmbed src="/embeds/notes-home/index.html" title="stream's Notes 知识库首页" workspace>
+
 # stream's Notes
 
 这是我的网页知识库。选择左侧笔记开始阅读，或打开[全局图谱](/?view=graph)探索笔记之间的链接。
@@ -54,3 +60,5 @@ tags: []
 - **链接探索**：悬停预览，点击打开，Ctrl / ⌘ 点击在新标签页打开。
 
 笔记在本地维护，通过 Git 发布。标签页与阅读设置保存在此浏览器。
+
+</NoteEmbed>

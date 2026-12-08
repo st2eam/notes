@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识库首页 · stream's Notes</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fff, #1e1e1e);
+      --ink: light-dark(#222, #dadada);
+      --line: light-dark(#dedbe4, #363636);
+      --accent: light-dark(#6844d4, #a88bfa);
+      --secondary: color-mix(in srgb, var(--ink) 75%, var(--bg));
+      color: var(--ink);
+      font-family: var(--embed-font, system-ui, sans-serif);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); line-height: 1.65; }
+    #root { max-inline-size: 48rem; margin-inline: auto; }
+    html:not(.notes-embed) #root { padding: 2rem 1.25rem; }
+    ::selection { background: color-mix(in srgb, var(--accent) 23%, var(--bg)); color: var(--ink); }
+    .intro { padding-block-end: 2rem; }
+    h1, h2, p, ul, dl, dd { margin: 0; }
+    h1 {
+      font-size: clamp(2rem, 1.35rem + 3.8vw, 4rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+    h2 { margin-block-end: 0.75rem; font-size: 1.125rem; line-height: 1.35; }
+    .intro p { margin-block: 0.875rem 1rem; color: var(--secondary); }
+    a { color: inherit; text-underline-offset: 0.2em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .graph {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-block-size: 2.75rem;
+      padding-inline: 0.875rem;
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+      border-radius: 0.375rem;
+      background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 650;
+    }
+    .graph:hover { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+    .arrow {
+      inline-size: 1rem;
+      aspect-ratio: 1;
+      background: currentColor;
+      color: var(--accent);
+      clip-path: polygon(20% 45%, 67% 45%, 48% 26%, 55% 19%, 85% 50%, 55% 81%, 48% 74%, 67% 55%, 20% 55%);
+    }
+
+    .modules {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 clamp(0.75rem, 4vw, 2rem);
+      padding: 0;
+      border-block-end: 1px solid var(--line);
+    }
+    .modules li { border-block-start: 1px solid var(--line); }
+    .modules a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-block-size: 2.75rem;
+      padding: 0.375rem 0.25rem;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .modules a::after {
+      content: "";
+      flex: 0 0 1rem;
+      aspect-ratio: 1;
+      background: var(--secondary);
+      clip-path: polygon(35% 23%, 42% 16%, 76% 50%, 42% 84%, 35% 77%, 62% 50%);
+    }
+    .modules a:hover { background: color-mix(in srgb, var(--accent) 7%, var(--bg)); }
+    .guide { margin-block-start: 2rem; }
+    .guide dl > div {
+      display: grid;
+      grid-template-columns: 6em minmax(0, 1fr);
+      gap: 0 0.5rem;
+      padding-block: 0.5rem;
+      border-block-start: 1px solid var(--line);
+      font-size: 0.875rem;
+    }
+    dt { font-weight: 650; }
+    dd, footer { color: var(--secondary); }
+    kbd {
+      display: inline-block;
+      padding-inline: 0.25rem;
+      border: 1px solid var(--line);
+      border-radius: 0.25rem;
+      font: inherit;
+      white-space: nowrap;
+    }
+    footer { margin-block-start: 1.5rem; font-size: 0.8125rem; }
+    mark.search-hit { color: #3a2a00; background: #ffe27a; }
+    @media (max-width: 20rem) {
+      .guide dl > div { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 15rem) {
+      .modules { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main id="root">
+    <header class="intro">
+      <h1 id="stream-s-notes" lang="en">stream's Notes</h1>
+      <p>这是我的网页知识库。按主题开始阅读，或用图谱探索笔记之间的链接。</p>
+      <a class="graph" href="../../?view=graph" target="_parent">全局图谱<span class="arrow" aria-hidden="true"></span></a>
+    </header>
+    <nav aria-labelledby="知识模块">
+      <h2 id="知识模块">知识模块</h2>
+      <ul class="modules" role="list">
+        <li><a href="../../计算机/" target="_parent">计算机</a></li>
+        <li><a href="../../AI/" target="_parent">AI</a></li>
+        <li><a href="../../数学/" target="_parent">数学</a></li>
+        <li><a href="../../设计/" target="_parent">设计</a></li>
+        <li><a href="../../影像/" target="_parent">影像</a></li>
+        <li><a href="../../历史/" target="_parent">历史</a></li>
+        <li><a href="../../经济学/" target="_parent">经济学</a></li>
+        <li><a href="../../心理学/" target="_parent">心理学</a></li>
+        <li><a href="../../音乐/" target="_parent">音乐</a></li>
+        <li><a href="../../生物学/" target="_parent">生物学</a></li>
+        <li><a href="../../读书笔记/" target="_parent">读书笔记</a></li>
+      </ul>
+    </nav>
+    <section class="guide">
+      <h2 id="使用方式">使用方式</h2>
+      <dl>
+        <div><dt>快速切换</dt><dd>按 <kbd>Ctrl / ⌘ + O</kbd>，输入笔记名称。</dd></div>
+        <div><dt>全文搜索</dt><dd>点击侧栏搜索，在正文与标题中查找。</dd></div>
+        <div><dt>命令面板</dt><dd>按 <kbd>Ctrl / ⌘ + P</kbd>，切换主题、侧栏与图谱。</dd></div>
+        <div><dt>链接探索</dt><dd>悬停预览，点击打开，按 <kbd>Ctrl / ⌘</kbd> 点击在新标签页打开。</dd></div>
+      </dl>
+    </section>
+    <footer>笔记在本地维护，通过 Git 发布。标签页与阅读设置保存在此浏览器。</footer>
+  </main>
+</body>
+</html>

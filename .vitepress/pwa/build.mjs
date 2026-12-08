@@ -6,7 +6,7 @@ import { pageAssets } from "./page-assets.mjs";
 
 export function buildPwa(directory, base = "/notes/") {
   const digest = createHash("sha256");
-  const core = new Set(["index.html", "offline.html", "manifest.webmanifest", "hashmap.json", "favicon.png", "favicon.ico", "logo.svg"]);
+  const core = new Set(["index.html", "embeds/notes-home/index.html", "offline.html", "manifest.webmanifest", "hashmap.json", "favicon.png", "favicon.ico", "logo.svg"]);
   const assetType = /\.(?:js|mjs|css|woff2?)$/;
   const home = fs.readFileSync(path.join(directory, "index.html"), "utf8");
   for (const url of pageAssets(home, base, "https://notes.invalid")) {
