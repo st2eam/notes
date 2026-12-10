@@ -2780,12 +2780,20 @@ export default [
                 "collapsed": true,
                 "items": [
                     {
+                        "text": "BeUI 设计与动效规范",
+                        "link": "/设计/交互设计/BeUI 设计与动效规范.md"
+                    },
+                    {
                         "text": "动效设计",
                         "link": "/设计/交互设计/动效设计.md"
                     },
                     {
                         "text": "多尔蒂门槛",
                         "link": "/设计/交互设计/多尔蒂门槛.md"
+                    },
+                    {
+                        "text": "设计令牌",
+                        "link": "/设计/交互设计/设计令牌.md"
                     },
                     {
                         "text": "设计原则",

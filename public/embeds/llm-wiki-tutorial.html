@@ -2,29 +2,30 @@
 <title>LLM Wiki · AI 知识库</title>
 <div style="background:var(--page-bg);font-family:'PingFang SC','Microsoft YaHei','Segoe UI',Arial,sans-serif;color:var(--text);padding:0 0 40px;">
 
+<link rel="stylesheet" href="../ui/notes-theme.css">
 <style>
-  :root{color-scheme:light;--page-bg:#f8f6f2;--surface:#fff;--soft:#f3efe9;--accent-soft:#f3efe9;--text:#1a1a1a;--muted:#6e6e73;--border:rgba(0,0,0,.08);--accent:#b09472;--accent-strong:#8a7458;--on-accent:#fff;--positive-bg:#effaf4;--positive-border:#c9e8d5;--positive:#1e7a44;--negative-bg:#fff7f6;--negative-border:#f2d4d0;--negative:#c2453b;--warning-bg:#fff8ef;--warning-border:#f0ddc0;}
-  html.dark{color-scheme:dark;--page-bg:#1a1918;--surface:#242220;--soft:#242220;--accent-soft:rgba(212,184,150,.09);--text:rgba(255,250,243,.92);--muted:rgba(255,250,243,.65);--border:rgba(255,250,243,.12);--accent:#d4b896;--accent-strong:#e8d5be;--on-accent:#1a1918;--positive-bg:#1c2a21;--positive-border:#344c3b;--positive:#9bd2ad;--negative-bg:#30201f;--negative-border:#583735;--negative:#f0a29a;--warning-bg:#30291f;--warning-border:#584a35;}
+  :root{--page-bg:var(--notes-bg);--surface:var(--notes-surface);--soft:var(--notes-surface);--accent-soft:var(--notes-selected);--text:var(--notes-ink);--muted:var(--notes-muted);--border:var(--notes-line);--accent:var(--notes-accent);--accent-strong:var(--notes-accent);--on-accent:var(--notes-bg);--positive-bg:#effaf4;--positive-border:#c9e8d5;--positive:#1e7a44;--negative-bg:#fff7f6;--negative-border:#f2d4d0;--negative:#c2453b;--warning-bg:#fff8ef;--warning-border:#f0ddc0;}
+  html.dark{--positive-bg:#1c2a21;--positive-border:#344c3b;--positive:#9bd2ad;--negative-bg:#30201f;--negative-border:#583735;--negative:#f0a29a;--warning-bg:#30291f;--warning-border:#584a35;}
   html.embed-mode .nav{display:none;}
   html.embed-mode .hero{padding-top:24px;}
   *{box-sizing:border-box;}
   .wrap{max-width:960px;margin:0 auto;padding:0 20px;}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin:24px 0;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--notes-radius-lg);padding:var(--notes-space-6);margin:var(--notes-space-6) 0;}
   .section-title{font-size:22px;font-weight:700;margin:0 0 6px;}
   .section-sub{font-size:14px;color:var(--muted);margin:0 0 20px;}
   .chip{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:500;}
   .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;}
-  .btn{cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;transition:all .15s;}
-  .btn:active{transform:scale(.96);}
+  .btn{cursor:pointer;border:none;border-radius:var(--notes-radius-sm);min-height:var(--notes-control-md);padding:8px 16px;font-size:14px;font-weight:600;transition:background-color var(--notes-feedback) var(--notes-ease-out),color var(--notes-feedback) var(--notes-ease-out);}
+  @media(prefers-reduced-motion:no-preference){.btn:active{scale:.97;}}
   .btn-blue{background:var(--accent);color:var(--on-accent);}
   .btn-blue:hover{background:var(--accent-strong);}
   .btn-ghost{background:var(--surface);border:1px solid var(--border);color:var(--muted);}
   .btn-ghost:hover{background:var(--accent-soft);}
-  .btn:focus-visible{outline:3px solid rgba(176,148,114,.4);outline-offset:2px;}
+  .btn:focus-visible{outline:2px solid var(--notes-accent);outline-offset:2px;}
   .nav{position:sticky;top:0;background:var(--surface);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:50;}
   .nav-inner{max-width:960px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
   .nav-logo{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;}
-  .nav-dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-strong));}
+  .nav-dot{width:12px;height:12px;border-radius:50%;background:var(--notes-primary);}
   .nav-links{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;}
   .nav-links a{text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:8px;}
   .nav-links a:hover{background:var(--accent-soft);color:var(--accent);}

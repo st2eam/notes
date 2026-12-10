@@ -50,7 +50,7 @@ function connect() {
       doc!.documentElement.style.setProperty(name, style.getPropertyValue(source).trim())
     }
     doc!.documentElement.style.setProperty('--embed-font', style.fontFamily)
-    doc!.documentElement.style.colorScheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+    doc!.documentElement.dataset.notesTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   }
 
   const sizeObserver = new ResizeObserver(resize)

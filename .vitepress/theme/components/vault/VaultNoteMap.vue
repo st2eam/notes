@@ -635,16 +635,16 @@ onBeforeUnmount(() => {
 .note-map-expanded { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: 0; margin: 0 !important; }
 .note-map-expanded .note-map-time { grid-area: 1 / 1; justify-content: flex-start; gap: 10px; margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--vault-border); }
 .note-map-workspace-title { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: var(--vault-text); font-size: 12px; font-weight: 500; }
-.note-map-details-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid var(--vault-border); border-radius: 4px; }
-.note-map-details-toggle[aria-pressed="true"] { background: var(--vault-hover); }
+.note-map-details-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid var(--vault-border); border-radius: var(--notes-radius-sm); }
+.note-map-details-toggle[aria-pressed="true"] { background: var(--notes-selected); color: var(--notes-accent); }
 .note-map-expanded .note-map-frame { grid-area: 2 / 1; height: auto; min-height: 0; border: 0; border-radius: 0; }
-.note-map-expanded .note-map-details { grid-area: 2 / 1; position: relative; z-index: 3; justify-self: end; align-self: start; max-height: calc(100% - 24px); min-height: 0; margin: 12px 54px 12px 12px; width: min(300px, calc(100% - 76px)); overflow: auto; padding: 14px; border: 1px solid var(--vault-border); border-radius: 5px; background: var(--vault-bg); }
+.note-map-expanded .note-map-details { grid-area: 2 / 1; position: relative; z-index: 3; justify-self: end; align-self: start; max-height: calc(100% - 24px); min-height: 0; margin: 12px 54px 12px 12px; width: min(300px, calc(100% - 80px)); overflow: auto; padding: var(--notes-space-4); box-shadow: var(--notes-drawer-shadow); border: 1px solid var(--vault-border); border-radius: var(--notes-radius-md); background: var(--vault-bg); }
 .note-map-workspace-caption { grid-area: 3 / 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 14px; border-top: 1px solid var(--vault-border); color: var(--vault-detail-muted); font-size: 11px; }
 .note-map-workspace-caption button { text-decoration: underline; }
 .note-map-layers { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 8px 10px; font-size: 11px; color: var(--vault-detail-muted); }
 .note-map-layers label { display: inline-flex; align-items: center; gap: 5px; }
 .note-map-year-input { display: inline-flex; align-items: center; gap: 5px; }
-.note-map-year-input input { width: 76px; border: 1px solid var(--vault-border, var(--vp-c-divider)); border-radius: 4px; padding: 3px 5px; background: var(--vault-bg, var(--vp-c-bg)); color: inherit; font: inherit; }
+.note-map-year-input input { width: 76px; border: 1px solid var(--vault-border, var(--vp-c-divider)); border-radius: var(--notes-radius-sm); padding: 3px 5px; background: var(--vault-bg, var(--vp-c-bg)); color: inherit; font: inherit; }
 .note-map-layers input { accent-color: var(--map-mark); }
 .note-map-section {
   --map-water: #edf0f2;
@@ -678,7 +678,7 @@ onBeforeUnmount(() => {
   max-width: 100%;
   padding: 3px 5px;
   border: 1px solid var(--vault-border);
-  border-radius: 4px;
+  border-radius: var(--notes-radius-sm);
   background: var(--vault-bg);
   color: var(--vault-text);
   font-size: 11px;
@@ -688,7 +688,7 @@ onBeforeUnmount(() => {
   height: 218px;
   overflow: hidden;
   border: 1px solid var(--vault-border);
-  border-radius: 5px;
+  border-radius: var(--notes-radius-md);
   isolation: isolate;
 }
 .note-map-canvas {
@@ -711,15 +711,15 @@ onBeforeUnmount(() => {
   z-index: 1;
   padding: 2px;
   border: 1px solid var(--vault-border);
-  border-radius: 4px;
+  border-radius: var(--notes-radius-sm);
   background: var(--vault-bg);
 }
 .vault-shell .note-map-controls button {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 2px;
+  width: var(--notes-control-sm);
+  height: var(--notes-control-sm);
+  border-radius: var(--notes-radius-sm);
 }
 .vault-shell .note-map-controls button:hover { background: var(--vault-hover); }
 .note-map-attribution {
@@ -740,7 +740,7 @@ onBeforeUnmount(() => {
   right: 8px;
   z-index: 1;
   padding: 5px 7px;
-  border-radius: 3px;
+  border-radius: var(--notes-radius-sm);
   background: var(--vault-bg);
   color: var(--vault-detail-muted);
   font-size: 11px;
@@ -754,7 +754,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border-radius: 2px;
+  border-radius: var(--notes-radius-sm);
   background: color-mix(in srgb, var(--vault-bg) 92%, transparent);
   color: var(--vault-text);
   font-size: 10px;
@@ -801,7 +801,7 @@ onBeforeUnmount(() => {
 .note-map-area { width: 11px; height: 9px; border: 1.5px solid var(--map-mark); background: color-mix(in srgb, var(--map-mark) 16%, transparent); }
 .note-map-context { width: 11px; height: 0; border-top: 1.5px dashed var(--map-boundary); }
 .vault-shell .note-map-places { margin: 0; padding: 0; list-style: none; }
-.note-map-places > li { margin-top: 3px; padding: 5px 8px; border-radius: 4px; }
+.note-map-places > li { margin-top: 3px; padding: 5px 8px; border-radius: var(--notes-radius-sm); }
 .note-map-places > li.is-selected { background: var(--vault-hover); }
 .note-map-occurrence { display: block; color: var(--vault-detail-muted); font-size: 10px; line-height: 1.4; }
 .note-map-section :is(button, select, input, summary):focus-visible { outline: 2px solid var(--map-mark); outline-offset: 2px; }
@@ -864,10 +864,10 @@ onBeforeUnmount(() => {
 /* The history explorer owns the year controls and event rail around this map. */
 .note-map-explorer.note-map-expanded { grid-template-rows: minmax(0, 1fr) auto; }
 .note-map-explorer.note-map-expanded .note-map-frame { grid-area: 1 / 1; }
-.note-map-explorer.note-map-expanded .note-map-time { grid-area: 1 / 1; position: absolute; top: 12px; right: 52px; z-index: 3; padding: 0; border: 0; background: var(--vault-bg); border-radius: 4px; }
+.note-map-explorer.note-map-expanded .note-map-time { grid-area: 1 / 1; position: absolute; top: 12px; right: 52px; z-index: 3; padding: 0; border: 0; background: var(--vault-bg); border-radius: var(--notes-radius-sm); }
 .note-map-explorer.note-map-expanded .note-map-details { grid-area: 1 / 1; margin-top: 56px; }
 .note-map-explorer.note-map-expanded .note-map-workspace-caption { grid-area: 2 / 1; font-size: 10px; }
-.note-map-event-callout { position: absolute; bottom: 34px; left: 14px; z-index: 2; max-width: min(340px, calc(100% - 76px)); padding: 12px 14px; border: 1px solid var(--vault-border); border-radius: 4px; background: var(--vault-bg); color: var(--vault-text); }
+.note-map-event-callout { position: absolute; bottom: 34px; left: 14px; z-index: 2; max-width: min(340px, calc(100% - 76px)); padding: 12px 14px; border: 1px solid var(--vault-border); border-radius: var(--notes-radius-sm); background: var(--vault-bg); color: var(--vault-text); }
 .note-map-event-callout strong { display: block; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .note-map-event-callout span { display: block; margin-top: 5px; font-size: 11px; color: var(--vault-detail-muted); }
 .vault-shell .note-map-event-callout button { margin-top: 7px; padding: 3px 0; min-height: 26px; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }

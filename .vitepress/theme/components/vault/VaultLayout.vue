@@ -55,9 +55,15 @@ const { page, isDark: vpIsDark, site } = useData();
 const isDark = ref(false);
 const offline = ref(false);
 const { isEmbedded } = useEmbedMode();
-const drawerViewport = () => typeof window !== "undefined" && window.matchMedia(
-  "(max-width: 760px), (max-width: 1023px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)",
-).matches;
+const drawerViewportQuery = "(max-width: 960px), (max-width: 1023px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse)";
+const drawerReady = ref(false);
+let drawerMedia: MediaQueryList | undefined;
+const drawerViewport = () => drawerMedia?.matches ?? false;
+function updateDrawerViewport(event: MediaQueryListEvent) {
+  if (!event.matches || embedDesktop.value) return;
+  leftOpen.value = false;
+  rightOpen.value = false;
+}
 function toggleSidebar(side: "left" | "right") {
   if (side === "left") {
     leftOpen.value = !leftOpen.value;
@@ -152,6 +158,38 @@ const tabs = ref<Tab[]>([]);
 const active = ref("");
 const leftOpen = ref(true),
   rightOpen = ref(true);
+const leftDrawer = ref<HTMLElement>();
+const rightDrawer = ref<HTMLElement>();
+let drawerTrigger: HTMLElement | null = null;
+let drawerGesture: { pointer: number; x: number; y: number; time: number } | null = null;
+
+function drawerPointerDown(event: PointerEvent) {
+  if (!drawerViewport() || embedDesktop.value || !event.isPrimary || event.pointerType === "mouse") return;
+  if ((event.target as Element).closest("input, textarea, select, canvas, [contenteditable], [role='slider']")) return;
+  drawerGesture = { pointer: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+}
+function drawerPointerUp(side: "left" | "right", event: PointerEvent) {
+  const gesture = drawerGesture;
+  drawerGesture = null;
+  if (!gesture || gesture.pointer !== event.pointerId || contextMenu.value) return;
+  const distance = (event.clientX - gesture.x) * (side === "left" ? -1 : 1);
+  const speed = distance * 1000 / Math.max(1, event.timeStamp - gesture.time);
+  if (distance < 12 || distance < Math.abs(event.clientY - gesture.y)) return;
+  if (speed >= 500 || distance >= (event.currentTarget as HTMLElement).clientWidth * 0.35) dismissDrawers();
+}
+watch([leftOpen, rightOpen], ([left, right], [wasLeft, wasRight]) => {
+  if (!drawerReady.value || !drawerViewport() || embedDesktop.value || modal.value || restoring) return;
+  const opened = left && !wasLeft ? leftDrawer.value : right && !wasRight ? rightDrawer.value : null;
+  const closed = !left && wasLeft ? leftDrawer.value : !right && wasRight ? rightDrawer.value : null;
+  const focused = document.activeElement as HTMLElement | null;
+  if (opened) {
+    if (!closed?.contains(focused)) drawerTrigger = focused;
+    const target = left && pane.value === "search" ? searchInput.value : opened.querySelector<HTMLElement>("button");
+    target?.focus({ preventScroll: true });
+  } else if (!left && !right && closed?.contains(focused) && drawerTrigger?.isConnected) {
+    drawerTrigger.focus({ preventScroll: true });
+  }
+}, { flush: "post" });
 const leftWidth = ref(250),
   rightWidth = ref(280);
 const expanded = ref<string[]>([]);
@@ -205,6 +243,51 @@ const modal = ref<"quick" | "commands" | null>(null);
 const modalQuery = ref("");
 const modalIndex = ref(0);
 const modalInput = ref<HTMLInputElement>();
+let modalTrigger: HTMLElement | null = null;
+const tabStrip = ref<HTMLElement>();
+const tabIndicator = ref<HTMLElement>();
+let tabObserver: ResizeObserver | undefined;
+let visibleTab: HTMLElement | null = null;
+
+function positionTabIndicator() {
+  const strip = tabStrip.value;
+  const indicator = tabIndicator.value;
+  const selected = strip?.querySelector<HTMLElement>(".vault-tab.active");
+  if (!indicator || !strip) return;
+  if (!selected) {
+    indicator.hidden = true;
+    return;
+  }
+  const changedTab = visibleTab && visibleTab !== selected;
+  if (visibleTab !== selected) {
+    if (visibleTab) tabObserver?.unobserve(visibleTab);
+    tabObserver?.observe(selected);
+    visibleTab = selected;
+  }
+  indicator.hidden = false;
+  const left = selected.offsetLeft + 8;
+  const width = Math.max(1, selected.offsetWidth - 16);
+  const transform = `translateX(${left}px) scaleX(${width})`;
+  if (indicator.style.transform === transform) return;
+  const current = indicator.getBoundingClientRect();
+  const initial = current.left - strip.getBoundingClientRect().left + strip.scrollLeft;
+  for (const animation of indicator.getAnimations()) animation.cancel();
+  indicator.style.transform = transform;
+  if (!changedTab) return;
+  selected.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Samples of the BeUI Tabs spring (245 / 36 / 1.2) over a 560 ms window.
+    const spring = "linear(0, 0.0609 5%, 0.1875 10%, 0.4105 18%, 0.617 27%, 0.7732 37%, 0.8763 48%, 0.9441 62%, 0.979 79%, 1)";
+    indicator.animate([
+      { transform: `translateX(${initial}px) scaleX(${Math.max(1, current.width)})` },
+      { transform: indicator.style.transform },
+    ], {
+      duration: 560,
+      easing: CSS.supports("animation-timing-function", spring) ? spring : "cubic-bezier(0.16, 1, 0.3, 1)",
+    });
+  }
+}
+watch([active, () => tabs.value.length], positionTabIndicator, { flush: "post" });
 const article = ref<HTMLElement>();
 const scrolls = new Map<string, number>();
 const preview = ref<{ note: VaultNote; excerpt?: string; x: number; y: number } | null>(null);
@@ -665,11 +748,22 @@ async function showSearch() {
   if (searchQuery.value && !searchFailed.value) void loadSearch();
 }
 function showModal(kind: "quick" | "commands", newTab = false) {
+  if (!modal.value) modalTrigger = document.activeElement as HTMLElement | null;
+  closeContextMenu();
+  leave();
   modalNewTab.value = newTab;
   modal.value = kind;
   modalQuery.value = "";
   modalIndex.value = 0;
   nextTick(() => modalInput.value?.focus());
+}
+function closeModal(restoreFocus = true) {
+  const trigger = modalTrigger;
+  modal.value = null;
+  if (restoreFocus) nextTick(() => {
+    if (!modal.value && trigger?.isConnected && !trigger.closest("[inert]"))
+      trigger.focus({ preventScroll: true });
+  });
 }
 function openQuickResult(note: VaultNote, e: MouseEvent) {
   openNote(note, {
@@ -679,10 +773,26 @@ function openQuickResult(note: VaultNote, e: MouseEvent) {
   } as MouseEvent);
 }
 function toggleTheme() {
-  isDark.value = !isDark.value;
-  vpIsDark.value = isDark.value;
-  document.documentElement.classList.toggle("dark", isDark.value);
-  save();
+  const applyTheme = () => {
+    isDark.value = !isDark.value;
+    vpIsDark.value = isDark.value;
+    document.documentElement.classList.toggle("dark", isDark.value);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark.value ? "#151515" : "#fcfcfc");
+    save();
+  };
+  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.startViewTransition(async () => {
+      applyTheme();
+      await nextTick();
+    });
+  } else applyTheme();
+}
+function modalTab(e: KeyboardEvent) {
+  const dialog = e.currentTarget as HTMLElement;
+  const controls = [...dialog.querySelectorAll<HTMLElement>("input, button:not([tabindex='-1'])")]
+    .filter(element => element.getClientRects().length > 0);
+  const current = controls.indexOf(document.activeElement as HTMLElement);
+  controls[(current + (e.shiftKey ? -1 : 1) + controls.length) % controls.length]?.focus();
 }
 function modalKey(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229) return;
@@ -702,7 +812,7 @@ function modalKey(e: KeyboardEvent) {
     if (modal.value === "quick") {
       const n = quickResults.value[modalIndex.value]?.note;
       if (n) {
-        modal.value = null;
+        closeModal(false);
         openNote(n, {
           ctrlKey: e.ctrlKey || modalNewTab.value,
           metaKey: e.metaKey,
@@ -711,7 +821,7 @@ function modalKey(e: KeyboardEvent) {
       }
     } else {
       const action = commands.value[modalIndex.value]?.action;
-      modal.value = null;
+      closeModal();
       action?.();
     }
   }
@@ -724,7 +834,11 @@ function shortcut(e: KeyboardEvent) {
     return;
   }
   if (e.key === "Escape") {
-    modal.value = null;
+    if (modal.value) {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
     preview.value = null;
     if (drawerViewport()) {
       leftOpen.value = false;
@@ -865,7 +979,7 @@ function hover(e: MouseEvent | FocusEvent) {
     void loadNoteDetail(pending.note.id).then((data) => {
       if (preview.value?.note.id === pending.note.id) preview.value = { ...pending, excerpt: data?.excerpt };
     }).catch(() => {});
-  }, 350);
+  }, 120);
 }
 function leave() {
   clearTimeout(previewTimer);
@@ -1095,6 +1209,8 @@ if (initialNote) {
 function updateOnline() { offline.value = !navigator.onLine; }
 onMounted(async () => {
   updateOnline();
+  drawerMedia = window.matchMedia(drawerViewportQuery);
+  drawerMedia.addEventListener("change", updateDrawerViewport);
   window.addEventListener("online", updateOnline);
   window.addEventListener("offline", updateOnline);
   oldAfter = router.onAfterRouteChanged;
@@ -1120,6 +1236,8 @@ onMounted(async () => {
     embedMedia.addEventListener("change", updateEmbedLayout);
     isDark.value = vpIsDark.value;
     syncRoute();
+    await nextTick();
+    drawerReady.value = true;
     return;
   }
   migrateGraphStorage();
@@ -1141,6 +1259,11 @@ onMounted(async () => {
     leftOpen.value = false;
     rightOpen.value = false;
   }
+  if (tabStrip.value) {
+    tabObserver = new ResizeObserver(positionTabIndicator);
+    tabObserver.observe(tabStrip.value);
+    positionTabIndicator();
+  }
   restoring = false;
   const resumed = resumeWorkspaceNote(new URL(window.location.href), site.value.base, state.reading, notes);
   if (resumed) {
@@ -1153,9 +1276,13 @@ onMounted(async () => {
   } else {
     syncRoute();
   }
+  await nextTick();
+  drawerReady.value = true;
 });
 onBeforeUnmount(() => {
   embedMedia?.removeEventListener("change", updateEmbedLayout);
+  drawerMedia?.removeEventListener("change", updateDrawerViewport);
+  tabObserver?.disconnect();
   window.removeEventListener("keydown", shortcut);
   window.removeEventListener("pagehide", saveReading);
   window.removeEventListener("hashchange", trackOutline);
@@ -1172,7 +1299,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="vault-shell"
-    :class="{ 'embed-desktop': embedDesktop }"
+    :class="{ 'embed-desktop': embedDesktop, 'vault-drawer-ready': drawerReady }"
     :style="{
       '--left-width': leftWidth + 'px',
       '--right-width': rightWidth + 'px',
@@ -1180,6 +1307,7 @@ onBeforeUnmount(() => {
   >
     <nav
       v-if="isEmbedded"
+      :inert="Boolean(modal)"
       class="vault-embed-toolbar"
       aria-label="嵌入阅读工具"
     >
@@ -1202,7 +1330,7 @@ onBeforeUnmount(() => {
       </button>
       <span :title="current?.title">{{ current?.title }}</span>
     </nav>
-    <div class="vault-embed-workspace">
+    <div class="vault-embed-workspace" :inert="Boolean(modal)">
     <a class="vault-skip" href="#vault-document">跳到正文</a>
     <nav class="vault-ribbon" aria-label="工具栏">
       <button
@@ -1259,6 +1387,7 @@ onBeforeUnmount(() => {
         <Icon name="terminal" /><span class="ribbon-label">命令</span>
       </button>
     </nav>
+    <Transition name="vault-scrim" :css="drawerReady">
     <button
       v-if="(leftOpen || rightOpen) && !(isEmbedded && embedDesktop)"
       class="vault-drawer-backdrop"
@@ -1268,11 +1397,17 @@ onBeforeUnmount(() => {
         rightOpen = false;
       "
     />
+    </Transition>
+    <Transition name="vault-drawer" :css="drawerReady">
     <aside
       id="vault-note-browser"
+      ref="leftDrawer"
       v-show="leftOpen"
       class="vault-left"
       aria-label="笔记浏览"
+      @pointerdown="drawerPointerDown"
+      @pointerup="drawerPointerUp('left', $event)"
+      @pointercancel="drawerGesture = null"
     >
       <div class="file-actions">
         <span>{{ pane === 'files' ? '文件' : pane === 'search' ? '搜索' : pane === 'time' ? '时间' : '分类' }}</span>
@@ -1463,6 +1598,7 @@ onBeforeUnmount(() => {
         ><small>{{ notes.length }}</small>
       </div>
     </aside>
+    </Transition>
     <div
       v-show="leftOpen"
       class="vault-resizer"
@@ -1478,7 +1614,8 @@ onBeforeUnmount(() => {
     />
     <section class="vault-center" aria-label="阅读工作区">
       <div class="vault-tabs" role="tablist" aria-label="已打开笔记">
-        <div class="tab-scroll">
+        <div ref="tabStrip" class="tab-scroll">
+          <span ref="tabIndicator" class="tab-indicator" aria-hidden="true" hidden />
           <div
             v-for="tab in tabs"
             :key="tab.key"
@@ -1604,7 +1741,7 @@ onBeforeUnmount(() => {
           <p>{{ offline ? "这篇笔记尚未缓存，联网后可打开。" : "请从文件树或搜索中选择笔记。" }}</p>
           <a :href="withBase('/')">返回知识库</a>
         </div>
-        <div v-else class="vault-note-content vp-doc"><Content /></div>
+        <div v-else class="vault-note-content vp-doc" :class="{ 'vault-home-content': page.relativePath === 'index.md' }"><Content /></div>
       </article>
       <div class="vault-status">
         <span>{{
@@ -1633,10 +1770,15 @@ onBeforeUnmount(() => {
       @pointerdown="resize('right', $event)"
       @keydown="resizeKey('right', $event)"
     />
+    <Transition name="vault-drawer" :css="drawerReady">
     <aside
       id="vault-note-details"
+      ref="rightDrawer"
       v-show="rightOpen && !canvasActive"
       class="vault-right"
+      @pointerdown="drawerPointerDown"
+      @pointerup="drawerPointerUp('right', $event)"
+      @pointercancel="drawerGesture = null"
       aria-label="笔记辅助面板"
     >
       <div class="sidebar-tabbar">
@@ -1805,7 +1947,9 @@ onBeforeUnmount(() => {
         </details>
       </div>
     </aside>
+    </Transition>
     </div>
+    <Transition name="vault-context">
     <ContextMenu
       v-if="contextMenu"
       :key="contextMenu.serial"
@@ -1817,6 +1961,7 @@ onBeforeUnmount(() => {
       @select="contextAction"
       @close="closeContextMenu"
     />
+    </Transition>
     <div class="vault-menu-status" role="status" aria-live="polite" aria-atomic="true" :class="{ visible: menuStatus }">{{ menuStatus }}</div>
     <div
       v-if="preview"
@@ -1828,18 +1973,18 @@ onBeforeUnmount(() => {
       <p v-if="preview.excerpt">{{ preview.excerpt }}</p>
       <small>{{ preview.note.folder }}</small>
     </div>
-    <div v-if="modal" class="vault-modal-backdrop" @click.self="modal = null">
+    <Transition name="vault-palette">
+    <div v-if="modal" class="vault-modal-backdrop" @click.self="closeModal()">
       <section
         class="vault-modal"
         role="dialog"
         aria-modal="true"
         :aria-label="modal === 'quick' ? '快速切换笔记' : '命令面板'"
-        @keydown="modalKey"
-        @keydown.tab.prevent="modalInput?.focus()"
+        @keydown.tab.prevent="modalTab"
       >
         <div class="vault-modal-header mobile-only">
           <span>{{ modal === 'quick' ? '快速切换笔记' : '命令面板' }}</span>
-          <button class="icon-button" type="button" aria-label="关闭对话框" @click="modal = null">
+          <button class="icon-button" type="button" aria-label="关闭对话框" @click="closeModal()">
             <Icon name="close" />
           </button>
         </div>
@@ -1848,10 +1993,15 @@ onBeforeUnmount(() => {
           v-model="modalQuery"
           :placeholder="modal === 'quick' ? '输入笔记名称或别名…' : '输入命令…'"
           :aria-label="modal === 'quick' ? '快速切换搜索' : '命令搜索'"
+          role="combobox"
           aria-autocomplete="list"
-          :aria-activedescendant="'vault-result-' + modalIndex"
+          aria-controls="vault-modal-results"
+          :aria-expanded="Boolean(modal === 'quick' ? quickResults.length : commands.length)"
+          :aria-activedescendant="(modal === 'quick' ? quickResults[modalIndex] : commands[modalIndex]) ? 'vault-result-' + modalIndex : undefined"
+          @keydown="modalKey"
         />
         <div
+          id="vault-modal-results"
           class="modal-results"
           role="listbox"
           :aria-label="modal === 'quick' ? '笔记结果' : '命令结果'"
@@ -1867,7 +2017,7 @@ onBeforeUnmount(() => {
               tabindex="-1"
               @mousemove="modalIndex = i"
               @click="
-                modal = null;
+                closeModal(false);
                 openQuickResult(result.note, $event);
               "
             >
@@ -1890,7 +2040,7 @@ onBeforeUnmount(() => {
               tabindex="-1"
               @mousemove="modalIndex = i"
               @click="
-                modal = null;
+                closeModal();
                 command.action();
               "
             >
@@ -1907,5 +2057,6 @@ onBeforeUnmount(() => {
         </footer>
       </section>
     </div>
+    </Transition>
   </div>
 </template>

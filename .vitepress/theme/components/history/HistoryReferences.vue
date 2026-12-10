@@ -29,7 +29,7 @@ const reference = computed(() => historyReferences[props.historyId || ""]);
 </template>
 
 <style scoped>
-.history-references { padding: 10px 8px; font-size: 11px; color: var(--vault-detail-muted, var(--vp-c-text-2)); line-height: 1.7; }
+.history-references { padding: 12px; margin-block: 8px; border: 1px solid var(--notes-line-soft); border-radius: var(--notes-radius-md); background: var(--notes-surface); font-size: 11px; color: var(--vault-detail-muted, var(--vp-c-text-2)); line-height: 1.7; }
 .history-references summary { cursor: pointer; width: fit-content; color: var(--vault-text, var(--vp-c-text-1)); }
 .history-references ul { padding-left: 18px; margin: 10px 0; }
 .history-references .history-source-matches { padding: 0; list-style: none; }

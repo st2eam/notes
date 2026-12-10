@@ -74,9 +74,10 @@ export default defineConfig({
   },
   head: [
     ["meta", { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" }],
+    ["link", { rel: "stylesheet", href: `${base}ui/notes-theme.css` }],
     ["link", { rel: "manifest", href: `${base}manifest.webmanifest` }],
     ["link", { rel: "apple-touch-icon", href: `${base}pwa/apple-touch-icon.png` }],
-    ["meta", { name: "theme-color", content: "#7852ee" }],
+    ["meta", { name: "theme-color", content: "#fcfcfc" }],
     ["meta", { name: "apple-mobile-web-app-capable", content: "yes" }],
     ["meta", { name: "apple-mobile-web-app-title", content: "Notes" }],
     ["link", { rel: "icon", href: `${base}favicon.ico`, type: "image/x-icon" }],

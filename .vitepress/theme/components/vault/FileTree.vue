@@ -26,6 +26,7 @@ const emit = defineEmits<{
           :class="{ rotated: expanded.includes(folder.path) }"
         /><Icon name="folder" :size="15" /><span>{{ folder.name }}</span>
       </button>
+      <Transition name="vault-branch">
       <FileTree
         v-if="expanded.includes(folder.path)"
         :branch="folder"
@@ -35,6 +36,7 @@ const emit = defineEmits<{
         @open="(n: VaultNote, e: MouseEvent) => emit('open', n, e)"
         @context="(target, event) => emit('context', target, event)"
       />
+      </Transition>
     </li>
     <li v-for="note in branch.notes.filter((n: VaultNote) => !n.id.endsWith('/index.md') || ['历史/中国史/index.md', '历史/世界史/index.md'].includes(n.id))" :key="note.id">
       <button
