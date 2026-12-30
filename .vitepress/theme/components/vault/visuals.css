@@ -1,0 +1,225 @@
+/* Shared controls for interactive workspaces. Leave data colors and experiments intact. */
+.vault-shell .vault-graph {
+  --graph-node: #528c79;
+  --graph-line: #97b7ac;
+  --graph-dim: #e1ede6;
+}
+.dark .vault-shell .vault-graph {
+  --graph-node: #86bea8;
+  --graph-line: #466359;
+  --graph-dim: #293c34;
+}
+.vault-shell
+  :is(
+    .graph-toolbar,
+    .graph-settings,
+    .graph-node-list,
+    .graph-tooltip,
+    .history-map-era,
+    .note-map-controls,
+    .note-map-event-callout,
+    .note-map-expanded .note-map-details
+  ) {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--notes-drawer-shadow);
+  background: var(--notes-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+.vault-shell :is(.graph-settings, .graph-node-list, .note-map-expanded .note-map-details) {
+  background: var(--panel);
+  box-shadow: var(--notes-overlay-shadow);
+}
+.vault-shell .graph-toolbar {
+  padding: 4px;
+  gap: 2px;
+}
+.vault-shell .graph-settings select {
+  max-width: 68%;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.graph-settings input[type="checkbox"],
+.note-map-details input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.vault-shell .graph-settings input[type="range"] {
+  height: 36px;
+  accent-color: var(--accent);
+  max-width: 60%;
+}
+.vault-shell .graph-settings summary {
+  padding-block: 8px;
+}
+.vault-shell .graph-settings label {
+  min-height: 36px;
+}
+.vault-shell .note-map-controls button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.vault-shell .note-map-details-toggle {
+  min-height: 36px;
+  border-radius: 10px;
+}
+.vault-shell .note-map-expanded .note-map-details {
+  border-radius: 16px;
+  overscroll-behavior: contain;
+}
+.atlas-browser .history-browser {
+  flex: 1;
+  min-height: 0;
+  --vp-c-bg: var(--notes-bg);
+  --vp-c-text-1: var(--text);
+  --vp-c-bg-soft: var(--rail);
+  --vp-c-divider: var(--line);
+}
+.atlas-browser .history-header {
+  padding: 0 24px 12px;
+  min-height: 48px;
+}
+.atlas-browser .history-header h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(100%);
+  overflow: hidden;
+}
+.atlas-browser .history-header label.history-search {
+  margin-left: 0;
+  flex: 1;
+  max-width: 480px;
+}
+.vault-shell
+  .history-browser
+  :is(
+    .history-search input,
+    .history-toolbar select,
+    .history-timeline button,
+    .history-year-jump input,
+    .history-header button
+  ) {
+  border-radius: 10px;
+  min-height: 36px;
+}
+.vault-shell .history-browser .history-event[aria-pressed="true"] {
+  background: var(--chosen);
+  color: var(--accent);
+}
+.vault-shell .history-browser .history-event:hover {
+  background: var(--hover);
+}
+.vault-shell .history-distribution span {
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.vault-shell .history-cursor-year {
+  font-variant-numeric: tabular-nums;
+}
+.vault-shell .history-browser .history-map-era {
+  max-width: calc(100% - 166px);
+  pointer-events: none;
+}
+.vault-shell .history-browser .history-slider {
+  --slider-thumb-size: 20px;
+  --slider-track-size: 4px;
+}
+.vault-shell :is(.design-demo, .math-lab, .photo-lab, .ai-lab) {
+  --demo-accent: var(--accent);
+  --demo-accent-soft: var(--chosen);
+  --demo-line: var(--line);
+  --demo-muted: var(--sub);
+  max-width: 100%;
+  border-radius: 16px;
+}
+.vault-shell
+  :is(.design-demo, .math-lab, .photo-lab, .ai-lab)
+  :is(select, input[type="number"], input[type="text"]) {
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  min-height: 36px;
+}
+.vault-shell :is(.design-demo, .math-lab, .photo-lab, .ai-lab) input[type="range"] {
+  accent-color: var(--accent);
+  min-height: 32px;
+  cursor: ew-resize;
+}
+.vault-shell :is(.design-demo, .math-lab, .photo-lab, .ai-lab) :is(button, select, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.vault-shell .lab-control {
+  min-width: 0;
+  padding-bottom: 16px;
+}
+.vault-shell .lab-control > section {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vault-shell
+    :is(
+      .graph-settings,
+      .graph-node-list,
+      .history-toolbar,
+      .note-map-expanded .note-map-details,
+      .note-map-event-callout,
+      .crumb-options
+    ) {
+    animation: arrive 180ms var(--notes-ease-out);
+  }
+  .vault-shell
+    :is(
+      .history-browser,
+      .note-map-controls,
+      .note-map-details,
+      .graph-settings,
+      .design-demo,
+      .photo-lab,
+      .math-lab,
+      .ai-lab
+    )
+    :is(button, select) {
+    transition-property: background-color, border-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--notes-ease-out);
+  }
+  .vault-shell :is(.note-map-expanded, .history-browser) .note-map-loading {
+    animation: shade-in 220ms var(--notes-ease-out);
+  }
+}
+@media (max-width: 640px) {
+  .vault-shell .history-browser .history-map-era {
+    max-width: calc(100% - 154px);
+    padding: 6px 8px;
+    line-height: 1.4;
+  }
+  .atlas-browser .history-header {
+    padding: 0 14px 10px;
+  }
+  .vault-shell .view-tools .weak {
+    max-width: 38%;
+  }
+  .vault-shell .graph-toolbar {
+    right: 10px;
+    top: 8px;
+  }
+  .vault-shell .note-map-controls button {
+    width: 40px;
+    height: 40px;
+  }
+  .vault-shell .note-map-details-toggle {
+    min-height: 40px;
+  }
+  .vault-shell .history-browser .history-slider {
+    min-height: 40px;
+  }
+  .vault-shell :is(.math-lab, .design-demo, .ai-lab, .photo-lab) input[type="range"] {
+    min-height: 40px;
+  }
+}

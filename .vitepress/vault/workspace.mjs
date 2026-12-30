@@ -117,7 +117,7 @@ export function restoreWorkspace(raw, notes) {
     const id = migrateNoteId(entry.id);
     if (id === "index.md" || seen.has(id) || !notesById.has(id)) return [];
     seen.add(id);
-    return [{ id, top: typeof entry.top === "number" && Number.isFinite(entry.top) ? Math.max(0, entry.top) : 0 }];
+    return [{ id, ...(Number.isFinite(entry.range) && entry.range>=0 ? {range:entry.range} : {}), top: typeof entry.top === "number" && Number.isFinite(entry.top) ? Math.max(0, entry.top) : 0 }];
   });
   if (!Array.isArray(saved.reading)) {
     const prior = tabs.find((tab) => tab.key === keyMap.get(saved.active) && tab.key === tab.noteId);
@@ -129,6 +129,8 @@ export function restoreWorkspace(raw, notes) {
       (tabs.some((t) => t.key === saved.active) ? saved.active : null),
     tabs: [...new Map(tabs.map((t) => [t.key, t])).values()],
     reading: recent,
+    zoom: [15,17,19,21].includes(saved.zoom) ? saved.zoom : 17,
+    autoResume: saved.autoResume === true,
     leftOpen: typeof saved.leftOpen === "boolean" ? saved.leftOpen : true,
     rightOpen: typeof saved.rightOpen === "boolean" ? saved.rightOpen : true,
     leftWidth: clamp(saved.leftWidth, 190, 420, 250),
@@ -159,9 +161,9 @@ export function restoreWorkspace(raw, notes) {
     theme: ["dark", "light"].includes(saved.theme) ? saved.theme : null,
   };
 }
-export function recordReading(reading, id, top) {
+export function recordReading(reading, id, top, range) {
   if (!id || id === "index.md") return reading;
-  return [{ id, top }, ...reading.filter((entry) => entry.id !== id)].slice(0, 20);
+  return [{ id, top, ...(Number.isFinite(range) && range>=0 ? {range} : {}) }, ...reading.filter((entry) => entry.id !== id)].slice(0, 20);
 }
 
 export function resumeWorkspaceNote(url, base, reading, notes) {
@@ -188,6 +190,7 @@ export function restoreGraphSettings(raw) {
   const restored = {
     ...defaults,
     query: migrateQuery(typeof saved.query === "string" ? saved.query : ""),
+    folder: typeof saved.folder === "string" ? saved.folder : "",
     category: typeof saved.category === "string" ? saved.category : "",
     relationStatus: ["all", "confirmed", "inferred"].includes(
       saved.relationStatus,

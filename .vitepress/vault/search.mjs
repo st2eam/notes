@@ -8,13 +8,16 @@ export function searchTerms(query) {
     .map(({ value }) => value);
 }
 
-export function queryNotes(notes, documents, query, quick = false) {
+// true retains the legacy quick switcher (aliases, paths and fuzzy matching).
+export function queryNotes(notes, documents, query, mode = false) {
+  const quick = mode === true;
+  const titleOnly = mode === "title";
   const terms = parseQuery(query);
   const texts = new Map(documents.map(({ id, text }) => [id, text]));
   const matches = [];
   for (const note of notes) {
-    const title = [note.title, ...note.aliases, note.id].join(" ").toLowerCase();
-    const text = texts.get(note.id) ?? note.excerpt ?? "";
+    const title = titleOnly ? note.title.toLowerCase() : [note.title, ...note.aliases, note.id].join(" ").toLowerCase();
+    const text = titleOnly ? "" : (texts.get(note.id) ?? note.excerpt ?? "");
     const body = quick ? "" : text.toLowerCase();
     let score = 0;
     let bodyTerm;

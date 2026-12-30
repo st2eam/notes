@@ -1,33 +1,13 @@
 <script setup lang="ts">
-import {
-  computed,
-  onMounted,
-  onBeforeUnmount,
-  ref,
-  watch,
-  nextTick,
-} from "vue";
-import {
-  forceSimulation,
-  forceManyBody,
-  forceLink,
-  forceX,
-  forceY,
-} from "d3-force";
+import { computed, onMounted, onBeforeUnmount, ref, watch, nextTick } from "vue";
+import { forceSimulation, forceManyBody, forceLink, forceX, forceY } from "d3-force";
 import { graphData, defaultGraphSettings } from "../../../vault/graph.mjs";
-import {
-  restoreGraphSettings,
-  readStorage,
-} from "../../../vault/workspace.mjs";
+import { restoreGraphSettings, readStorage } from "../../../vault/workspace.mjs";
 import { withBase } from "vitepress";
 import { data as catalog } from "../../../vault/vault.data";
 import { vaultJson } from "../../../vault/browser-fetch.mjs";
 import { matchesQuery, parseQuery } from "../../../vault/model.mjs";
-import type {
-  VaultGraphIndex,
-  VaultNote,
-  GraphSettings,
-} from "../../../vault/types";
+import type { VaultGraphIndex, VaultNote, GraphSettings } from "../../../vault/types";
 import Icon from "./Icon.vue";
 const props = withDefaults(
   defineProps<{
@@ -50,33 +30,33 @@ const canvas = ref<HTMLCanvasElement>();
 const host = ref<HTMLElement>();
 const showSettings = ref(false);
 const showList = ref(false);
+import { reduced } from "./motion.mjs";
+const folderOptions = computed(() =>
+  [...new Set(props.index.notes.map((n) => n.folder).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, "zh-CN"),
+  ),
+);
 const settings = ref<GraphSettings>(defaultGraphSettings());
 const hovered = ref<any>();
 const count = ref(0);
 const selected = ref("");
 const documents = ref<{ id: string; text: string }[]>([]);
 const textLoading = ref(false);
-const texts = computed(
-  () => new Map(documents.value.map((d) => [d.id, d.text])),
-);
+const texts = computed(() => new Map(documents.value.map((d) => [d.id, d.text])));
 let searchPromise: Promise<void> | null = null;
 async function loadFilterText() {
-  const queries = [
-    settings.value.query,
-    ...settings.value.groups.map((g) => g.query),
-  ];
-  if (
-    documents.value.length ||
-    !queries.some((q) =>
-      parseQuery(q).some(({ field }) => field === "text"),
-    )
-  )
+  const queries = [settings.value.query, ...settings.value.groups.map((g) => g.query)];
+  if (documents.value.length || !queries.some((q) => parseQuery(q).some(({ field }) => field === "text")))
     return;
   if (!searchPromise) {
     textLoading.value = true;
     searchPromise = vaultJson(withBase("/" + catalog.searchPath))
-      .then((items) => { documents.value = items; })
-      .catch(() => { searchPromise = null; })
+      .then((items) => {
+        documents.value = items;
+      })
+      .catch(() => {
+        searchPromise = null;
+      })
       .finally(() => (textLoading.value = false));
   }
   await searchPromise;
@@ -114,12 +94,14 @@ let drag: any = null,
 let pendingFit = false;
 const storage = "steam-vault-graph-v1";
 const storageKey = () =>
-  storage + (props.compact ? ":local" : props.current ? ":related:" + props.current : "") +
+  storage +
+  (props.compact ? ":local" : props.current ? ":related:" + props.current : "") +
   (!props.compact && props.filter ? ":" + props.filter : "");
 function colors() {
   if (!host.value) return;
   const css = getComputedStyle(host.value);
   palette = {
+    bg: css.getPropertyValue("--notes-bg").trim(),
     node: css.getPropertyValue("--graph-node").trim(),
     line: css.getPropertyValue("--graph-line").trim(),
     text: css.getPropertyValue("--vault-muted").trim(),
@@ -165,32 +147,89 @@ function draw() {
       if (e.backward) arrow(ctx, e.target, e.source);
     }
   }
+  const placed: number[][] = [];
+  const bg = palette.bg;
   for (const n of nodes) {
     const highlighted = n.id === props.activeNote || n.id === focus;
     ctx.globalAlpha = focus && !neighbors.has(n.id) ? 0.2 : 1;
     ctx.fillStyle = highlighted
       ? palette.accent
       : settings.value.groups.find(
-          (g) =>
-            g.query &&
-            n.note &&
-            matchesQuery(n.note, g.query, texts.value.get(n.id) || ""),
+          (g) => g.query && n.note && matchesQuery(n.note, g.query, texts.value.get(n.id) || ""),
         )?.color || palette.node;
     ctx.beginPath();
     ctx.arc(n.x, n.y, radius(n), 0, Math.PI * 2);
     ctx.fill();
+    if (highlighted) {
+      ctx.save();
+      ctx.lineWidth = 1.5 / scale;
+      ctx.strokeStyle = palette.accent;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, radius(n) + 3 / scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     const alpha = highlighted
       ? 1
-      : Math.min(
-          1,
-          Math.max(0, (scale - settings.value.labelThreshold + 0.35) / 0.6),
-        );
+      : Math.min(1, Math.max(0, (scale - settings.value.labelThreshold + 0.35) / 0.6));
     if (alpha > 0) {
       ctx.globalAlpha *= alpha;
       ctx.font = `${11 / Math.sqrt(scale)}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
       ctx.textAlign = "center";
       ctx.fillStyle = highlighted ? palette.accent : palette.text;
-      ctx.fillText(n.title, n.x, n.y + radius(n) + 15 / Math.sqrt(scale));
+      {
+        if (
+          !highlighted &&
+          (Math.abs(n.x * scale + offset.x) > width / 2 + 120 ||
+            Math.abs(n.y * scale + offset.y) > height / 2 + 30)
+        )
+          continue;
+        const font = Math.max(11, Math.min(15, 10 * Math.sqrt(scale))) / scale;
+        ctx.font = (highlighted ? "600 " : "") + font + 'px "Microsoft YaHei UI",sans-serif';
+        const half = ctx.measureText(n.title).width / 2 + 3 / scale,
+          h = font * 0.65,
+          r = radius(n) + 3 / scale;
+        const crowded = nodes.length > 300;
+        const candidates = [
+          [n.x, n.y + r + h],
+          [n.x, n.y - r - h],
+          [n.x + r + half, n.y],
+          [n.x - r - half, n.y],
+          [n.x - half * 0.72, n.y + r + h],
+          [n.x + half * 0.72, n.y + r + h],
+          [n.x + half * 0.67, n.y - r - h],
+          [n.x - half * 0.67, n.y - r - h],
+        ];
+        const candidate =
+          candidates.find(([x, y]) => {
+            if (
+              Math.abs(x * scale + offset.x) + half * scale > width / 2 ||
+              Math.abs(y * scale + offset.y) + h * scale > height / 2
+            )
+              return false;
+            if (
+              !crowded &&
+              nodes.some(
+                (q) => q !== n && Math.abs(q.x - x) < half + radius(q) && Math.abs(q.y - y) < h + radius(q),
+              )
+            )
+              return false;
+            return !placed.some(
+              ([a, b, c, d]) => Math.abs(x - a) < half + c + 2 / scale && Math.abs(y - b) < h + d + 2 / scale,
+            );
+          }) || (highlighted ? candidates[0] : null);
+        if (candidate) {
+          const [x, y] = candidate;
+          placed.push([x, y, half, h]);
+          ctx.save();
+          ctx.textBaseline = "middle";
+          ctx.strokeStyle = bg;
+          ctx.lineWidth = 3 / scale;
+          ctx.strokeText(n.title, x, y);
+          ctx.fillText(n.title, x, y);
+          ctx.restore();
+        }
+      }
     }
   }
   ctx.globalAlpha = 1;
@@ -217,9 +256,7 @@ function rebuild() {
   const d = data.value;
   nodes = d.nodes.map((n) => ({
     ...n,
-    ...(previousNodes.has(n.id)
-      ? { x: previousNodes.get(n.id).x, y: previousNodes.get(n.id).y }
-      : {}),
+    ...(previousNodes.has(n.id) ? { x: previousNodes.get(n.id).x, y: previousNodes.get(n.id).y } : {}),
   }));
   edges = d.edges.map((e) => ({ ...e }));
   count.value = nodes.length;
@@ -243,6 +280,11 @@ function rebuild() {
       }
     });
   if (!props.enabled) simulation.stop();
+  else if (reduced()) {
+    // Settle off screen, then present a single still frame.
+    simulation.stop().tick(nodes.length > 300 ? 30 : 90);
+    fit();
+  }
   schedule();
 }
 function fit() {
@@ -253,14 +295,7 @@ function fit() {
     maxx = Math.max(...xs),
     miny = Math.min(...ys),
     maxy = Math.max(...ys);
-  scale = Math.max(
-    0.12,
-    Math.min(
-      2,
-      (width - 80) / (maxx - minx + 80),
-      (height - 80) / (maxy - miny + 80),
-    ),
-  );
+  scale = Math.max(0.12, Math.min(2, (width - 80) / (maxx - minx + 80), (height - 80) / (maxy - miny + 80)));
   offset = { x: (-(maxx + minx) / 2) * scale, y: (-(maxy + miny) / 2) * scale };
   schedule();
 }
@@ -337,8 +372,7 @@ function move(e: PointerEvent) {
   const p = position(e);
   if (!pointers.has(e.pointerId)) {
     hovered.value = hit(p);
-    if (canvas.value)
-      canvas.value.style.cursor = hovered.value ? "pointer" : "grab";
+    if (canvas.value) canvas.value.style.cursor = hovered.value ? "pointer" : "grab";
     schedule();
     return;
   }
@@ -396,18 +430,7 @@ function wheel(e: WheelEvent) {
 }
 function key(e: KeyboardEvent) {
   if (
-    [
-      "+",
-      "=",
-      "-",
-      "ArrowLeft",
-      "ArrowRight",
-      "ArrowUp",
-      "ArrowDown",
-      "0",
-      "Home",
-      "Escape",
-    ].includes(e.key)
+    ["+", "=", "-", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "0", "Home", "Escape"].includes(e.key)
   ) {
     e.preventDefault();
     if (e.key === "+" || e.key === "=") zoom(1.2);
@@ -428,7 +451,7 @@ function visibility() {
     frame = 0;
   } else if (props.enabled) {
     resize();
-    simulation?.alpha(0.1).restart();
+    if (!reduced()) simulation?.alpha(0.1).restart();
     schedule();
   }
 }
@@ -473,12 +496,7 @@ watch(
   { deep: true },
 );
 watch(
-  () => [
-    settings.value.center,
-    settings.value.repel,
-    settings.value.link,
-    settings.value.distance,
-  ],
+  () => [settings.value.center, settings.value.repel, settings.value.link, settings.value.distance],
   () => {
     if (canvas.value) rebuild();
   },
@@ -497,7 +515,7 @@ watch(
   (enabled) => {
     if (enabled) {
       resize();
-      simulation?.alpha(0.1).restart();
+      if (!reduced()) simulation?.alpha(0.1).restart();
       schedule();
     } else {
       simulation?.stop();
@@ -581,12 +599,7 @@ onBeforeUnmount(() => {
         <Icon name="fit" />
         <span v-if="compact" class="sidebar-tooltip" aria-hidden="true">适合屏幕</span>
       </button>
-      <button
-        v-if="compact"
-        class="icon-button"
-        aria-label="打开全局图谱"
-        @click="emit('expand')"
-      >
+      <button v-if="compact" class="icon-button" aria-label="打开全局图谱" @click="emit('expand')">
         <Icon name="graph" :size="15" />
         <span class="sidebar-tooltip" aria-hidden="true">打开全局图谱</span>
       </button>
@@ -609,30 +622,20 @@ onBeforeUnmount(() => {
     </div>
     <p v-if="textLoading" class="graph-empty">正在加载全文筛选…</p>
     <p v-else-if="!count" class="graph-empty">没有符合筛选条件的笔记</p>
-    <section
-      v-if="showSettings && !compact"
-      class="graph-settings"
-      aria-label="图谱设置面板"
-    >
+    <section v-if="showSettings && !compact" class="graph-settings" aria-label="图谱设置面板">
       <details open>
         <summary>过滤</summary>
         <label
-          >分类<select v-model="settings.category" aria-label="图谱分类">
-            <option value="">全部分类</option>
-            <option
-              v-for="category in index.categories || []"
-              :key="category.id"
-              :value="category.id"
-            >
-              {{ category.id }}
-            </option>
+          >文件夹<select v-model="settings.folder" aria-label="图谱文件夹" @change="settings.category = ''">
+            <option value="">全部文件夹</option>
+            <option v-for="folder in folderOptions" :key="folder" :value="folder">{{ folder }}</option>
           </select></label
         >
+        <button v-if="settings.category" class="vault-button" @click="settings.category = ''">
+          清除旧筛选 · {{ settings.category }}
+        </button>
         <label
-          >关系状态<select
-            v-model="settings.relationStatus"
-            aria-label="图谱关系状态"
-          >
+          >关系状态<select v-model="settings.relationStatus" aria-label="图谱关系状态">
             <option value="all">全部关系</option>
             <option value="confirmed">已确认</option>
             <option value="inferred">推断</option>
@@ -649,11 +652,7 @@ onBeforeUnmount(() => {
             ]"
             :key="type.id"
           >
-            <input
-              v-model="settings.relationTypes"
-              type="checkbox"
-              :value="type.id"
-            />{{ type.name }}
+            <input v-model="settings.relationTypes" type="checkbox" :value="type.id" />{{ type.name }}
           </label>
         </fieldset>
         <label
@@ -676,34 +675,21 @@ onBeforeUnmount(() => {
       <details>
         <summary>分组</summary>
         <div v-for="(group, i) in settings.groups" :key="i" class="color-group">
-          <input
-            v-model="group.query"
-            placeholder="path:历史/"
-            aria-label="分组筛选"
-          /><input
+          <input v-model="group.query" placeholder="path:历史/" aria-label="分组筛选" /><input
             v-model="group.color"
             type="color"
             aria-label="分组颜色"
-          /><button
-            class="icon-button"
-            aria-label="删除分组"
-            @click="settings.groups.splice(i, 1)"
-          >
+          /><button class="icon-button" aria-label="删除分组" @click="settings.groups.splice(i, 1)">
             <Icon name="close" :size="12" />
           </button>
         </div>
-        <button
-          class="vault-button"
-          @click="settings.groups.push({ query: '', color: '#a88bfa' })"
-        >
+        <button class="vault-button" @click="settings.groups.push({ query: '', color: '#a88bfa' })">
           添加分组
         </button>
       </details>
       <details>
         <summary>显示</summary>
-        <label class="check"
-          ><span>箭头</span
-          ><input v-model="settings.arrows" type="checkbox" /></label
+        <label class="check"><span>箭头</span><input v-model="settings.arrows" type="checkbox" /></label
         ><label
           >节点尺寸<input
             v-model.number="settings.nodeSize"
@@ -737,26 +723,11 @@ onBeforeUnmount(() => {
             max="0.3"
             step="0.01" /></label
         ><label
-          >排斥力<input
-            v-model.number="settings.repel"
-            type="range"
-            min="20"
-            max="600"
-            step="10" /></label
+          >排斥力<input v-model.number="settings.repel" type="range" min="20" max="600" step="10" /></label
         ><label
-          >连接力<input
-            v-model.number="settings.link"
-            type="range"
-            min="0.05"
-            max="1"
-            step="0.05" /></label
+          >连接力<input v-model.number="settings.link" type="range" min="0.05" max="1" step="0.05" /></label
         ><label
-          >连线距离<input
-            v-model.number="settings.distance"
-            type="range"
-            min="20"
-            max="180"
-            step="5"
+          >连线距离<input v-model.number="settings.distance" type="range" min="20" max="180" step="5"
         /></label>
       </details>
       <button
@@ -769,11 +740,7 @@ onBeforeUnmount(() => {
         恢复默认设置
       </button>
     </section>
-    <section
-      v-if="showList && !compact"
-      class="graph-node-list"
-      aria-label="图谱节点列表"
-    >
+    <section v-if="showList && !compact" class="graph-node-list" aria-label="图谱节点列表">
       <h3>节点 · {{ count }}</h3>
       <button
         v-for="node in data.nodes"

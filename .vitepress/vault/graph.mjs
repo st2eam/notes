@@ -2,6 +2,7 @@ import { matchesQuery, neighborhood, parseQuery } from "./model.mjs";
 export const defaultGraphSettings = () => ({
   query: "",
   category: "",
+  folder: "",
   relationTypes: ["citation", "similar", "subordinate", "causal"],
   relationStatus: "all",
   orphans: true,
@@ -41,6 +42,7 @@ export function graphData(index, settings, current, depth = 1, documents = []) {
   let notes = index.notes.filter(
     (n) =>
       matchesQuery(n, query, texts.get(n.id) || "") &&
+      (!settings.folder || n.folder === settings.folder || n.folder?.startsWith(settings.folder + "/")) &&
       (!settings.category ||
         (n.categories || []).some(
           (c) =>

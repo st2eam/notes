@@ -2,18 +2,13 @@
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { useData, withBase } from "vitepress";
 
-type InstallPrompt = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: string }>;
-};
+import { installPrompt, type InstallPrompt } from "../composables/useInstall";
 const { page } = useData();
 const offline = ref(false);
 const ready = ref(false);
 const update = ref(false);
-const installPrompt = ref<InstallPrompt | null>(null);
 let registration: ServiceWorkerRegistration | undefined;
 let timer: ReturnType<typeof setInterval> | undefined;
-const dismissed = ref(false);
 let hadController = false;
 let reloading = false;
 function cacheCurrentNote() {
@@ -41,13 +36,6 @@ const changed = () => {
 };
 const check = () => { if (navigator.onLine) registration?.update().catch(() => {}); };
 const visible = () => { if (!document.hidden) check(); };
-async function install() {
-  const prompt = installPrompt.value;
-  if (!prompt) return;
-  installPrompt.value = null;
-  await prompt.prompt();
-  await prompt.userChoice;
-}
 function refresh() {
   registration?.waiting?.postMessage({ type: "SKIP_WAITING" });
 }
@@ -93,11 +81,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <aside v-if="update || offline || (installPrompt && !dismissed)" class="pwa-status" aria-label="应用状态">
-    <span role="status">{{ update ? '新版本已准备好' : offline ? (ready ? '离线阅读 · 可打开已缓存笔记' : '当前离线 · 联网后可启用离线阅读') : '将知识库安装到设备' }}</span>
+  <aside v-if="update || offline" class="pwa-status" aria-label="应用状态">
+    <span role="status">{{ update ? '新版本已准备好' : ready ? '离线阅读 · 可打开已缓存笔记' : '当前离线 · 联网后可启用离线阅读' }}</span>
     <button v-if="update" type="button" @click="refresh">刷新更新</button>
-    <button v-else-if="installPrompt && !offline" type="button" @click="install">安装</button>
-    <button v-if="!update && !offline" type="button" aria-label="关闭安装提示" @click="dismissed = true">×</button>
   </aside>
 </template>
 

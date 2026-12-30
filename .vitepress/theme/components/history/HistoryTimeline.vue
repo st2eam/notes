@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { move } from "../vault/motion.mjs";
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useRouter, withBase } from "vitepress";
 import { data as allNotes } from "../../../vault/history.data";
@@ -62,6 +63,14 @@ const phase = computed(() => props.scope === "中国史" ? selectJiangshanPhase(
 const previousYear = computed(() => [...stops.value].reverse().find(stop => stop.year < cursorYear.value)?.year);
 const nextYear = computed(() => stops.value.find(stop => stop.year > cursorYear.value)?.year);
 const position = computed(() => historyTimelinePosition(cursorYear.value, domain.value));
+const marker=ref<HTMLElement>();
+const dragging=ref(false);
+defineExpose({mapNote, mapView});
+watch(position,(next,old)=>{
+  if(!marker.value)return;
+  const dx=dragging.value?0:((old-next)/100)*(marker.value.parentElement?.clientWidth||0);
+  move(marker.value,{transform:dx?[`translateX(${dx}px)`,"translateX(0px)"]:"translateX(0px)"},"timeline");
+},{flush:"post"});
 const noteHref = (note: VaultNote) => withBase(isEmbedded.value && typeof window !== "undefined"
   ? embedHref(note.route, window.location.search) : note.route);
 
@@ -166,7 +175,7 @@ onBeforeUnmount(() => { if (scrollFrame) cancelAnimationFrame(scrollFrame); });
         <div class="history-step"><button type="button" :disabled="previousYear == null" @click="previousYear != null && setYear(previousYear)">上一事件年</button><button type="button" :disabled="nextYear == null" @click="nextYear != null && setYear(nextYear)">下一事件年</button></div>
       </div>
       <p v-if="yearError" class="history-year-error" role="alert">{{ yearError }}</p>
-      <div class="history-ruler"><div class="history-distribution" aria-hidden="true"><span v-for="stop in stops" :key="stop.year" v-memo="[stop, domain]" :style="{ left: historyTimelinePosition(stop.year, domain) + '%', height: Math.min(22, 4 + stop.count * 3) + 'px' }"></span><i :style="{ left: position + '%' }"></i></div><label><span class="history-sr-only">拖动指针选择年份</span><input class="history-slider" type="range" :min="historyYearIndex(domain.from)" :max="Math.max(historyYearIndex(domain.from) + 1, historyYearIndex(domain.to))" :value="historyYearIndex(cursorYear)" :disabled="domain.from === domain.to" step="1" :aria-valuetext="formatHistoryYear(cursorYear)" @input="moveCursor" /></label><div class="history-ticks" aria-hidden="true"><span v-for="(year, i) in ticks" :key="year" :class="{ 'history-tick-secondary': i % 2 === 1 }" :style="{ left: historyTimelinePosition(year, domain) + '%' }">{{ formatHistoryYear(year) }}</span></div></div>
+      <div class="history-ruler"><div class="history-distribution" aria-hidden="true"><span v-for="stop in stops" :key="stop.year" v-memo="[stop, domain]" :style="{ left: historyTimelinePosition(stop.year, domain) + '%', height: Math.min(22, 4 + stop.count * 3) + 'px' }"></span><i ref="marker" :style="{ left: position + '%' }"></i></div><label><span class="history-sr-only">拖动指针选择年份</span><input class="history-slider" type="range" @pointerdown="dragging=true" @lostpointercapture="dragging=false" @change="dragging=false" @blur="dragging=false" :min="historyYearIndex(domain.from)" :max="Math.max(historyYearIndex(domain.from) + 1, historyYearIndex(domain.to))" :value="historyYearIndex(cursorYear)" :disabled="domain.from === domain.to" step="1" :aria-valuetext="formatHistoryYear(cursorYear)" @input="moveCursor" /></label><div class="history-ticks" aria-hidden="true"><span v-for="(year, i) in ticks" :key="year" :class="{ 'history-tick-secondary': i % 2 === 1 }" :style="{ left: historyTimelinePosition(year, domain) + '%' }">{{ formatHistoryYear(year) }}</span></div></div>
       <p class="history-timeline-help">拖动年份切换疆域与事件。短线表示事件起始年份；疆域按已有阶段展示，非逐年复原。</p>
     </section>
   </section>

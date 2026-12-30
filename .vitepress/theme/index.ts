@@ -24,10 +24,13 @@ import AttentionLab from "./components/ai/AttentionLab.vue";
 import RetrievalLab from "./components/ai/RetrievalLab.vue";
 import ToolSafetyLab from "./components/ai/ToolSafetyLab.vue";
 import "./components/ai/ai-lab.css";
+import "./components/math/math-lab.css";
+import "./components/vault/workspace.css";
+import "./components/vault/visuals.css";
 import DiceProbabilityLab from "./components/math/DiceProbabilityLab.vue";
 import CardProbabilityLab from "./components/math/CardProbabilityLab.vue";
 import ExpectedValueLab from "./components/math/ExpectedValueLab.vue";
-import "./components/math/math-lab.css";
+
 
 import { withBase, type Theme } from "vitepress";
 import { redirectTarget } from "../redirects.mjs";

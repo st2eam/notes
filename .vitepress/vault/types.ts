@@ -104,6 +104,7 @@ export type VaultGraphIndex = Omit<VaultIndex, "links"> & {
 
 export interface GraphSettings {
   query: string;
+  folder: string;
   category: string;
   relationTypes: string[];
   relationStatus: "all" | "confirmed" | "inferred";

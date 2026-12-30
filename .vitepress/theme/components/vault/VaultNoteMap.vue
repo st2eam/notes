@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reduced } from "./motion.mjs";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { withBase } from "vitepress";
 import type { VaultNote } from "../../../vault/types";
@@ -501,6 +502,7 @@ async function initializeMap() {
     leaflet = await import("leaflet");
     if (!alive || !host.value) return;
     map = leaflet.map(host.value, {
+      zoomAnimation: !reduced(), markerZoomAnimation: !reduced(), inertia: !reduced(),
       zoomControl: false, attributionControl: false, fadeAnimation: false, scrollWheelZoom: Boolean(props.expanded),
       minZoom: -3, maxZoom: MAX_ZOOM, zoom: DEFAULT_ZOOM, zoomSnap: 0, worldCopyJump: false,
       maxBounds: [[-75, -180], [85, 180]], maxBoundsViscosity: 0.8,
