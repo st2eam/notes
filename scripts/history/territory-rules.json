@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "sourceCommit": "4f693d5cdf4255aac120d37587e167a90417b792",
+  "license": "GPL-3.0-only",
+  "sourceNotice": "https://github.com/DeanChensj/jiangshan-map/blob/4f693d5cdf4255aac120d37587e167a90417b792/data/atlas/README.md",
+  "coverage": [-403, 1948],
+  "thresholds": {
+    "minOverlapDeg2": 0.02,
+    "minGapDeg2": 0.005,
+    "minClipDegrees": 2.5
+  },
+  "referenceDates": [
+    {"town":"大梁","dynasty":"zhanguo","noteYear":-361,"source":"wei","reason":"笔记用前361年作检索节点，迁都纪年有异说"}
+  ],
+  "evidence": {
+    "zhanguo": "https://github.com/DeanChensj/jiangshan-map/blob/4f693d5cdf4255aac120d37587e167a90417b792/js/map_data.js",
+    "zheng": "历史/中国史/东周/事件/韩哀侯攻灭郑国并迁都新郑.md",
+    "qin": "历史/中国史/东周/事件/商鞅变法.md",
+    "wei": "历史/中国史/东周/事件/魏迁大梁.md",
+    "bashu": "历史/中国史/东周/事件/秦司马错灭巴、蜀.md",
+    "zhongshan": "历史/中国史/东周/事件/赵惠文王彻底攻灭中山国.md",
+    "song": "历史/中国史/东周/事件/齐湣王灭宋，齐楚魏三分宋地（魏得商丘、楚得彭城、齐得定陶）.md",
+    "six": "历史/中国史/秦/事件/秦灭六国.md",
+    "maurya": "https://www.metmuseum.org/essays/mauryan-empire-ca-323-185-b-c",
+    "seleucid": "https://www.iranicaonline.org/articles/seleucid-era/",
+    "bactria": "https://www.iranicaonline.org/articles/diodotus/",
+    "persia": "历史/世界史/亚洲/波斯/事件/大流士三世败亡.md"
+  },
+  "lifetimes": [
+    {"names":["郑"],"through":-376,"source":"zheng"},
+    {"names":["巴","蜀"],"through":-317,"source":"bashu"},
+    {"names":["中山"],"through":-297,"source":"zhongshan"},
+    {"names":["宋"],"through":-287,"source":"song"},
+    {"names":["韩"],"through":-231,"source":"six"},
+    {"names":["赵"],"through":-229,"source":"six"},
+    {"names":["魏"],"through":-226,"source":"six"},
+    {"names":["楚"],"through":-224,"source":"six"},
+    {"names":["燕","代"],"through":-223,"source":"six"},
+    {"names":["孔雀帝国","孔雀王朝"],"since":-323,"source":"maurya"},
+    {"names":["塞琉古王国","塞琉古（条支）","巴克特里亚（塞琉古）"],"since":-312,"source":"seleucid"},
+    {"names":["大夏（巴克特里亚）"],"since":-256,"source":"bactria"},
+    {"names":["波斯（阿契美尼德）"],"through":-330,"source":"persia"}
+  ],
+  "checkpoints": [
+    {"year":-400,"polities":["秦","魏","赵","韩","郑","周","齐","楚","燕","巴","蜀","中山"],"seats":{"雍城":"秦","安邑":"魏","晋阳":"赵","阳翟":"韩","新郑":"郑"},"notSeats":["咸阳","大梁","栎阳","邯郸"]},
+    {"year":-375,"polities":["秦","魏","赵","韩","周","齐","楚","燕","巴","蜀","中山"],"seats":{"栎阳":"秦","安邑":"魏","邯郸":"赵","新郑":"韩"},"notSeats":["咸阳","雍城","阳翟","大梁"]},
+    {"year":-350,"polities":["秦","魏","赵","韩","周","齐","楚","燕","巴","蜀","中山"],"seats":{"咸阳":"秦","大梁":"魏","邯郸":"赵","新郑":"韩"},"notSeats":["栎阳","安邑","阳翟","雍城"]}
+  ]
+}

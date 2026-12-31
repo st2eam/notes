@@ -6,6 +6,7 @@ import { data as allNotes } from "../../../vault/history.data";
 import { createHistorySearchIndex, eventTime, filterHistoryEvents, historyYearRange } from "../../../vault/history.mjs";
 import { validHistoryYear } from "../../../vault/history-time.mjs";
 import { clampHistoryYear, formatHistoryYear, historyEventsAtYear, historyExplorerDomain, historyIndexYear, historyTimelinePosition, historyTimelineStops, historyTimelineTicks, historyYearIndex } from "../../../vault/history-timeline.mjs";
+import { clioYearSupported } from "../../../vault/clio-world.mjs";
 import { selectJiangshanPhase } from "../../../vault/jiangshan-map.mjs";
 import { embedHref } from "../../../vault/embed.mjs";
 import { useEmbedMode } from "../../composables/useEmbedMode";
@@ -59,7 +60,16 @@ const matchingIds = computed(() => new Set(matching.value.map(note => note.id)))
 const active = computed(() => filtered.value.find(note => note.id === activeId.value));
 const mapNote = computed(() => active.value || overview.value);
 const mapView = computed<MapViewState>(() => ({ year: cursorYear.value, ...mapSettings.value }));
+const preferWorld = ref(false);
+const worldAtlas = computed(() => (props.scope === "世界史" || preferWorld.value) && clioYearSupported(cursorYear.value));
 const phase = computed(() => props.scope === "中国史" ? selectJiangshanPhase(cursorYear.value) : null);
+const stageTitle = computed(() => {
+  if (worldAtlas.value) return "世界政权 · Cliopatria";
+  if (!phase.value) return cursorYear.value >= 1949 ? "现代地理参照 · 非当年疆域复原" : "地理参照 · 该年代暂无疆域资料";
+  const { period, title } = phase.value;
+  const brief = title.split(" · ")[0].replace(/（([^）]*)$/, "（$1）");
+  return brief.startsWith(period) ? brief : period + " · " + brief;
+});
 const previousYear = computed(() => [...stops.value].reverse().find(stop => stop.year < cursorYear.value)?.year);
 const nextYear = computed(() => stops.value.find(stop => stop.year > cursorYear.value)?.year);
 const position = computed(() => historyTimelinePosition(cursorYear.value, domain.value));
@@ -75,7 +85,7 @@ const noteHref = (note: VaultNote) => withBase(isEmbedded.value && typeof window
   ? embedHref(note.route, window.location.search) : note.route);
 
 watch(() => props.scope, () => {
-  reset(); fullRange.value = false; cursorYear.value = -400; activeId.value = "";
+  reset(); preferWorld.value = false; fullRange.value = false; cursorYear.value = -400; activeId.value = "";
 });
 watch([filtered, domain], () => setYear(clampHistoryYear(cursorYear.value, domain.value)), { immediate: true });
 function reset() { group.value = ""; search.value = ""; start.value = ""; end.value = ""; }
@@ -108,6 +118,8 @@ function moveCursor(event: Event) {
 function jumpToYear() {
   const year = Number(yearDraft.value);
   if (!validHistoryYear(year)) { yearError.value = "请输入非零整数年份；公元前年份用负数。"; return; }
+  if (year < domain.value.from && !start.value && !fullRange.value &&
+      year >= historyExplorerDomain(notes.value, true).from) fullRange.value = true;
   if (year < domain.value.from || year > domain.value.to) {
     yearError.value = `当前范围为 ${domain.value.from} 至 ${domain.value.to} 年；可切换全部年代或调整范围。`;
     return;
@@ -151,8 +163,8 @@ onBeforeUnmount(() => { if (scrollFrame) cancelAnimationFrame(scrollFrame); });
     </div>
     <div class="history-stage">
       <main class="history-map" aria-label="历史疆域与事件地图">
-        <ClientOnly><VaultNoteMap :note="mapNote" :notes="allNotes" :enabled="true" expanded explorer :view="mapView" :focus-request="mapFocusRequest" :focus-year="mapFocusYear" @view-change="updateMapView" @open="openPlace" /><template #fallback><div class="history-map-placeholder">正在载入历史地图…</div></template></ClientOnly>
-        <div class="history-map-era" aria-live="polite"><strong>{{ formatHistoryYear(cursorYear) }}</strong><span>{{ phase ? phase.period + ' · ' + phase.title : cursorYear >= 1949 ? '现代地理参照 · 非当年疆域复原' : '地理参照 · 该年代暂无疆域资料' }}</span></div>
+        <ClientOnly><VaultNoteMap :note="mapNote" :notes="allNotes" :enabled="true" expanded explorer :view="mapView" :world-atlas="worldAtlas" @change-source="preferWorld = $event" :focus-request="mapFocusRequest" :focus-year="mapFocusYear" @view-change="updateMapView" @open="openPlace" /><template #fallback><div class="history-map-placeholder">正在载入历史地图…</div></template></ClientOnly>
+        <div class="history-map-era" aria-live="polite"><strong>{{ formatHistoryYear(cursorYear) }}</strong><span>{{ stageTitle }}</span></div>
       </main>
       <aside class="history-event-rail" aria-label="年代事件侧栏">
         <div class="history-rail-heading"><strong>年代事件</strong><span>{{ filtered.length }} 条</span></div>
@@ -268,7 +280,7 @@ onBeforeUnmount(() => { if (scrollFrame) cancelAnimationFrame(scrollFrame); });
   .history-browser .history-year-context > p { display: none; }
   .history-browser .history-event { padding: 10px 12px; }
   .history-event strong { font-size: 16px; }
-  .history-map-era { top: 8px; left: 8px; padding: 7px 9px; max-width: calc(100% - 100px); }
+  .history-map-era { top: 8px; left: 8px; padding: 7px 9px; max-width: calc(100% - 154px); }
   .history-map-era strong { font-size: 14px; }
   .history-map-era span { font-size: 10px; }
   .history-navigator { padding: 10px 12px 8px; }

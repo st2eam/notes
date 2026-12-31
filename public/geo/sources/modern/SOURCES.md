@@ -38,9 +38,20 @@
 - 固定提交内 `110m_cultural/ne_110m_admin_0_countries.VERSION.txt` 标明数据集版本为 **5.1.1**，逐字节保存同名文件。版本标签不是统一的边界年份；原始属性中的 `POP_YEAR`、`GDP_YEAR` 也不能作为边界年份。
 - 该提交的原始数据集 HTML 说明另存为 `ne_110m_admin_0_countries.source.html.txt`，内容不变，增加 `.txt` 后缀以避免作为可执行网页提供。构建过程只保存、校验其字节，不执行其中的脚本，也不跟随文内链接。
 - Natural Earth 原始项目许可保存为 `natural-earth-LICENSE.md`，声明其地图数据属于公共领域。输出归属文字为 `Made with Natural Earth`。
-- 输出：`/geo/v1/modern-world.geojson`。保留全部原始几何与属性，中文 `displayName` 直接来自上游 `NAME_ZH`，要素 ID 为 `ne-admin0-{NE_ID}` 并检查唯一性。
+- 输出文件为 `/geo/v1/modern-world.geojson`。保留全部原始属性和 175 个要素的原始几何。其余两个要素各有一个自交环，处理方式见下文。中文 `displayName` 直接来自上游 `NAME_ZH`，要素 ID 为 `ne-admin0-{NE_ID}` 并检查唯一性。
 
 Natural Earth 的原始说明明确：默认按 **de facto（实际控制）** 绘制边界，而非 de jure（法律主张）。世界图保留该默认口径，不套用另一国家立场的替代边界，不与 geoBoundaries 中国图拼接为统一口径。切换两张现代参照图时，对台湾、争议地区等的表示可能不同，这属于来源差异。地图用于空间定位，不是主权裁决。
+
+### 两个自交环的处理
+
+构建脚本用 Shapely 2.1.2 的 `make_valid(method="linework")` 在原线段交点拆环。两个相交形成的面均予以保留，包括很窄的小面。每个原环仅增加一个交点，原有顶点、外包框和其余部分保持不变。构建时检查两块面的内部代表点均通过原环的奇偶填充判定，并校验所有 177 个要素的有效性。其他要素若出现新的自交，构建会失败。
+
+| 要素 | NE_ID | 调整范围 | 面积读数绝对差（平方度，约） |
+| --- | --- | --- | ---: |
+| 美国 | 1159321369 | 仅拆分第 9 个面，即阿拉斯加主体。其余 9 个面逐点保留 | 5.46 × 10⁻¹² |
+| 苏丹 | 1159321229 | 单个自交面拆为两个相接的面 | 1.57 × 10⁻⁷ |
+
+面积差比较的是 GEOS 对原自交几何和有效几何的平面计算结果。原环的反向小区域在代数面积中会抵消。这些数值不能解释为地理面积或边界变动。两处修复前后边界的 Hausdorff 距离实测均为 0 度。`metadata.json` 的 `world.geometryRepairs` 记录交点、从 0 开始的原面下标与允许的面积差上限。
 
 ## 目录接口与时间含义
 
@@ -55,14 +66,19 @@ Natural Earth 的原始说明明确：默认按 **de facto（实际控制）** �
 
 ## 固定校验与重新生成
 
+在仓库根目录运行。已有疆域检查的 Python 3.12 虚拟环境时可复用其中的 Shapely 2.1.2，跳过前两步。
+
 ```sh
-python3 -I scripts/geo/build-modern.py --download
-python3 -I scripts/geo/build-modern.py
+python3.12 -m venv /tmp/notes-territories
+/tmp/notes-territories/bin/python -m pip install --only-binary=:all: -r scripts/history/requirements-territories.txt
+/tmp/notes-territories/bin/python -I scripts/geo/build-modern.py --check
+/tmp/notes-territories/bin/python -I scripts/geo/build-modern.py
+node --test tests/geo-modern.test.mjs
 ```
 
-第一条命令通过正常 TLS 的 `curl` 获取固定提交的来源文件。每个文件各用一个新建空临时目录，下载工作目录保持在仓库，脚本不放入下载目录；不执行来源代码。全部 SHA-256 校验成功后才保存原件。第二条命令离线核对原件并重新生成。脚本要求 Python 隔离模式 `-I`，仅使用标准库，不安装依赖。
+`--check` 离线重算并逐字节比较现有输出，不写入文件。省略该选项可离线重新生成。只有需要重新下载固定版本原件时才使用 `--download`。下载通过启用 TLS 校验的 `curl` 进行。每个文件各用一个新建空临时目录，下载工作目录保持在仓库。脚本不放入下载目录，不执行来源代码。全部 SHA-256 校验成功后才保存原件。
 
-所有输入 SHA-256 固定在 `scripts/geo/build-modern.py` 中，输出时再次核对；`metadata.json` 记录 URL、输入 SHA-256、输出 SHA-256、字节数、要素数、版本、许可和广东名称几何核对证据。构建不写入当前日期，保留来源要素顺序和坐标，使用固定 JSON 编码，可逐字节重复生成。
+所有输入 SHA-256 固定在 `scripts/geo/build-modern.py` 中。构建时再次核对。`metadata.json` 记录 URL、输入 SHA-256、输出 SHA-256、字节数、要素数、版本、许可和几何核对证据。构建不写入当前日期，保留来源要素顺序，使用固定 JSON 编码，可逐字节重复生成。
 
 | 原始文件 | SHA-256 |
 | --- | --- |

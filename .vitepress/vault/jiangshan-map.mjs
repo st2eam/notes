@@ -63,8 +63,11 @@ export function describeJiangshanPlace(item, year, areas = [], selected, settlem
   const isArea = kind === "region" || kind === "polity";
   let candidates;
   if (isArea) {
+    if (kind === "polity" && year >= -403 && year <= -222) {
+      for (const name of [...names]) if (/^[秦魏韩赵燕齐楚郑宋鲁越]国$/.test(name)) names.push(name[0]);
+    }
     candidates = areas.filter(f => names.includes(normalizeName(f.properties?.title)))
-      .map((f, index) => ({ id: `area:${f.properties.layer}:${f.properties.title}:${index}`, name: f.properties.title,
+      .map((f, index) => ({ id: f.properties.id || `area:${f.properties.layer}:${f.properties.title}:${index}`, name: f.properties.title,
         feature: f, accuracy: "江山地图阶段示意边界，非精确测绘范围", source: jiangshanSource.source }));
   } else {
     const current = settlementsAt(year, settlements);
@@ -77,9 +80,10 @@ export function describeJiangshanPlace(item, year, areas = [], selected, settlem
   // Event-site coordinates may be transcribed from the same pinned upstream
   // milestones. Older gazetteers remain metadata, never a drawing fallback.
   const location = item.location || item.note?.geo?.place;
-  const upstreamPrefix = `https://github.com/DeanChensj/jiangshan-map/blob/${jiangshanSource.commit}/js/map_data.js`;
+  const upstreamPrefixes = [jiangshanSource.eventCommit, jiangshanSource.commit].map(commit =>
+    `https://github.com/DeanChensj/jiangshan-map/blob/${commit}/js/map_data.js`);
   const eventVariants = (location?.variants || []).filter(v => v.coordinates &&
-    (v.source?.url === upstreamPrefix || v.source?.url?.startsWith(upstreamPrefix + "#")) &&
+    upstreamPrefixes.some(prefix => v.source?.url === prefix || v.source?.url?.startsWith(prefix + "#")) &&
     (v.from == null || year >= v.from) && (v.to == null || year <= v.to));
   if (eventVariants.length) {
     const site = selectPlaceVariant({ variants: eventVariants }, year, selected || item.variant);
@@ -90,7 +94,8 @@ export function describeJiangshanPlace(item, year, areas = [], selected, settlem
   const variant = selected ? candidates.find(v => v.id === selected) || null : candidates.length === 1 ? candidates[0] : null;
   const name = item.name || variant?.name || item.title || item.reference;
   const modern = variant?.modern || (eventVariants.length && location.modernName);
-  const label = modern ? `${name}（今${modern}）` : name;
+  const label = modern && modern !== name && modern !== "具体古址与现代边界需结合史料考证"
+    ? `${name}（今${modern}）` : name;
   const missing = variant ? "" : year == null ? "选择年代后匹配江山地图地点" :
     !selectJiangshanPhase(year) ? "江山地图未覆盖该年代" :
     candidates.length > 1 ? "上游存在多个同名地点，请选择" : "江山地图此阶段未收录对应地点";

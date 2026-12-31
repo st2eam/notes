@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build modern reference maps from checksum-pinned originals (Python stdlib only).
+"""Build modern reference maps from checksum-pinned originals (Shapely 2.1.2).
 
     python3 -I scripts/geo/build-modern.py --download  # fetch and regenerate
     python3 -I scripts/geo/build-modern.py             # regenerate offline
+    python3 -I scripts/geo/build-modern.py --check     # compare without writing
 
 Downloaded sources are data: never execute them or import from their directories.
 """
@@ -15,6 +16,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+import shapely
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "public/geo/sources/modern"
@@ -96,6 +99,13 @@ GUANGDONG_INSIDE = {
 }
 GUANGDONG_OUTSIDE = {"南宁": (108.3669, 22.8170), "长沙": (112.9388, 28.2282)}
 
+# Only these two shells in the pinned Natural Earth edition cross themselves.
+# Identify them by stable source ID and component, never by translated name.
+WORLD_CROSSINGS = {
+    1159321369: (8, 1e-10),  # USA, Alaska
+    1159321229: (0, 2e-7),   # Sudan
+}
+
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
@@ -171,6 +181,56 @@ def contains(geometry, point):
                for polygon in polygons)
 
 
+def repair_world(features):
+    repairs = []
+    for feature in features:
+        ne_id = feature["properties"]["NE_ID"]
+        raw = feature["geometry"]
+        original = shapely.geometry.shape(raw)
+        if original.is_valid:
+            continue
+        if ne_id not in WORLD_CROSSINGS:
+            raise ValueError(f"Unreviewed Natural Earth geometry {ne_id}")
+        index, limit = WORLD_CROSSINGS[ne_id]
+        polygons = [raw["coordinates"]] if raw["type"] == "Polygon" else raw["coordinates"]
+        part = shapely.Polygon(polygons[index][0])
+        if len(polygons[index]) != 1 or not shapely.is_valid_reason(part).startswith("Self-intersection"):
+            raise ValueError(f"Unexpected source ring for {ne_id}")
+
+        # Split the crossing into two faces. Keep the narrow face too. A buffer
+        # or largest-component filter would remove a portion of the input path.
+        fixed = shapely.make_valid(part, method="linework")
+        if (fixed.geom_type != "MultiPolygon" or len(fixed.geoms) != 2
+                or fixed.boundary.hausdorff_distance(part.boundary) > 1e-12
+                or not math.isclose(fixed.length, part.length, rel_tol=1e-13)
+                or abs(fixed.area - part.area) > limit):
+            raise ValueError(f"Boundary or area changed beyond review limits for {ne_id}")
+        before = set(part.exterior.coords)
+        after = {point for face in fixed.geoms for point in face.exterior.coords}
+        if not before <= after or len(after - before) != 1:
+            raise ValueError(f"Expected one new crossing and all original vertices for {ne_id}")
+        crossing, = after - before
+        faces = []
+        # Stable component order, winding and starting vertex for reproducible JSON.
+        for face in sorted(shapely.orient_polygons(fixed).geoms, key=lambda g: -g.area):
+            if face.interiors or not ring_contains(face.representative_point().coords[0], polygons[index][0]):
+                raise ValueError(f"Unexpected even-odd fill for {ne_id}")
+            ring = list(face.exterior.coords)[:-1]
+            start = ring.index(crossing)
+            faces.append([[list(point) for point in ring[start:] + ring[:start + 1]]])
+        geometry = {"type": "MultiPolygon", "coordinates": polygons[:index] + faces + polygons[index + 1:]}
+        validate_geometry(geometry)
+        updated = shapely.geometry.shape(geometry)
+        if not updated.is_valid or updated.bounds != original.bounds:
+            raise ValueError(f"Invalid repaired geometry for {ne_id}")
+        feature["geometry"] = geometry
+        repairs.append({"NE_ID": ne_id, "sourcePolygonIndex": index, "intersection": crossing,
+                        "method": "Shapely make_valid(linework)", "areaDeltaLimitDeg2": limit})
+    if {r["NE_ID"] for r in repairs} != WORLD_CROSSINGS.keys():
+        raise ValueError("Unexpected set of Natural Earth self-intersections")
+    return repairs
+
+
 def verify_guangdong(features):
     matches = [f for f in features if f["properties"]["shapeName"] == "Guangzhou Province"]
     if len(matches) != 1 or matches[0]["properties"]["shapeID"] != "43563684B38891657012300":
@@ -203,7 +263,7 @@ def collection(original, identifier, commit, source_license, license_name, **met
     return result
 
 
-def build():
+def build(check=False):
     originals = {name: verified(name, (SOURCE / name).read_bytes()) for name in FILES}
     gb_metadata = json.loads(originals["geoBoundaries-CHN-ADM1-metaData.json"])
     if (gb_metadata["boundaryYear"] != "2019"
@@ -231,6 +291,7 @@ def build():
                 raise ValueError("Expected a GeoJSON Feature")
             validate_geometry(feature["geometry"])
     audit = verify_guangdong(china["features"])
+    repairs = repair_world(world["features"])
     if {f["properties"]["shapeName"] for f in china["features"]} != set(CHINA_NAMES):
         raise ValueError("Unexpected Chinese administrative names")
     for feature in china["features"]:
@@ -276,28 +337,35 @@ def build():
                   "featureId": "gb-chn-adm1-{shapeID}", "labelAudit": audit},
         "world": {"sourceCommit": NE_COMMIT, "edition": edition, "featureCount": 177,
                   "license": "Public Domain", "featureId": "ne-admin0-{NE_ID}",
+                  "geometryRepairs": repairs,
                   "boundaryConvention": "Natural Earth default de facto; no uniform boundary year"},
         "outputs": [{"file": str(path.relative_to(ROOT)), "sha256": sha256(content), "bytes": len(content)}
                     for path, content in generated.items()],
     }
     generated[SOURCE / "metadata.json"] = encode(manifest)
     for path, content in generated.items():
+        if path.exists() and path.read_bytes() == content:
+            continue
+        if check:
+            raise ValueError(f"Stale modern reference output {path.relative_to(ROOT)}")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
     for record in manifest["outputs"]:
         print(f"{record['sha256']}  {record['file']}  ({record['bytes']} bytes)")
-    print("Validated 34 Chinese units, 177 world features, unique IDs, finite WGS84 closed rings and Guangdong label geometry.")
+    print("Validated 34 Chinese units, 177 world geometries, two reviewed crossings and Guangdong label geometry.")
 
 
 def main():
     if not sys.flags.isolated:
         raise SystemExit("Run with isolated Python: python3 -I scripts/geo/build-modern.py [--download]")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--download", action="store_true", help="Fetch checksum-pinned originals using TLS curl")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--download", action="store_true", help="Fetch checksum-pinned originals using TLS curl")
+    mode.add_argument("--check", action="store_true", help="Verify generated files without writing")
     args = parser.parse_args()
     if args.download:
         acquire()
-    build()
+    build(check=args.check)
 
 
 if __name__ == "__main__":

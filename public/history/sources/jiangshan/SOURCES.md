@@ -1,14 +1,52 @@
 # 江山地图参考数据与处理记录
 
-## 固定版本与采用范围
+## 地图和事件分开取材
 
-参考项目：[DeanChensj/jiangshan-map](https://github.com/DeanChensj/jiangshan-map)。固定提交：[`897b9ad4e987fcface8728ffdfbe33e801a3dbae`](https://github.com/DeanChensj/jiangshan-map/tree/897b9ad4e987fcface8728ffdfbe33e801a3dbae)，获取日期：2026-11-17。署名：**DeanChensj/jiangshan-map and contributors**。
+中国史地图采用[江山时序 Jiangshan Atlas](https://github.com/DeanChensj/jiangshan-map) 的分期疆域，署名 **DeanChensj/jiangshan-map and contributors**。历史事件仍来自本地 Markdown 笔记。地图更新不会改写笔记中的纪年、书目或事件坐标。
 
-2026-11-18 核对上游 HEAD `f0a84fb0fe4f43b4a518c189365d4f226ce979aa`，下列四个文件与固定快照逐字节一致，因此继续使用原固定版本。文件摘要和逐项核对记录见仓库 `.vitepress/reports/history-content-review.json` 的 `source` 字段。
+| 用途 | 江山时序固定提交 | 本地来源 |
+| --- | --- | --- |
+| 政权、一级区划、聚落、河湖及地理参照 | [`4f693d5`](https://github.com/DeanChensj/jiangshan-map/tree/4f693d5cdf4255aac120d37587e167a90417b792) | [地图来源清单](atlas-v2/manifest.json)、[分期和聚落](atlas-v2/map_data.js.txt)、[筛选后的几何数据](../../jiangshan/source-subset.json) |
+| 事件代表点、里程碑对读及史书卷次 | [`897b9ad`](https://github.com/DeanChensj/jiangshan-map/tree/897b9ad4e987fcface8728ffdfbe33e801a3dbae) | [事件来源清单](manifest.json)、[事件原文](map-data/source.js.txt)、[文献映射](milestone-sources/source.js.txt) |
 
-侧栏地图及时间线事件地图统一使用此固定版本的政权轮廓、一级区划、聚落坐标、事件代表点、周边地理参照和河湖数据，用 Leaflet 渲染。地图不加载旧的 Cliopatria、Natural Earth 或 GeoNames 资源；旧笔记中的地理元数据仅用于名称、关联关系和导航，不作为绘图坐标或几何的回退来源。Markdown 笔记仍是事件和知识图谱的唯一内容来源，审计报告不作为另一份运行时事件库。
+两个清单分别记录完整提交号、上游文件地址和 SHA-256 摘要。地图清单里的 `commit` 指向地图版本，`eventCommit` 指向原有事件版本。两个版本都有 `js/map_data.js`，复现时须按用途选择。
 
-原始数据、许可及说明按原内容归档：
+## 年份、范围与对照
+
+江山地图覆盖公元前 403 年至公元 1948 年，共 17 个时期、233 个阶段，每个阶段使用一幅疆域图。公元前 1 年后是公元 1 年。分期交界年使用后一阶段的图。例如，前 400 年显示前 403 至前 376 年的轮廓，前 375 年切换到下一幅图。阶段内的事件和聚落可以按年变化，疆域轮廓保持不变。
+
+### 战国年代校订
+
+原始快照与都城记录保持不变，以下校订只影响显示。几何审计仍报告上游原始差异。
+
+- [郑州市文物局的郑韩故城资料](https://wwj.zhengzhou.gov.cn/wwyw/10104024.jhtml)记载郑国在新郑建都，直至前 375 年灭国。因此在前 403 至前 376 年补标新郑为郑都。前 375 年起按上游韩都记录显示。城址始终沿用同一坐标。
+- [大都会艺术博物馆](https://www.metmuseum.org/essays/mauryan-empire-ca-323-185-b-c)以约前 323 年为孔雀帝国起点。[《伊朗百科全书》](https://www.iranicaonline.org/articles/seleucid-era/)将塞琉古纪元起点记作前 312/311 年。以此为显示阈值，前 330 至前 324 年隐藏孔雀帝国，前 316 至前 313 年隐藏三条塞琉古相关标记及其点击面。阈值只作分期参考，不对应各地实际控制的确切年份。空白处不补画前身政权。
+- 21 幅图引用的 `jiangshan:49` 原名“北亚诸部”，标注点位于东经 77.82°、北纬 10.95°，与北亚地名矛盾。界面显示“南印度（待考）”，只作地理参照。原始编号、几何及名称保留，未代填其他时期的政权。
+- 魏迁大梁的纪年存在分歧。都城标记依江山地图在前 364 年切换，笔记的前 361 年检索节点保留。
+
+| [地图产物清单](../../jiangshan/manifest.json) | 数量 | 统计口径 |
+| --- | ---: | --- |
+| 政权要素 | 6179 | 按阶段累计，保留上游标注的主体政权、竞争政权、间接管辖和周边势力分类 |
+| 一级区划要素 | 4675 | 按阶段累计，198 幅图有可用区划，另 35 幅未显示一级区划 |
+| 去重面要素 / 坐标环 | 1927 / 2339 | 按上游要素和环编号去重，包含周边地理参照 |
+| 聚落记录 | 1376 | 按时期和起止年份计，同一地点可在多个时期出现 |
+| 河湖要素 | 260 | 仅采用河流和湖泊，按来源的有效年份显示 |
+
+聚落按出现和消失年份、古名、分段都城时期显示。来源把大梁列为魏都的起始年定为前 364 年，本地《魏迁大梁》笔记以约前 361 年为检索节点。两种纪年分别保留。某年缺少都城标记，不能据此排除该城曾是另一政权的都城。
+
+历史时间线使用 [Natural Earth 1∶5000 万陆地底图](../../../geo/SOURCES.md)。在中国史地图的「地图详情」中，可在「江山地图」与 [「世界政权」](../../../geo/clio-world/SOURCES.md) 之间切换。两套疆域独立显示，江山图上的空白不会自动由 Cliopatria 补齐。两者都覆盖所选年份时，在「江山地图」下勾选「古城位置对照」，即可查看同一城址代表点在两张图中分别落入哪些范围。重叠、空白、边界附近的点和两图差异都需另查史料，不能据此认定城址的实际归属。
+
+## 地图来源与使用范围
+
+据[江山时序固定版的图层说明](https://github.com/DeanChensj/jiangshan-map/blob/4f693d5cdf4255aac120d37587e167a90417b792/data/atlas/README.md)，政权轮廓源于 [Historical Basemaps — André Ourednik and contributors](https://github.com/aourednik/historical-basemaps)，一级区划由上游参照史籍绘制。上游曾概化至 0.01° 并手工调整，未逐要素记录全部来源。此处按 [GPLv3](license/LICENSE) 保留署名和处理源码。该许可仅适用于相应数据及其派生物。
+
+上游另列 CHGIS V6 和 Robert M. Hartwell China Historical GIS 衍生的府级边界，限制再分发。本项目遍历全部阶段，排除府级层引用的 1946 个要素编号，其中 45 个也被其他图层引用。独立政权和一级区划要素中，仍有 4 个坐标环与该层复用，原编号为 `57`、`221`、`447`、`920`。清单的 `review` 字段保留这些编号供复核。筛选没有裁切这些独立要素，也没有导出府级属性、府级专用几何、DataV 现代省界或 1949 年起的江山疆域图。
+
+地图处理器从 `js/atlas_snapshots.js` 中解析静态数据，按允许的图层及其引用筛选要素。从 `js/china_geo_data.js` 中只取河湖。两份混合来源文件只用于临时提取。脚本解码 VLQ 坐标，闭合多边形并统一外环逆时针、内环顺时针。GeoJSON 的 `properties.id` 跟踪固定版本内的源要素，同一政权改换轮廓后可能使用另一编号。发布前对单个无效面重建拓扑。政权之间仍可能重叠，图幅也有截断。不要据此精算领土面积或把图幅边缘当成国界。
+
+## 旧版事件和文献归档
+
+事件版本于 2026-11-17 获取。2026-11-18 核对上游提交 `f0a84fb0fe4f43b4a518c189365d4f226ce979aa` 时，下列四个文件与事件固定版本逐字节一致。核对记录见仓库 `.vitepress/reports/history-content-review.json` 中的 `source` 字段。
 
 | 文件 | 上游路径 | 字节数 |
 | --- | --- | ---: |
@@ -19,11 +57,11 @@
 
 每个文件的固定下载 URL、SHA-256 和获取版本见 [manifest.json](manifest.json)。JavaScript 以 `.js.txt` 归档，只解析静态字面量，不执行或作为网页脚本加载。
 
-## 内容对读与实际统计
+### 事件迁移时的统计
 
-`DYNASTY_DATA` 中的时期含起止年、代表年、阶段、事件和聚落。阶段以 `snap` 引用离散地图切片；事件含年份、叙述、地点和坐标，部分带月份、人物和多地点；聚落可含古今名、别名、都城时期和存在时段。文献映射以“时期键:年份”为键，同年多件事可能共享该键。
+`DYNASTY_DATA` 记录时期、分期、事件和聚落。文献映射使用“时期键:年份”，同年多件事可能共享一个键。下表的 204 个快照 ID 和 1763 条聚落记录只统计旧版事件文件。当前地图的统计见上表。
 
-本轮逐条读取全部上游叙述，并对原有中国史事件全文进行对应审计。统计由内容迁移与逐篇验证脚本复算：
+事件迁移时逐条核对上游叙述和原有中国史事件。下表由迁移与逐篇验证脚本统计。
 
 | 项目 | 数量 | 口径 |
 | --- | ---: | --- |
@@ -46,7 +84,7 @@
 
 详细对应见 `.vitepress/reports/history-content-review.json`：`events` 覆盖全部 526 条上游里程碑，`localEvents` 覆盖原有 310 篇事件，`edits` 保留原文摘要与关联目标。逐篇结果见 `.vitepress/reports/history-content-validation.json`。引用适配报告见 `.vitepress/reports/jiangshan-audit.json`。
 
-## 对应范围与史料限制
+### 对应范围与史料限制
 
 对应采用显式 `historyId` 清单。同年、同朝代和相近标题只能提供候选，不能单独确认同一事件。一篇笔记可以对应上游的多个阶段；一条合写里程碑也可以拆成多篇笔记，每组以 `scope` 说明实际覆盖的行动。
 
@@ -56,25 +94,48 @@
 
 界面“事件来源”展示对应范围与差异，有书目才显示书名卷次。上游文献属于进一步核验的线索，尚未逐卷核验所有叙述；缺少书目不等于内容没有对应，存在对应也不等于坐标精度或史实已获独立证明。少数单独核对的史籍原文在相应笔记中另列来源。
 
-## 地图来源与许可边界
+### 事件代表点
 
-上游代码和多数自编内容声明采用 GPL-3.0。本目录原始事件、文献及派生引用按 GPLv3 保留来源与许可；适配器由本项目编写，原始数据及处理源码随仓库提供。本记录不重新授权整个笔记仓库。
+事件代表点仅在记录的年份生效。原有笔记引用的江山事件坐标须逐项存在于[旧版事件原文](map-data/source.js.txt)的 `coord` 或 `siteCoords` 中。迁移时移除了 11 项无法核对的坐标，另有 500 项与来源相符。坐标相符只证明转录一致。聚落和事件代表点都可能偏离古址、宫城或战场的实际位置。
 
-上游不同图层并非统一许可：政权轮廓起源于 [Historical Basemaps — André Ourednik and contributors](https://github.com/aourednik/historical-basemaps) 并声明 GPL；一级行政区根据历史文献人工重绘，但早期来源记录不完整。本次采用政权与一级区划，保留江山地图、相关上游及 GPLv3 署名。原始说明见固定版本的 [data/atlas/README.md](https://github.com/DeanChensj/jiangshan-map/blob/897b9ad4e987fcface8728ffdfbe33e801a3dbae/data/atlas/README.md)。
+普通笔记地图使用江山资料。时间线还可显示笔记中有来源、符合所选年份的地点坐标。系统优先定位有据可查的发生地。若发生地缺少坐标，正文提及的其他城市不会代替它。同名多址时需要选择具体地点。即使地图上有位置点，也不能推断该年有可用的疆域资料。
 
-CHGIS/Hartwell 衍生府级边界明确排除在 GPL 之外，限制学术、非商业并禁止再分发；现代省界适用 DataV GeoAtlas 条款。本次不发布府级层、现代省界或包含这些层的完整压缩包。河湖和周边国家只保留独立的允许子集；周边国家是现代地理参照，不表示历史边界。
+## 本地校验与重建
 
-地图产物包含17个历史时期、204个阶段/快照、1406条有效聚落记录、260个河湖要素，以及1834个共享几何要素、2186条共享环。地图疆域覆盖前403年至1948年，无零年；阶段边界年属于后一个阶段。聚落遵循出现/消失年份、古名变化和分段都城时期。同城可以在多个时期重复计数。产物及摘要见 [地图 manifest](../../jiangshan/manifest.json)。这些统计不表示历史边界逐要素准确性已获核验。
+### 当前地图
 
-事件代表点仅在其记录年份生效，坐标必须逐项存在于固定 `map_data.js` 的 `coord` 或 `siteCoords` 中。本轮删除11项不在所标注来源中的坐标，剩余500项固定来源地点变体通过精确成员校验；不以近似坐标或其他来源填补。疆域覆盖之外，若同一固定来源确有该年的事件代表点，可以显示该点和周边地理参照，但不推定该年存在可用疆域。没有可显示地理资料时，侧栏隐藏“关联地点”，笔记仍保留文字地点说明。
+在仓库根目录运行下列命令。默认模式读取[已筛选子集](../../jiangshan/source-subset.json)和[新版分期数据](atlas-v2/map_data.js.txt)，核验固定摘要，离线重算并逐文件比较产物。脚本只解析静态字面量，不运行上游 JavaScript。
 
-默认选择可绘制的事件发生地，相关背景地点不会代替缺失的发生地；只有选中的地点显示 tooltip。同名多坐标要求选择。区域按地图可视尺寸的75%适配，展开详情时避让面板。来源和精度说明折叠，图层开关保留于大图工作区。
+```sh
+node scripts/history/jiangshan-map.mjs
+node --test tests/jiangshan-map.test.mjs
+```
 
-[旧地图资源](../../../geo/SOURCES.md)保留归档及原有许可记录。上游历史轮廓经过0.01度概化与人工修订，表示阶段示意；聚落及事件代表点均不等于古址、宫城或战场的精确位置。
+如需重新生成产物，运行 `node scripts/history/jiangshan-map.mjs --write`。若需复核提取过程，从[地图来源清单](atlas-v2/manifest.json)取得两个混合来源文件，存放在公开目录之外。下列命令先校验原始文件摘要，重新筛选后，再比对已固定的子集和地图产物。
 
-## 处理与复现
+```sh
+node scripts/history/jiangshan-map.mjs --atlas /path/to/atlas_snapshots.js --geography /path/to/china_geo_data.js
+```
 
-内容迁移工具为仓库内 `scripts/history/complete-content.mjs`。原有310篇事件始终从本地 Git 提交 `9d2d3c6c014b9b82f58c9c41314e414df508ac95` 读取，并核验原文摘要，避免从已插入链接的正文逆向还原。它用于复现本轮迁移；重跑会按固定基线重新生成这些事件，后续人工编辑正文前应相应维护迁移输入。连续重跑已核验全部2494篇 Markdown 字节不变。
+空间审计使用 `scripts/history/requirements-territories.txt` 中指定的 Python 依赖。在已安装这些依赖的环境中运行以下命令。
+
+```sh
+npm run atlas:check
+```
+
+### 面几何修复与复核
+
+保留固定来源、源要素 ID 和原始坐标。脚本先还原百分之一度的整数网格，在原线段的交点断开线段。逐个判断闭合区域是否属于原多边形，排除内洞，合并同一要素的多个外壳。仅删除没有面积的折返线和被同一要素完全覆盖的重复外壳。不平滑边界，不按现代河道吸附，也不在不同政权之间重新分配土地。
+
+[前 400 年原图](https://github.com/DeanChensj/jiangshan-map/blob/4f693d5cdf4255aac120d37587e167a90417b792/data/atlas/zhanguo/s_zhanguo_a.geojson)上，齐的边线回到原边并接触，月氏和阿伊努各有两处交叉，岛夷诸部有一块完全位于主面内部的重复外壳。处理后，齐保留接触点与内环，月氏、阿伊努保留切开的所有有效面片，岛夷诸部消除重复边界。该处理保留同一要素原有的落区判定，不作古地理考证。
+
+233 期共修复 303 种政权和一级区划轮廓，涉及 1252 条跨期记录，其中政权面 853 条、一级区划面 399 条。另修复 25 个湖泊，去除 6 条河流中的 11 段零长度线。每条修复规则按原始几何 SHA-256 匹配，仅保存顶点索引和新增交点。交点保留至多 12 位小数以防再次相交，位数不代表史料精度。用 `python3 -I scripts/history/repair-territories.py --write` 重新计算规则后，再运行地图生成命令。
+
+`scripts/history/territory-summary.json` 按阶段累计 7481 条待核查记录，去重后 2424 条，包括同层重叠、封闭空隙、图幅边缘和纪年等。发布面仍有自交或嵌套外壳时，检查会失败。通过几何有效性检查不能证明历史边界准确。
+
+### 旧版事件和文献
+
+内容迁移工具为仓库内 `scripts/history/complete-content.mjs`。原有310篇事件始终从本地 Git 提交 `9d2d3c6c014b9b82f58c9c41314e414df508ac95` 读取，并核验原文摘要，避免从已插入链接的正文逆向还原。重跑会按固定基线重新生成这些事件，可能覆盖后续人工编辑。仅复核当前地图时，无需执行事件迁移。
 
 ```sh
 # 从已审阅的内容清单和固定本地原文重建笔记及对应审计
@@ -90,24 +151,6 @@ node scripts/history/jiangshan.mjs --write
 node scripts/history/jiangshan.mjs
 ```
 
-图谱仍由 `.vitepress/vault/build.mjs` 读取 Markdown 生成，当前为2494个节点、10287条关联。新笔记不另存运行时节点或边数据，`expectedLinks` 仅为逐篇验证清单。
+若旧版事件归档缺失，可运行 `node scripts/history/jiangshan.mjs --download --write`。它只按[事件来源清单](manifest.json)补齐归档，不能下载或替换当前疆域数据。
 
-地图处理工具为 `scripts/history/jiangshan-map.mjs`，只读取语法树中的 JSON 常量，按图层引用筛选几何，独立解码 VLQ 坐标、闭环并统一 RFC 7946 外环逆时针/内环顺时针。不会执行上游 IIFE 或导出脚本。离线复现输入为 [source-subset.json](../../jiangshan/source-subset.json) 和本目录归档的 `map_data.js`；子集不包含府级引用、府级独占几何及现代省界。
-
-```sh
-# 离线重算并校验所有地图产物
-node scripts/history/jiangshan-map.mjs
-
-# 从已保存的允许子集重新生成
-node scripts/history/jiangshan-map.mjs --write
-
-# 重新提取；两个原始文件须分别下载到各自新建的空目录
-node scripts/history/jiangshan-map.mjs --atlas /path/to/atlas_snapshots.js --geography /path/to/china_geo_data.js --write
-
-# 仅在原始来源缺失时按清单下载，校验TLS与摘要
-node scripts/history/jiangshan.mjs --download --write
-```
-
-下载的每个文件先进入独立的新空临时目录，校验后复制；解释器不在下载目录运行。完整混合许可包只用于临时提取，不进入发布目录。上游语法树仅允许静态数组、对象和字面量，拒绝函数、调用、展开属性和其他执行语句。
-
-后续仍可逐事件核验原始史料、补录一级区划的逐要素来源，以及在明确独立来源与许可后扩展世界地区或更早、更晚年代。内容对应和 GPL 声明不能替代史料考证或受限图层授权。
+图谱由 `.vitepress/vault/build.mjs` 读取 Markdown 生成。事件迁移时的图谱记录为 2494 个节点、10287 条关联。`expectedLinks` 仅用于逐篇验证，审计报告不会作为另一份运行时事件库。

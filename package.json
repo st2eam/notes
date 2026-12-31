@@ -10,6 +10,7 @@
     "docs:preview": "node .vitepress/preview.mjs",
     "docs:sidebar": "node .vitepress/script.js",
     "docs:check": "node .vitepress/vault/check.mjs",
+    "atlas:check": "python3 -I scripts/history/repair-territories.py && node scripts/history/jiangshan-map.mjs && python3 -I scripts/geo/build-clio-world.py --check-topology && python3 -I scripts/geo/build-modern.py --check && python3 -I scripts/history/test-audit-territories.py && python3 -I scripts/history/audit-territories.py",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {

@@ -19,8 +19,12 @@ test("modern reference maps preserve data year or edition independently of event
   assert.equal(selectHistoricalMap(world, 1948), null);
 });
 
-test("modern province and country outputs retain source geometries with unique accessible names", () => {
+test("modern outputs preserve properties and unaffected geometries, with two reviewed crossings", () => {
   const originals = ["geoBoundaries-CHN-ADM1.geojson", "ne_110m_admin_0_countries.geojson"];
+  const metadata = read("public/geo/sources/modern/metadata.json");
+  const repairs = new Map(metadata.world.geometryRepairs.map(r => [r.NE_ID, r]));
+  assert.deepEqual([...repairs.keys()].sort(), [1159321229, 1159321369]);
+  const parts = g => g.type === "Polygon" ? [g.coordinates] : g.coordinates;
   for (let i = 0; i < modernMaps.length; i++) {
     const entry = modernMaps[i];
     const data = read("public" + entry.geometry);
@@ -30,11 +34,33 @@ test("modern province and country outputs retain source geometries with unique a
     for (let j = 0; j < data.features.length; j++) {
       const f = data.features[j];
       assert.ok(f.properties.displayName);
-      assert.deepEqual(f.geometry, original.features[j].geometry);
+      const source = original.features[j];
+      const repair = repairs.get(source.properties.NE_ID);
+      if (!repair) assert.deepEqual(f.geometry, source.geometry);
+      else {
+        const before = parts(source.geometry);
+        const after = parts(f.geometry);
+        const index = repair.sourcePolygonIndex;
+        assert.equal(index, source.properties.NE_ID === 1159321369 ? 8 : 0);
+        assert.equal(f.geometry.type, "MultiPolygon");
+        assert.equal(after.length, before.length + 1);
+        assert.deepEqual(after.slice(0, index), before.slice(0, index));
+        assert.deepEqual(after.slice(index + 2), before.slice(index + 1));
+        const faces = after.slice(index, index + 2);
+        const pointSet = coords => new Set(coords.map(xy => JSON.stringify(xy)));
+        assert.deepEqual(pointSet(faces.flat(2)), pointSet([...before[index][0], repair.intersection]));
+        for (const [ring] of faces) {
+          assert.deepEqual(ring[0], repair.intersection);
+          assert.deepEqual(ring.at(-1), ring[0]);
+          assert.ok(ring.length >= 4);
+        }
+        repairs.delete(source.properties.NE_ID);
+      }
       for (const [key, value] of Object.entries(original.features[j].properties))
         assert.deepEqual(f.properties[key], value);
     }
   }
+  assert.equal(repairs.size, 0);
   const china = read("public/geo/v1/modern-china-2019.geojson");
   assert.equal(china.dataYear, 2019);
   assert.equal(china.features.find((f) => f.properties.shapeName === "Guangzhou Province").properties.displayName, "广东省");

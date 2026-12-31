@@ -1,12 +1,59 @@
 # 地理底图来源与处理记录
 
-本目录为旧地理资源归档。2026-11-17 起，侧栏地图和时间线事件地图统一使用[江山地图允许子集](../history/sources/jiangshan/SOURCES.md)，不再请求本目录的底图、疆域或城市坐标；以下保留原始来源、许可和复现说明。
+## 当前使用的地图
 
-本目录包含自然陆地底图、商周至民国的 33 份 [Cliopatria 代表年份疆域](sources/cliopatria/SOURCES.md)、公元 800 年东亚历史概览、[现代行政区参考](sources/modern/SOURCES.md)及 [GeoNames 城市坐标索引](sources/geonames/SOURCES.md)。城市坐标来源为 **GeoNames 及其贡献者**（<https://www.geonames.org/>），采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留独立许可、获取日期、固定快照摘要与处理记录。城市坐标不用于推断古城或古战场的精确位置。
+时间线地图使用 Leaflet 渲染。浏览器根据年份、图源和所选图层加载站内文件。疆域、城市代表点和自然陆地各有来源，精度和年代也各不相同。
 
-历史图层按代表年份提供主要政权疆域示意，涵盖商、西周、春秋、战国、秦、西汉、东汉、三国、两晋南北朝、隋、唐、五代十国、宋辽金夏、元、明、清和民国。它们不能表示逐年边界、连续有效控制范围或县级精确边界；没有穷尽全部地方政权。夏、史前及新朝仍没有接入合适的疆域几何。现代图独立使用现代资料，不能用于复原 1949 年或其他历史年份的边界。`tang-800.geojson` 可作为区域地点的概览范围引用，不能充当地点归属或历史行政区划判定依据。
+| 用途 | 数据来源 | 覆盖和限制 |
+| --- | --- | --- |
+| 时间线陆地底图 | [Natural Earth 1∶5000 万](v1/atlas-land.geojson) | 现代陆地与岛屿，帮助定位。不可据此还原古代海岸线 |
+| 中国史疆域 | [江山时序 Jiangshan Atlas](../history/sources/jiangshan/SOURCES.md) | 前 403 年至 1948 年，共 233 幅分期图。聚落和河湖可按年份变化 |
+| 世界政权 | [Cliopatria v0.2.2](clio-world/SOURCES.md) | 前 3400 年至 2024 年，按来源记录的起止年份筛选。覆盖因年代和地区而异 |
+| 现代地理参照 | [geoBoundaries 与 Natural Earth](sources/modern/SOURCES.md) | 1949 年起，在未显示历史图且符合现代参照范围时提供省级或世界概览。图形不代表所选年份的实际边界 |
 
-## 数据来源
+中国史地图可切换到世界政权图。两个图源独立显示。江山图的空白不按世界政权图补画，也不推定当地归属。在两者都覆盖的年份，打开「地图详情」，选择「江山地图」并勾选「古城位置对照」，可比较同一城址代表点在两套图上的位置。因制图尺度、分期和覆盖不同，同一位置可能落在不同政权、多个范围内或没有对应面。请结合史料判断。
+
+普通笔记地图使用江山时序的地理参照和分期资料。时间线中的事件来自本地笔记，带有明确来源和有效年份的坐标可以单独显示。江山事件坐标继续使用[原事件版本](../history/sources/jiangshan/manifest.json)，疆域和聚落使用[新地图版本](../history/sources/jiangshan/atlas-v2/manifest.json)。
+
+### Natural Earth 陆地底图
+
+**Made with Natural Earth**。主要作者为 Tom Patterson、Nathaniel Vaughn Kelso 及贡献者。[固定版许可说明](sources/natural-earth/LICENSE.md)声明数据属于公有领域。上游为 [Natural Earth Vector 固定提交 `ca96624`](https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19) 的 [`ne_50m_land.geojson`](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_land.geojson)。文件名中的 50m 指制图比例尺 1∶5000 万。
+
+`scripts/geo/build-atlas-land.py` 校验原始文件的 SHA-256 后，把 1421 个多边形放入一个不参与点击的 `MultiPolygon`，保留岛屿、内环和原始坐标。脚本没有把现代行政边界写入陆地层。发布文件为 [v1/atlas-land.geojson](v1/atlas-land.geojson)。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| 上游 `ne_50m_land.geojson` | `e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b` |
+| 本地 `v1/atlas-land.geojson` | `49252f18cbe6bfa7b33f68327b1d7bcf81533716c72708740c29b5d5888b229f` |
+
+在仓库根目录运行以下命令。已有原始文件时，可将其路径作为脚本的第一个参数离线重建。未提供路径时，脚本从固定提交下载数据。
+
+```sh
+python3 -I scripts/geo/build-atlas-land.py
+shasum -a 256 public/geo/v1/atlas-land.geojson
+```
+
+### Cliopatria 世界政权图
+
+数据来自 [Seshat Global History Databank and contributors · Cliopatria v0.2.2](https://github.com/Seshat-Global-History-Databank/cliopatria/releases/tag/v0.2.2)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。项目筛选出 11504 条政权记录，按时间分成 52 个文件。浏览器按所选年份读取相应分片。记录数量按分片前的原始记录统计，同一政权可能有多条记录。
+
+原始压缩包与各分片的摘要见[世界政权清单](clio-world/manifest.json)。名称映射、坐标编码、筛选规则和署名见[独立来源说明](clio-world/SOURCES.md)。在仓库根目录运行下列命令。
+
+```sh
+# 离线核对分片清单、大小、摘要及许可
+python3 -I scripts/geo/build-clio-world.py
+
+# 从已下载的固定版压缩包重建。去掉 --write 可逐字节校验
+python3 -I scripts/geo/build-clio-world.py --archive /path/to/cliopatria.geojson.zip --write
+```
+
+## 旧版地图与坐标资料
+
+以下保留 1∶1.1 亿陆地、商周至民国的 33 份 [Cliopatria 代表年份疆域](sources/cliopatria/SOURCES.md)、公元 800 年东亚历史概览及 [GeoNames 城市坐标索引](sources/geonames/SOURCES.md)的来源和复现记录。城市坐标来源为 [GeoNames 及其贡献者](https://www.geonames.org/)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。现代城市坐标不用于推断古城或古战场的精确位置。
+
+旧版代表年图涵盖商、西周、春秋、战国、秦、西汉、东汉、三国、两晋南北朝、隋、唐、五代十国、宋辽金夏、元、明、清和民国，只提供主要政权的概览。旧版 `snapshotYear` 仍指代表年份，时间线不会拿这些旧图代替缺失年份的疆域。`tang-800.geojson` 不用于认定地点归属或历史行政区划。
+
+### 旧版底图来源
 
 | sourceId | 上游与固定提交 | 许可 | 本地原始文件 |
 | --- | --- | --- | --- |
@@ -25,7 +72,7 @@ Natural Earth 采用 1:110,000,000 的自然陆地数据，适合全国／大陆
 - [历史底图 GPLv3 LICENSE](https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/LICENSE)
 - [历史底图说明](https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/README.md)
 
-## 产物与修改
+### 旧版产物与修改
 
 修改日期：2026-11-05。修改者：本项目维护者。对应处理脚本：[build.py](sources/build.py)，仓库维护路径为 `scripts/geo/build.py`；下载后按该路径放置即可使用下文复现命令。
 
@@ -54,7 +101,7 @@ Natural Earth 采用 1:110,000,000 的自然陆地数据，适合全国／大陆
 
 Historical Basemaps 部分没有导入 `world_700.geojson` 或其他年份；新增历史年份来自独立记录许可和版本的 Cliopatria。上游 700 年索引中存在错误的 Sui 标签，不能将索引标签视为年代或几何正确性的证据。
 
-## 历史校核依据
+### 旧版历史校核依据
 
 - [Smithsonian：Timeline of Chinese History, Art, and Culture](https://asia-archive.si.edu/learn/for-educators/teaching-china-with-the-smithsonian/interactives/timelines/timeline-of-chinese-history-art-and-culture/)：记录唐为 **618–907**，安禄山叛乱为 **755–763**，并说明冲突使唐朝权力受到不可逆的削弱（“irreversibly weakened by the conflict”）。
 - [George Israel / Berger 等：The Tang Dynasty and the Emergence of East Asia，World History: Cultures, States, and Societies to 1500](https://human.libretexts.org/Bookshelves/History/World_History/Book%3A_World_History_-_Cultures_States_and_Societies_to_1500_%28Berger_et_al.%29/04%3A_China_and_East_Asia_to_the_Ming_Dynasty/4.11%3A_The_Tang_Dynasty_and_the_Emergence_of_East_Asia)：记录唐的 **618–907** 年代，并在安禄山起兵的后果中说明“the empire shrank and Central Asia was lost”。这支持不能将盛唐扩张范围套用于 800 年；它没有逐边验证本数据。
@@ -62,7 +109,7 @@ Historical Basemaps 部分没有导入 `world_700.geojson` 或其他年份；新
 
 以上资料只校核朝代时段及大尺度历史变化，不能证明每个顶点、周边政权标签或整条边界准确。
 
-## 数据质量与适用限制
+### 旧版数据质量与适用限制
 
 上游明确标为持续修订的工作资料（work in progress），几何精度面向世界／大陆尺度，历史区域可能重叠，历史边界的含义也不等同于现代主权国界。与 Natural Earth 当代自然陆地叠加时，古今海岸线、河湖变化和制图概化会产生错位。
 
@@ -74,7 +121,7 @@ Historical Basemaps 部分没有导入 `world_700.geojson` 或其他年份；新
 
 原始历史外环为顺时针，输出保持原方向。对外环绕向有特定要求的渲染器需要显式兼容。没有为了满足渲染器而改写原始几何。
 
-## 复现
+### 旧版底图和现代参照的复现
 
 在仓库根目录运行，Python 必须启用隔离模式；不在下载目录运行解释器：
 
@@ -99,17 +146,11 @@ python3 -I scripts/geo/build.py --download
 
 以上三个原有生成文件共 143,039 字节。新增 Cliopatria 与现代数据的固定摘要、原始记录及许可单独保存在各自来源目录；它们不适用本节的三个文件统计。
 
-新增数据重建命令：
+下列命令重建早期代表年图和现代参照图。
 
 ```sh
 python3 -I scripts/geo/build-early-history.py
 python3 -I scripts/geo/build-modern.py
 ```
 
-历史脚本从已固定摘要的原始子集确定性重建 33 个快照及运行时清单；使用 `--download` 可从固定版本 ZIP 重新提取子集，大型 ZIP 不随站点发布。现代脚本的来源与下载方式见 [现代数据处理说明](sources/modern/SOURCES.md)。所有脚本均由本项目维护，不执行上游下载的代码。
-
-## 事件联动与快照年份
-
-时间线和地点地图共用历史时间解析，支持公元前世纪、年代区间和约数。旧数据解析接口仍保护 `snapshotYear` 的年份语义，但当前绘图不再使用旧快照。江山地图按上游阶段区间切换，前403年以前及1949年以后明确显示未覆盖，关联地点缺失时不回退到旧数据。
-
-[江山地图参考记录](../history/sources/jiangshan/SOURCES.md)说明固定版本、204个历史阶段、允许的政权及一级区划、聚落和河湖来源，以及两组事件文献线索。未导入 CHGIS 衍生府级边界或 DataV 省界；上游提供的史书卷次不能作为坐标准确性的证明。
+`build-early-history.py` 从已固定摘要的原始子集重建旧版 33 个快照及其清单。使用 `--download` 可从固定版本 ZIP 重新提取子集，大型 ZIP 不随站点发布。现代世界参照的两个无效面在构建时修复，Cliopatria 有 7 条记录采用保拓扑精度处理。安装 `scripts/history/requirements-territories.txt` 中的依赖后运行 `npm run atlas:check`，可离线复核各图层。现代脚本的来源与下载方式见 [现代数据处理说明](sources/modern/SOURCES.md)。所有脚本均由本项目维护，不执行上游下载的代码。

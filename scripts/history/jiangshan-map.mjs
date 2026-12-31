@@ -6,13 +6,22 @@ import { createHash } from "node:crypto";
 import { babelParse } from "@vue/compiler-sfc";
 import { parseUpstreamData } from "./jiangshan.mjs";
 
-const COMMIT = "897b9ad4e987fcface8728ffdfbe33e801a3dbae";
+const COMMIT = "4f693d5cdf4255aac120d37587e167a90417b792";
+// Coordinates in existing event notes were transcribed independently of the atlas.
+const EVENT_COMMIT = "897b9ad4e987fcface8728ffdfbe33e801a3dbae";
+const INPUT = "public/history/sources/jiangshan/atlas-v2";
 const ROOT = "public/history/jiangshan";
 const SUBSET = `${ROOT}/source-subset.json`;
+// Verify even --write against the reviewed extraction. Never auto-bless a changed
+// offline subset by regenerating its own manifest.
+const SUBSET_HASH = "9eb4af25cfcdf1c85296cfeca3eae12d0b383067f9f409fe1c490ce5120d2e80";
+const REPAIRS = "scripts/history/territory-repairs.json";
 const CATALOG = ".vitepress/vault/jiangshan-catalog.mjs";
-const HASHES = { atlas: "12ad4a8d8252be4fb5828a9ad866cba21db2a8864545007263f9f41122460a7e",
-  geography: "a2d3dc622bd57bd4ba88e77fcc34902af775e02dc74b3ffa997c0f757156d1f1",
-  settlements: "0654ae269ebd9e89162be87aef484cf3d3d224fe96295a132db75948d0bbbfa1" };
+const HASHES = { atlas: "46cee7786f860f5ee83ef4aae6e975e2a179c4b8adbd8da9e0d62f6ba27bfbd8",
+  geography: "aa50363b6283aee1f91a56512d31a71b27c935de4520925c62bcb689839d43e6",
+  settlements: "97a2e515b5facff6e803f5e2af3a56f6ae33e32884bc8e80fed0f5d5046bc99d" };
+const RAW = { atlas: "atlas_snapshots.js", geography: "china_geo_data.js", settlements: "map_data.js" };
+const POLITY_ROLES = new Set(["main", "rival", "protectorate", "neighbor"]);
 const sha = text => createHash("sha256").update(text).digest("hex");
 const json = value => JSON.stringify(value) + "\n";
 const alphabet = [...Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)),
@@ -80,8 +89,19 @@ export function buildPeriods(dynasties) {
 }
 export function permittedSubset(data, periods) {
   const selected = new Set(periods.flatMap(p => p.phases.map(ph => ph.id)));
-  const d = {}, used = new Set(data.d.neighbors || []);
+  if (selected.has("s_prc")) throw new Error("Excluded snapshot: s_prc");
+  // The same feature can occur in both layers, even in different snapshots.
+  // Collect exclusions globally, before resolving any references or remapping IDs.
+  const blocked = new Set(Object.values(data.d).flatMap(s => s.prefectures || []));
+  const sharedFeatures = new Set();
+  const allowed = (indices = []) => indices.filter(index => {
+    if (!blocked.has(index)) return true;
+    sharedFeatures.add(index);
+    return false;
+  });
+  const d = { neighbors: allowed(data.d.neighbors) }, used = new Set(d.neighbors);
   const regions = (key, visited = new Set()) => {
+    if (key === "s_prc") throw new Error("Excluded region reference: s_prc");
     if (visited.has(key)) throw new Error("Cyclic region reference");
     const snapshot = data.d[key];
     if (!snapshot) throw new Error("Missing region reference");
@@ -89,11 +109,10 @@ export function permittedSubset(data, periods) {
     if (!snapshot.regionRef) return [];
     return regions(snapshot.regionRef, new Set([...visited, key]));
   };
-  d.neighbors = data.d.neighbors || [];
   for (const key of selected) {
     const s = data.d[key];
     if (!s) throw new Error(`Missing snapshot: ${key}`);
-    d[key] = { caption: s.caption || "", polities: s.polities || [], regions: regions(key) };
+    d[key] = { caption: s.caption || "", polities: allowed(s.polities), regions: allowed(regions(key)) };
     for (const index of [...d[key].polities, ...d[key].regions]) used.add(index);
   }
   const f = [], r = [], featureIds = new Map(), ringIds = new Map();
@@ -109,13 +128,24 @@ export function permittedSubset(data, periods) {
       feature.shape._m ? { _m: feature.shape._m.map(poly => poly.map(ring)) } : null;
     if (!shape) throw new Error("Unsupported geometry");
     featureIds.set(index, f.length);
-    f.push({ title: feature.title, ...(feature.anchor ? { anchor: feature.anchor } : {}), shape });
+    f.push({ id: `jiangshan:${index}`, title: feature.title,
+      ...(POLITY_ROLES.has(feature.role) ? { role: feature.role } : {}),
+      ...(feature.anchor ? { anchor: feature.anchor } : {}), shape });
   }
   for (const [key, snapshot] of Object.entries(d)) {
     if (key === "neighbors") d[key] = snapshot.map(i => featureIds.get(i));
     else for (const layer of ["polities", "regions"]) snapshot[layer] = snapshot[layer].map(i => featureIds.get(i));
   }
-  return { r, f, d };
+  // A ring can also occur in an independently drawn polity, e.g. a whole
+  // island. Record reuse for review without cutting holes in that feature.
+  const reused = new Set();
+  for (const i of blocked) {
+    const shape = data.f[i].shape;
+    for (const j of shape._p || shape._m.flat()) if (ringIds.has(j)) reused.add(j);
+  }
+  const review = { excludedFeatureCount: blocked.size, sharedFeaturesExcluded: sharedFeatures.size,
+    reusedSourceRingIds: [...reused].sort((a, b) => a - b) };
+  return { r, f, d, review };
 }
 export function extractSubset(atlasText, geographyText, dynasties) {
   if (sha(atlasText) !== HASHES.atlas || sha(geographyText) !== HASHES.geography) throw new Error("Upstream checksum mismatch");
@@ -127,10 +157,49 @@ export function extractSubset(atlasText, geographyText, dynasties) {
 function collection(features) {
   return { type: "FeatureCollection", attribution: "DeanChensj/jiangshan-map and contributors", license: "GPL-3.0-only", features };
 }
-export function buildMapOutputs(subset, dynasties) {
+// The offline topology check records only vertex references and new crossings.
+// Expand those recipes once per source shape, never in Leaflet or on every date.
+export function applyRepair(raw, polygons) {
+  const points = raw.coordinates.flat(raw.type === "Polygon" ? 1 : 2);
+  const at = index => {
+    if (!Number.isInteger(index) || !points[index]) throw new Error("Unknown repair vertex");
+    return points[index];
+  };
+  const fixed = polygons.map(poly => poly.map((recipe, i) => {
+    const ring = [];
+    for (const part of recipe) {
+      if (typeof part === "number") ring.push(at(part));
+      else if (Array.isArray(part) && point(part)) ring.push(part);
+      else if (typeof part === "string" && /^\d+:\d+$/.test(part)) {
+        const [a, b] = part.split(":").map(Number);
+        const step = a < b ? 1 : -1;
+        for (let j = a; j !== b; j += step) ring.push(at(j));
+        ring.push(at(b));
+      } else throw new Error("Invalid repair recipe");
+    }
+    return closedRing(ring, i === 0);
+  }));
+  if (!fixed.length || fixed.some(poly => !poly.length)) throw new Error("Empty repair");
+  return fixed.length === 1 ? { type: "Polygon", coordinates: fixed[0] }
+    : { type: "MultiPolygon", coordinates: fixed };
+}
+export function buildMapOutputs(subset, dynasties, rawInputs = null) {
   if (subset.commit !== COMMIT) throw new Error("Unexpected source version");
+  if (sha(json(subset)) !== SUBSET_HASH) throw new Error("Source subset checksum mismatch");
   const periods = buildPeriods(dynasties);
   const data = subset.atlas;
+  const repairs = rawInputs ? {} : JSON.parse(fs.readFileSync(REPAIRS, "utf8"));
+  const checked = new Map(), byId = new Map();
+  const geometryFor = (key, make) => {
+    if (byId.has(key)) return byId.get(key);
+    const raw = make();
+    const hash = sha(JSON.stringify(raw));
+    if (rawInputs) rawInputs[hash] = raw;
+    if (repairs[hash] && !checked.has(hash)) checked.set(hash, applyRepair(raw, repairs[hash]));
+    const geometry = checked.get(hash) || raw;
+    byId.set(key, geometry);
+    return geometry;
+  };
   const rings = new Map();
   const ring = (index, exterior) => {
     if (!rings.has(index)) rings.set(index, decodeRing(data.r[index]));
@@ -138,9 +207,11 @@ export function buildMapOutputs(subset, dynasties) {
   };
   const feature = (index, layer) => {
     const f = data.f[index], s = f.shape;
-    const geometry = s._p ? { type: "Polygon", coordinates: s._p.map((r, i) => ring(r, i === 0)) }
-      : { type: "MultiPolygon", coordinates: s._m.map(poly => poly.map((r, i) => ring(r, i === 0))) };
-    return { type: "Feature", properties: { title: f.title, anchor: f.anchor, layer }, geometry };
+    const geometry = geometryFor(f.id, () => s._p ? { type: "Polygon", coordinates: s._p.map((r, i) => ring(r, i === 0)) }
+      : { type: "MultiPolygon", coordinates: s._m.map(poly => poly.map((r, i) => ring(r, i === 0))) });
+    if (layer === "polity" && !POLITY_ROLES.has(f.role)) throw new Error(`Unknown polity role: ${f.title}`);
+    return { type: "Feature", properties: { id: f.id, title: f.title, anchor: f.anchor, layer,
+      ...(layer === "polity" ? { role: f.role } : {}) }, geometry };
   };
   const outputs = new Map();
   for (const id of new Set(periods.flatMap(p => p.phases.map(ph => ph.id)))) {
@@ -153,12 +224,13 @@ export function buildMapOutputs(subset, dynasties) {
   outputs.set(`${ROOT}/neighbors.geojson`, json(collection(data.d.neighbors.map(i => feature(i, "context")))));
   const hydro = [];
   for (const [kind, list] of [["river", subset.hydro.rivers], ["lake", subset.hydro.lakes]]) for (const item of list) {
-    const coordinates = kind === "river" ? item.l.map(decodeRing).filter(line => line.length > 1)
+    const coordinates = kind === "river" ? item.l.map(decodeRing).filter(line => line.some(([x, y]) => x !== line[0][0] || y !== line[0][1]))
       : item.r.map((r, i) => closedRing(decodeRing(r), i === 0));
-    if (!coordinates.length) continue;
+    if (!coordinates.length) throw new Error("Empty water feature");
     hydro.push({ type: "Feature", properties: { name: item.n, rank: item.k, kind,
       ...(item.a == null ? {} : { appear: item.a }), ...(item.v == null ? {} : { vanish: item.v }) },
-      geometry: { type: kind === "river" ? "MultiLineString" : "Polygon", coordinates } });
+      geometry: kind === "river" ? { type: "MultiLineString", coordinates }
+        : geometryFor("water:" + hydro.length, () => ({ type: "Polygon", coordinates })) });
   }
   outputs.set(`${ROOT}/hydro.geojson`, json(collection(hydro)));
   const settlements = periods.flatMap(p => dynasties.find(d => d.key === p.key).settlements.filter(s => point(s.coord)).flatMap(s => {
@@ -167,32 +239,52 @@ export function buildMapOutputs(subset, dynasties) {
   }));
   const source = { source: { title: "江山地图 · DeanChensj/jiangshan-map and contributors",
     url: `https://github.com/DeanChensj/jiangshan-map/tree/${COMMIT}` },
-    accuracy: "阶段疆域和一级区划为近似示意；聚落为代表点；周边国界为现代地理参照。未采用 CHGIS 府级边界及 DataV 现代省界。",
+    accuracy: "疆域和一级区划按阶段示意，聚落为代表点。周边底图只作现代地理参照。已排除府级要素、与其共用编号的区划和现代省界。",
     neighbors: "/history/jiangshan/neighbors.geojson", hydro: "/history/jiangshan/hydro.geojson",
-    settlements: "/history/jiangshan/settlements.json", license: "GPL-3.0-only", commit: COMMIT };
+    settlements: "/history/jiangshan/settlements.json", license: "GPL-3.0-only", commit: COMMIT, eventCommit: EVENT_COMMIT };
   outputs.set(`${ROOT}/settlements.json`, json(settlements));
   outputs.set(CATALOG, `// Generated by scripts/history/jiangshan-map.mjs. Adapted data GPL-3.0-only.\n// Attribution, source subset and license: public/history/sources/jiangshan/SOURCES.md\nexport const jiangshanSource = ${JSON.stringify(source)};\nexport const jiangshanPeriods = ${JSON.stringify(periods)};\nexport const jiangshanSettlements = ${JSON.stringify(settlements)};\n`);
-  const manifest = { commit: COMMIT, upstreamHashes: HASHES, subsetHash: sha(json(subset)),
+  const sourceFiles = Object.fromEntries(Object.entries(RAW).map(([key, file]) =>
+    [key, `https://raw.githubusercontent.com/DeanChensj/jiangshan-map/${COMMIT}/js/${file}`]));
+  if (checked.size !== Object.keys(repairs).length) throw new Error("Unused topology repair");
+  const manifest = { commit: COMMIT, eventCommit: EVENT_COMMIT, upstreamHashes: HASHES, subsetHash: SUBSET_HASH,
     license: "GPL-3.0-only", licenseFile: "../sources/jiangshan/license/LICENSE",
-    sourceFiles: { atlas: `https://raw.githubusercontent.com/DeanChensj/jiangshan-map/${COMMIT}/js/atlas_snapshots.js`,
-      geography: `https://raw.githubusercontent.com/DeanChensj/jiangshan-map/${COMMIT}/js/china_geo_data.js` },
-    excluded: ["CHGIS/Hartwell prefectures", "DataV modern provinces", "post-1948 snapshots"],
+    sourceFiles, sourceManifest: `${INPUT}/manifest.json`,
+    excluded: ["CHGIS/Hartwell prefectures", "shared prefecture feature IDs", "DataV modern provinces", "post-1948 snapshots"],
+    review: data.review,
+    topology: { repairedShapes: checked.size, recipes: REPAIRS,
+      sha256: rawInputs ? null : sha(fs.readFileSync(REPAIRS)) },
     counts: { periods: periods.length, phases: periods.reduce((n, p) => n + p.phases.length, 0),
       snapshots: outputs.size - 4, settlements: settlements.length, features: data.f.length, rings: data.r.length, hydro: hydro.length },
     files: [...outputs].map(([file, content]) => ({ path: file, sha256: sha(content), bytes: Buffer.byteLength(content) })) };
   outputs.set(`${ROOT}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n");
+  outputs.set(`${INPUT}/manifest.json`, JSON.stringify({
+    repository: "https://github.com/DeanChensj/jiangshan-map", commit: COMMIT,
+    files: Object.entries(RAW).map(([key, file]) => ({
+      upstreamPath: `js/${file}`, url: sourceFiles[key], sha256: HASHES[key],
+      ...(key === "settlements" ? { path: "map_data.js.txt" } : { archived: false }),
+    })),
+    subset: { path: SUBSET, sha256: manifest.subsetHash, excluded: manifest.excluded, review: data.review },
+    license: manifest.license, licenseFile: "../license/LICENSE", eventCommit: EVENT_COMMIT,
+  }, null, 2) + "\n");
   return outputs;
 }
 function main() {
   const args = process.argv.slice(2);
   const value = flag => args.includes(flag) ? args[args.indexOf(flag) + 1] : null;
-  const raw = fs.readFileSync("public/history/sources/jiangshan/map-data/source.js.txt", "utf8");
+  const raw = fs.readFileSync(`${INPUT}/map_data.js.txt`, "utf8");
   if (sha(raw) !== HASHES.settlements) throw new Error("Settlement source checksum mismatch");
   const dynasties = parseUpstreamData(raw, "DYNASTY_DATA");
   const atlas = value("--atlas"), geography = value("--geography");
   if (Boolean(atlas) !== Boolean(geography)) throw new Error("Both --atlas and --geography are required");
   const subset = atlas ? extractSubset(fs.readFileSync(atlas, "utf8"), fs.readFileSync(geography, "utf8"), dynasties)
     : JSON.parse(fs.readFileSync(SUBSET, "utf8"));
+  if (args.includes("--raw-geometries")) {
+    const inputs = {};
+    buildMapOutputs(subset, dynasties, inputs);
+    process.stdout.write(json(inputs));
+    return;
+  }
   const outputs = buildMapOutputs(subset, dynasties);
   outputs.set(SUBSET, json(subset));
   for (const [file, content] of outputs) {

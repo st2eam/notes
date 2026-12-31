@@ -1,0 +1,47 @@
+{
+  "repository": "https://github.com/DeanChensj/jiangshan-map",
+  "commit": "4f693d5cdf4255aac120d37587e167a90417b792",
+  "files": [
+    {
+      "upstreamPath": "js/atlas_snapshots.js",
+      "url": "https://raw.githubusercontent.com/DeanChensj/jiangshan-map/4f693d5cdf4255aac120d37587e167a90417b792/js/atlas_snapshots.js",
+      "sha256": "46cee7786f860f5ee83ef4aae6e975e2a179c4b8adbd8da9e0d62f6ba27bfbd8",
+      "archived": false
+    },
+    {
+      "upstreamPath": "js/china_geo_data.js",
+      "url": "https://raw.githubusercontent.com/DeanChensj/jiangshan-map/4f693d5cdf4255aac120d37587e167a90417b792/js/china_geo_data.js",
+      "sha256": "aa50363b6283aee1f91a56512d31a71b27c935de4520925c62bcb689839d43e6",
+      "archived": false
+    },
+    {
+      "upstreamPath": "js/map_data.js",
+      "url": "https://raw.githubusercontent.com/DeanChensj/jiangshan-map/4f693d5cdf4255aac120d37587e167a90417b792/js/map_data.js",
+      "sha256": "97a2e515b5facff6e803f5e2af3a56f6ae33e32884bc8e80fed0f5d5046bc99d",
+      "path": "map_data.js.txt"
+    }
+  ],
+  "subset": {
+    "path": "public/history/jiangshan/source-subset.json",
+    "sha256": "9eb4af25cfcdf1c85296cfeca3eae12d0b383067f9f409fe1c490ce5120d2e80",
+    "excluded": [
+      "CHGIS/Hartwell prefectures",
+      "shared prefecture feature IDs",
+      "DataV modern provinces",
+      "post-1948 snapshots"
+    ],
+    "review": {
+      "excludedFeatureCount": 1946,
+      "sharedFeaturesExcluded": 45,
+      "reusedSourceRingIds": [
+        57,
+        221,
+        447,
+        920
+      ]
+    }
+  },
+  "license": "GPL-3.0-only",
+  "licenseFile": "../license/LICENSE",
+  "eventCommit": "897b9ad4e987fcface8728ffdfbe33e801a3dbae"
+}

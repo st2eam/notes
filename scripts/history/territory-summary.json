@@ -1,0 +1,540 @@
+{
+  "sourceCommit": "4f693d5cdf4255aac120d37587e167a90417b792",
+  "counts": {
+    "phases": 233,
+    "settlements": 1376,
+    "hydro": 260,
+    "neighbors": 28,
+    "polity": 6179,
+    "cityPhasePairs": 18862,
+    "seatPhasePairs": 578,
+    "ambiguousCities": 36,
+    "region": 4675,
+    "uncoveredCities": 85,
+    "distinctShapes": 1684
+  },
+  "blocking": 0,
+  "review": 7481,
+  "byRule": {
+    "axisClip": 709,
+    "cityCoverage": 121,
+    "enclosedGap": 4816,
+    "overlap": 1713,
+    "partialLifetime": 4,
+    "renamedOutline": 116,
+    "seatChronology": 1,
+    "seatDate": 1
+  },
+  "distinctByRule": {
+    "axisClip": 80,
+    "cityCoverage": 22,
+    "enclosedGap": 1379,
+    "overlap": 821,
+    "partialLifetime": 4,
+    "renamedOutline": 116,
+    "seatChronology": 1,
+    "seatDate": 1
+  },
+  "involvingContext": {
+    "overlap": 1661,
+    "enclosedGap": 3871
+  },
+  "checkpointCounts": {
+    "s_zhanguo_a": {
+      "axisClip": 4,
+      "enclosedGap": 14,
+      "overlap": 10,
+      "seatDate": 1
+    },
+    "s_zhanguo_a1": {
+      "axisClip": 4,
+      "enclosedGap": 14,
+      "overlap": 10,
+      "seatChronology": 1
+    }
+  },
+  "checkpoints": [
+    {
+      "year": -400,
+      "phase": "s_zhanguo_a",
+      "phaseYears": [
+        -403,
+        -376
+      ],
+      "polities": [
+        "丁零诸部",
+        "东胡",
+        "中山",
+        "义渠",
+        "匈奴",
+        "北亚林中诸部",
+        "北亚诸部",
+        "周",
+        "夜郎",
+        "孟—高棉诸部",
+        "宋",
+        "岛夷诸部",
+        "岭南百越",
+        "巴",
+        "斯基泰",
+        "月氏",
+        "楚",
+        "波斯（阿契美尼德）",
+        "滇",
+        "燕",
+        "狮子国",
+        "秦",
+        "蜀",
+        "象雄",
+        "赵",
+        "越",
+        "通古斯诸部",
+        "邛都",
+        "郑",
+        "闽越诸部",
+        "阿伊努",
+        "阿拉伯诸部",
+        "阿拉干",
+        "韩",
+        "马来诸国",
+        "魏",
+        "鲁",
+        "齐"
+      ],
+      "seats": {
+        "雍城": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "秦"
+          ]
+        },
+        "安邑": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "魏"
+          ]
+        },
+        "晋阳": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "赵"
+          ]
+        },
+        "阳翟": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "韩"
+          ]
+        },
+        "新郑": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "郑"
+          ]
+        },
+        "咸阳": {
+          "visible": false,
+          "capital": false,
+          "covering": []
+        },
+        "大梁": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "魏"
+          ]
+        },
+        "栎阳": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "秦"
+          ]
+        },
+        "邯郸": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "赵"
+          ]
+        }
+      }
+    },
+    {
+      "year": -375,
+      "phase": "s_zhanguo_a1",
+      "phaseYears": [
+        -375,
+        -331
+      ],
+      "polities": [
+        "丁零诸部",
+        "东胡",
+        "中山",
+        "义渠",
+        "匈奴",
+        "北亚林中诸部",
+        "北亚诸部",
+        "周",
+        "夜郎",
+        "孟—高棉诸部",
+        "宋",
+        "岛夷诸部",
+        "岭南百越",
+        "巴",
+        "斯基泰",
+        "月氏",
+        "楚",
+        "波斯（阿契美尼德）",
+        "滇",
+        "燕",
+        "狮子国",
+        "秦",
+        "蜀",
+        "象雄",
+        "赵",
+        "越",
+        "通古斯诸部",
+        "邛都",
+        "闽越诸部",
+        "阿伊努",
+        "阿拉伯诸部",
+        "阿拉干",
+        "韩",
+        "马来诸国",
+        "魏",
+        "鲁",
+        "齐"
+      ],
+      "seats": {
+        "栎阳": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "秦"
+          ]
+        },
+        "安邑": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "魏"
+          ]
+        },
+        "邯郸": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "赵"
+          ]
+        },
+        "新郑": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "韩"
+          ]
+        },
+        "咸阳": {
+          "visible": false,
+          "capital": false,
+          "covering": []
+        },
+        "雍城": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "秦"
+          ]
+        },
+        "阳翟": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "韩"
+          ]
+        },
+        "大梁": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "魏"
+          ]
+        }
+      }
+    },
+    {
+      "year": -350,
+      "phase": "s_zhanguo_a1",
+      "phaseYears": [
+        -375,
+        -331
+      ],
+      "polities": [
+        "丁零诸部",
+        "东胡",
+        "中山",
+        "义渠",
+        "匈奴",
+        "北亚林中诸部",
+        "北亚诸部",
+        "周",
+        "夜郎",
+        "孟—高棉诸部",
+        "宋",
+        "岛夷诸部",
+        "岭南百越",
+        "巴",
+        "斯基泰",
+        "月氏",
+        "楚",
+        "波斯（阿契美尼德）",
+        "滇",
+        "燕",
+        "狮子国",
+        "秦",
+        "蜀",
+        "象雄",
+        "赵",
+        "越",
+        "通古斯诸部",
+        "邛都",
+        "闽越诸部",
+        "阿伊努",
+        "阿拉伯诸部",
+        "阿拉干",
+        "韩",
+        "马来诸国",
+        "魏",
+        "鲁",
+        "齐"
+      ],
+      "seats": {
+        "咸阳": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "秦"
+          ]
+        },
+        "大梁": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "魏"
+          ]
+        },
+        "邯郸": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "赵"
+          ]
+        },
+        "新郑": {
+          "visible": true,
+          "capital": true,
+          "covering": [
+            "韩"
+          ]
+        },
+        "栎阳": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "秦"
+          ]
+        },
+        "安邑": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "魏"
+          ]
+        },
+        "阳翟": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "韩"
+          ]
+        },
+        "雍城": {
+          "visible": true,
+          "capital": false,
+          "covering": [
+            "秦"
+          ]
+        }
+      }
+    }
+  ],
+  "examples": {
+    "axisClip": {
+      "phase": "s_zhanguo_a",
+      "code": "axisClip",
+      "subjects": [
+        "波斯（阿契美尼德）"
+      ],
+      "level": "review",
+      "key": "5fc423ea7a038f76eeca42f9",
+      "evidence": {
+        "layer": "polity",
+        "edges": [
+          [
+            [
+              58,
+              39.07
+            ],
+            [
+              58,
+              31.02
+            ]
+          ]
+        ]
+      }
+    },
+    "cityCoverage": {
+      "phase": "s_qin_a",
+      "code": "cityCoverage",
+      "subjects": [
+        "陇西"
+      ],
+      "level": "review",
+      "key": "5dfe3b3e82a5a41614c77ca9",
+      "evidence": {
+        "coord": [
+          103.861,
+          35.381
+        ],
+        "covering": [
+          "月氏",
+          "秦"
+        ]
+      }
+    },
+    "enclosedGap": {
+      "phase": "s_zhanguo_a",
+      "code": "enclosedGap",
+      "subjects": [
+        "夜郎",
+        "巴"
+      ],
+      "level": "review",
+      "key": "7383fa506d04575a8ad4b2ba",
+      "evidence": {
+        "layer": "polity",
+        "context": true,
+        "bounds": [
+          107.62655,
+          27.58,
+          107.92,
+          27.67
+        ],
+        "deg2": 0.00714
+      }
+    },
+    "overlap": {
+      "phase": "s_zhanguo_a",
+      "code": "overlap",
+      "subjects": [
+        "月氏",
+        "秦"
+      ],
+      "level": "review",
+      "key": "bc5f8f048110397d530be429",
+      "evidence": {
+        "context": true,
+        "layer": "polity",
+        "deg2": 0.3362,
+        "bounds": [
+          103.52,
+          33.81,
+          104.36928,
+          35.8
+        ]
+      }
+    },
+    "partialLifetime": {
+      "phase": "s_zhanguo_a2",
+      "code": "partialLifetime",
+      "subjects": [
+        "孔雀帝国"
+      ],
+      "level": "review",
+      "key": "45d7ba81ba6171282992db73",
+      "evidence": {
+        "phaseYears": [
+          -330,
+          -317
+        ],
+        "rule": {
+          "names": [
+            "孔雀帝国",
+            "孔雀王朝"
+          ],
+          "since": -323,
+          "source": "maurya"
+        }
+      }
+    },
+    "renamedOutline": {
+      "phase": "s_zhanguo_a2",
+      "code": "renamedOutline",
+      "subjects": [
+        "波斯（阿契美尼德）",
+        "马其顿（亚历山大）"
+      ],
+      "level": "review",
+      "key": "9fa3c88ced34fbc1aff2b529",
+      "evidence": {
+        "firstPhase": "s_zhanguo_a",
+        "geometry": "d9f8bd4aebf9d11c9146b6a7"
+      }
+    },
+    "seatChronology": {
+      "phase": "s_zhanguo_a1",
+      "code": "seatChronology",
+      "subjects": [
+        "大梁"
+      ],
+      "level": "review",
+      "key": "b3b229bd34ffb6140701f577",
+      "evidence": {
+        "capitalStarts": [
+          -364
+        ],
+        "rule": {
+          "town": "大梁",
+          "dynasty": "zhanguo",
+          "noteYear": -361,
+          "source": "wei",
+          "reason": "笔记用前361年作检索节点，迁都纪年有异说"
+        }
+      }
+    },
+    "seatDate": {
+      "phase": "s_zhanguo_a",
+      "code": "seatDate",
+      "subjects": [
+        "新郑"
+      ],
+      "level": "review",
+      "key": "88407c6435585dd5493e71e9",
+      "evidence": {
+        "year": -400,
+        "expected": "郑",
+        "visible": true,
+        "capital": false,
+        "covering": [
+          "郑"
+        ]
+      }
+    }
+  }
+}
